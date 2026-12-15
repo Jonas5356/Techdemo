@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><body style="background:#5a5048;margin:0"><canvas id="c"></canvas>
+<script src="../js/core.js"></script><script src="../js/chars.js"></script>
+<script>
+const ids=Object.keys(G.CAST),sc=3,c=document.getElementById('c'),x=c.getContext('2d');
+const cells=[[0,0],[0,2],[1,0],[2,0],[2,2]], FW=G.FW, FH=G.FH;
+c.width=FW*cells.length*2*sc; c.height=FH*Math.ceil((ids.length+1)/2)*sc; x.imageSmoothingEnabled=false;
+ids.forEach((id,k)=>{const s=G.charSheet(G.CAST[id]);cells.forEach(([d,f],i)=>x.drawImage(s,f*FW,d*FH,FW,FH,((k%2)*cells.length+i)*FW*sc,(k>>1)*FH*sc,FW*sc,FH*sc));});
+const cat=G.catSheet(); for(let i=0;i<5;i++) x.drawImage(cat,i*FW,0,FW,FH,((ids.length%2)*cells.length+i)*FW*sc,(ids.length>>1)*FH*sc,FW*sc,FH*sc);
+window.__ok=1;
+</script></body></html>

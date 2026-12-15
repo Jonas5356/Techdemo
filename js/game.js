@@ -4,23 +4,15 @@
   const $ = id => document.getElementById(id);
   const rooms = {}, keys = {}, DIRV = [[0, 1], [0, -1], [1, 0], [-1, 0]];
   let room, mode = 'title', time = 0, last = performance.now(), fadeV = 1, fadeTo = 1, fadeCb = null, stepT = 0, cand = null;
-  const camT = new THREE.Vector3(), camOff = new THREE.Vector3(0, 9.4, 11.6), extOff = new THREE.Vector3(0, 12.2, 15.4);
-
+  
   /* ---------- Figuren ---------- */
   function actor(id, o) {
     const isCat = id === 'cat', sheet = isCat ? G.catSheet() : G.charSheet(G.CAST[id]);
-    const t = G.tx(sheet); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1 / 3, isCat ? .5 : .25);
-    const sc = isCat ? .8 : (G.CAST[id] && G.CAST[id].small ? .82 : 1), w = G.FW / 16 * sc, h = G.FH / 16 * sc;
-    const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - .06 * sc, 0);
-    const m = new THREE.Mesh(geo, G.spriteMat(t)); m.rotation.x = -.28;
-    m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); m.castShadow = true;
-    const grp = new THREE.Group(); grp.add(m, G.blob(isCat ? .7 : .85 * sc, isCat ? .4 : .5 * sc));
-    return Object.assign({ id, grp, tex: t, cat: isCat, x: o.x, z: o.z, dir: o.dir || 0, fr: 0, anim: 0, wander: o.wander, wi: 0, wait: 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3 }, {});
+    return { id, sheet, sil: G.silhouette(sheet), cat: isCat, x: o.x, z: o.z, dir: o.dir || 0, fr: 6, anim: 0, idle: Math.random() * 3, wander: o.wander, wi: 0, wait: 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3, sx: 0, sy: 0 };
   }
   function frame(a) {
-    if (a.cat) { const d = a.dir === 3 ? 1 : a.dir === 2 ? 0 : (a.lastSide || 0); a.lastSide = d; a.tex.offset.set((a.moving ? a.fr % 2 : 2) / 3, 1 - (d + 1) / 2); }
-    else a.tex.offset.set(a.fr / 3, 1 - (a.dir + 1) / 4);
-    a.grp.position.set(a.x, 0, a.z);
+    if (a.cat) { const d = a.dir === 3 ? 1 : a.dir === 2 ? 0 : (a.lastSide || 0); a.lastSide = d; a.sx = (a.moving ? a.fr % 4 : 4) * G.FW; a.sy = d * G.FH; }
+    else { const f = a.moving ? a.fr : 6 + ((a.idle | 0) % 2); a.sx = f * G.FW; a.sy = a.dir * G.FH; }
   }
   const player = actor('player', { x: 0, z: 0 });
 
@@ -36,32 +28,20 @@
 
   /* ---------- Räume ---------- */
   function enter(id, sp) {
-    if (!rooms[id]) { const r = rooms[id] = G.build(id); for (const n of r.d.npc || []) { const a = actor(n.id, n); r.npcs.push(a); r.scene.add(a.grp); frame(a); } }
-    if (room) room.scene.remove(player.grp);
-    room = rooms[id]; room.scene.add(player.grp);
-    player.x = sp[0]; player.z = sp[1]; player.dir = sp[2]; player.fr = 0; frame(player);
-    applyFx(); camFollow(true);
+    if (!rooms[id]) mkRoom(id);
+    room = rooms[id];
+    player.x = sp[0]; player.z = sp[1]; player.dir = sp[2]; player.moving = false; frame(player);
+    camFollow(true);
     $('place').textContent = room.d.name; $('place').classList.remove('show'); void $('place').offsetWidth; $('place').classList.add('show');
     G.au.amb(room.d.ext ? 'out' : id === 'kitchen' ? 'fire' : id === 'diele' ? 'clock' : 'in');
   }
+  function mkRoom(id) { const r = rooms[id] = G.build(id); for (const n of r.d.npc || []) { const a = actor(n.id, n); r.npcs.push(a); frame(a); } return r; }
   function go(ex) {
     if (ex.msg) { say([['', ex.msg]]); player.z -= .35; return; }
     mode = 'fade'; G.au.door(); fadeTo = 0;
     fadeCb = () => { enter(ex.to, ex.spawn); fadeTo = 1; mode = 'play'; };
   }
-  function camFollow(snap) {
-    const d = room.d, vw = d.ext ? 9 : 5.2, vd = 3.2;
-    const tx = d.W <= vw * 2 ? d.W / 2 : Math.min(Math.max(player.x, vw), d.W - vw);
-    const tz = d.ext ? Math.min(Math.max(player.z, 6.2), 7.4) : d.D <= vd * 2 ? d.D / 2 : Math.min(Math.max(player.z, vd), d.D - vd + .6);
-    const tgt = new THREE.Vector3(tx, d.ext ? .4 : .9, tz + (d.ext ? 0 : -.3));
-    if (snap) camT.copy(tgt); else camT.lerp(tgt, .06);
-    G.cam.position.copy(camT).add(d.ext ? extOff : camOff); G.cam.lookAt(camT);
-    G.comp.focus.value = G.cam.position.distanceTo(new THREE.Vector3(player.x, .8, player.z));
-  }
-  function applyFx() {
-    const f = G.fx; G.R3.shadowMap.enabled = f.shadows;
-    for (const r of Object.values(rooms)) { r.beams.forEach(b => b.visible = f.beams); r.sun.castShadow = f.shadows; r.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
-  }
+  function camFollow(snap) { G.camTo(room, room.sx(player.x), room.sy(player.z) - 30, snap); }
 
   /* ---------- Dialoge ---------- */
   const D = { stack: [], typing: false, full: '', shown: 0, opts: null, sel: 0, onEnd: null };
@@ -113,7 +93,7 @@
     if (it.npc) {
       const n = it.npc, lines = G.TALK[n.id], k = n.talkN < lines.length ? n.talkN : (lines.length > 2 ? 1 + (n.talkN - 1) % (lines.length - 1) : lines.length - 1);
       n.talkN++; n.talking = true;
-      if (!n.cat) { const dx = player.x - n.x, dz = player.z - n.z; n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1); n.fr = 0; n.moving = false; frame(n); }
+      if (!n.cat) { const dx = player.x - n.x, dz = player.z - n.z; n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1); n.moving = false; frame(n); }
       if (n.cat) { if (k === 0) G.au.purr(); n.moving = false; n.wait = 4; frame(n); }
       say(lines[k], () => { n.talking = false; n.wait = 2 + Math.random() * 2; });
       return;
@@ -126,7 +106,7 @@
       case 'gramo': A.gramo(); break;
       case 'well': A.echo(); break;
       case 'fire': A.crackle(); break;
-      case 'globe': it.obj.userData.spin = 9; A.click(); break;
+      case 'globe': it.item.spin = 9; A.click(); break;
       case 'letter': say(G.LETTER); return;
     }
     if (it.say) say([['', it.say]]);
@@ -158,7 +138,7 @@
   $('title').addEventListener('click', () => pressed('act'));
   $('fxbtn').addEventListener('click', () => $('dbg').classList.toggle('open'));
   $('mute').addEventListener('click', () => { G.au.mute(G.au.on); $('mute').textContent = G.au.on ? 'Ton an' : 'Ton aus'; });
-  for (const inp of document.querySelectorAll('#dbg input')) { inp.checked = G.fx[inp.name]; inp.addEventListener('change', () => { G.fx[inp.name] = inp.checked; applyFx(); }); }
+  for (const inp of document.querySelectorAll('#dbg input')) { inp.checked = G.fx[inp.name]; inp.addEventListener('change', () => { G.fx[inp.name] = inp.checked; }); }
 
   function start() {
     if (mode !== 'title') return; G.au.init(); $('title').classList.add('gone'); mode = 'play';
@@ -168,64 +148,57 @@
   /* ---------- Bewohner ---------- */
   function npcTick(n, dt) {
     if (n.talking || !n.wander) { n.moving = false; return; }
-    if (n.wait > 0) { n.wait -= dt; n.moving = false; if (!n.cat) n.fr = 0; return; }
+    if (n.wait > 0) { n.wait -= dt; n.moving = false; return; }
     const [tx, tz] = n.wander[n.wi], dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
     if (d < .06) { n.wi = (n.wi + 1) % n.wander.length; n.wait = 2 + Math.random() * 4; n.moving = false; return; }
     const s = Math.min(d, n.spd * dt), ox = n.x, oz = n.z; moveA(n, dx / d * s, dz / d * s);
     n.moving = Math.hypot(n.x - ox, n.z - oz) > 1e-4; if (!n.moving) { n.wait = .6; return; }
     n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1);
-    n.anim += dt * 7; n.fr = n.cat ? (n.anim | 0) % 2 : [0, 1, 0, 2][(n.anim | 0) % 4];
+    n.anim += dt * 8; n.fr = n.cat ? (n.anim | 0) % 4 : (n.anim | 0) % 6;
   }
 
   /* ---------- Schleife ---------- */
-  const bubble = $('bubble'), v3 = new THREE.Vector3();
+  const bubble = $('bubble');
   let fpsT = 0, fpsN = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+    player.moving = false;
     if (mode === 'play') {
       let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + stick.x, iz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + stick.y;
       const m = Math.hypot(ix, iz);
       if (m > .2) {
         ix /= Math.max(1, m); iz /= Math.max(1, m);
-        const run = keys.shift || m > 2.2, sp = (run ? 4.6 : 2.9) * dt;
+        const run = keys.shift || m > 2.2, sp = (run ? 4.4 : 2.7) * dt;
         player.dir = Math.abs(ix) > Math.abs(iz) ? (ix > 0 ? 2 : 3) : (iz > 0 ? 0 : 1);
-        moveA(player, ix * sp, iz * sp);
-        player.anim += dt * (run ? 11 : 8); const f = [0, 1, 0, 2][(player.anim | 0) % 4];
-        if (f !== player.fr && f) G.au.step(room.d.paths && room.d.paths.some(([a, b, w, h]) => player.x > a && player.x < a + w && player.z > b && player.z < b + h) ? 'gravel' : room.d.floor);
-        player.fr = f;
+        moveA(player, ix * sp, iz * sp); player.moving = true;
+        const before = player.fr; player.anim += dt * (run ? 13 : 9); player.fr = (player.anim | 0) % 6;
+        if (player.fr !== before && player.fr % 3 === 1) G.au.step(room.d.paths && room.d.paths.some(([a, b, w, h]) => player.x > a && player.x < a + w && player.z > b && player.z < b + h) ? 'gravel' : room.d.floor);
         for (const ex of room.exits) { const [a, b, w, h] = ex.rect; if (player.x > a && player.x < a + w && player.z > b && player.z < b + h) { go(ex); break; } }
-      } else { player.fr = 0; player.anim = 0; }
+      } else { player.anim = 0; }
     }
-    if (mode === 'title') { player.x = 9; player.z = 9.6; }
-    frame(player);
-    for (const n of room.npcs) { npcTick(n, dt); frame(n); }
+    if (mode === 'title') { player.x = G.ROOMS.hof.start[0]; player.z = G.ROOMS.hof.start[1]; }
+    player.idle += dt * 1.2; frame(player);
+    for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
     for (const u of room.upd) u(time, dt);
     typeTick(dt);
-    // Hinweisblase
     cand = mode === 'play' ? findCand() : null;
     if (cand) {
-      if (cand.npc) v3.set(cand.npc.x, cand.npc.cat ? .9 : 1.95, cand.npc.z); else { const [a, b, w, h] = cand.rect; v3.set(a + w / 2, cand.act === 'lamp' ? 1.6 : 1.3, b + h / 2); }
-      v3.project(G.cam); bubble.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px)`; bubble.classList.add('on');
+      let p; if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : 62); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }
+      bubble.style.transform = `translate(${p.x}px,${p.y}px)`; bubble.classList.add('on');
       bubble.textContent = cand.npc ? (cand.npc.cat ? '♥' : '…') : '!';
     } else bubble.classList.remove('on');
-    // Überblendung
     fadeV += (fadeTo - fadeV) * Math.min(1, dt * 9); if (fadeCb && fadeV < .02) { const c = fadeCb; fadeCb = null; fadeV = 0; c(); }
-    G.comp.fade.value = fadeV;
     camFollow(false);
-    G.render(room.scene, time);
-    fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · ${G.R3.info.render.calls} Draw Calls · ${(G.R3.info.render.triangles / 1000).toFixed(1)}k Dreiecke`; fpsT = fpsN = 0; }
+    G.draw(room, [player, ...room.npcs], time, fadeV);
+    fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · intern 480×270 · ${room.items.length + room.npcs.length + 1} Sprites`; fpsT = fpsN = 0; }
   }
 
   /* ---------- Start ---------- */
   addEventListener('resize', G.resize); G.resize();
-  const ids = Object.keys(G.ROOMS); let i = 0;
-  const bar = $('bar');
-  (function prep() { // Räume nacheinander bauen und Shader vorkompilieren
-    const id = ids[i]; rooms[id] = G.build(id);
-    for (const n of rooms[id].d.npc || []) { const a = actor(n.id, n); rooms[id].npcs.push(a); rooms[id].scene.add(a.grp); frame(a); }
-    rooms[id].scene.add(player.grp); G.R3.compile(rooms[id].scene, G.cam); rooms[id].scene.remove(player.grp);
-    i++; bar.style.width = (i / ids.length * 100) + '%';
+  const ids = Object.keys(G.ROOMS), bar = $('bar'); let i = 0;
+  (function prep() { // Räume nacheinander malen
+    mkRoom(ids[i]); i++; bar.style.width = (i / ids.length * 100) + '%';
     if (i < ids.length) setTimeout(prep, 0);
     else { enter('hof', G.ROOMS.hof.start); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true; }
   })();

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ein Nachmittag auf Gut Ebersthal</title>
-<meta name="claude:search" content="Spielbare Techdemo im HD-2D-Stil: Pixel-Art-Figuren in einer 3D-Diorama-Welt mit Tiefenunschärfe, Bloom und Lichtstrahlen. Man erkundet als Gast ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern. Erinnert an moderne Remakes klassischer japanischer Rollenspiele.">
+<meta name="claude:search" content="Spielbare 2D-Techdemo im Pixel-Art-Stil klassischer Rollenspiele der 32-Bit-Ära: detaillierte Sprites in Schrägansicht von oben, mit Lichtstrahlen, flackernden Lampen und Staub im Sonnenlicht. Man erkundet als Gast ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Alegreya:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--gold:#d9b46a;--gold2:#8a6a32;--ink:#f3ead6;--panel:rgba(14,18,34,.86)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#0b0806;color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;overflow:hidden}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
 button{font:inherit;color:inherit}
 .frame{background:linear-gradient(180deg,rgba(28,34,62,.9),rgba(10,12,26,.92));border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(10,12,26,.9),0 0 0 4px var(--gold2),0 12px 40px rgba(0,0,0,.5);border-radius:6px}
 #place{position:fixed;left:24px;top:20px;font:700 24px/1.1 "Cormorant SC",serif;letter-spacing:.04em;color:var(--ink);text-shadow:0 2px 8px #000;opacity:0;pointer-events:none;padding-bottom:6px;border-bottom:1px solid var(--gold)}
@@ -65,11 +65,11 @@ button{font:inherit;color:inherit}
 <div id="keys"><b>WASD</b> laufen · <b>Umschalt</b> eilen · <b>E</b> untersuchen &amp; sprechen · <b>Tab</b> Effekte · <b>M</b> Ton</div>
 <div id="hud"><button id="fxbtn">Effekte</button><button id="mute">Ton an</button></div>
 <div id="dbg" class="frame">
-  <h2>HD-2D-Effekte</h2>
-  <label><input type="checkbox" name="dof"> Tiefenunschärfe (Tilt-Shift)</label>
-  <label><input type="checkbox" name="bloom"> Bloom</label>
+  <h2>Licht und Effekte</h2>
+  <label><input type="checkbox" name="light"> Lichtkarte (Lampen, Feuer)</label>
   <label><input type="checkbox" name="beams"> Lichtstrahlen und Staub</label>
-  <label><input type="checkbox" name="shadows"> Echtzeitschatten</label>
+  <label><input type="checkbox" name="glow"> Lichthöfe</label>
+  <label><input type="checkbox" name="shadows"> Schatten</label>
   <label><input type="checkbox" name="grade"> Farbstimmung</label>
   <label><input type="checkbox" name="vig"> Vignette</label>
   <div id="stats"></div>
@@ -78,20 +78,19 @@ button{font:inherit;color:inherit}
 <div id="title">
   <div>
     <h1>Ein Nachmittag<br>auf Gut Ebersthal</h1>
-    <p>Böhmen, August 1900 · HD-2D-Techdemo</p>
+    <p>Böhmen, August 1900 · 2D-Techdemo</p>
     <div class="orn">◆ ◆ ◆</div>
     <div id="load"><div id="bar"></div></div>
     <div id="go">Klicken oder eine Taste drücken</div>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/tex.js"></script>
+<script src="js/core.js"></script>
 <script src="js/chars.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/props.js"></script>
+<script src="js/art_room.js"></script>
+<script src="js/art_props.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/engine.js"></script>
+<script src="js/render.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
