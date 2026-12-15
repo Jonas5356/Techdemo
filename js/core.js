@@ -18,15 +18,15 @@ G.css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 G.shade = (h, f) => { const c = typeof h === 'string' ? hex(h) : h; return c.map(v => Math.max(0, Math.min(255, f > 1 ? v + (255 - v) * (f - 1) : v * f)) | 0); };
 // Rampe: dunkle Töne kühler und satter, helle Töne wärmer und blasser – das klassische Pixel-Art-Rezept
 const rampCache = {};
-G.ramp = (base, n = 7, spread = 1) => {
-  const k = base + n + spread; if (rampCache[k]) return rampCache[k];
+G.ramp = (base, n = 7, spread = 1, sat = 1.14) => {
+  const k = base + n + spread + sat; if (rampCache[k]) return rampCache[k];
   const [h, s, l] = rgb2hsl(hex(base)), out = [];
   const toward = (tg, k) => h + ((((tg - h) % 360) + 540) % 360 - 180) * k;
   for (let i = 0; i < n; i++) {
     const t = (i / (n - 1) - .5) * spread; // -0.5 … 0.5
     const Lx = t < 0 ? l * (1 + 2 * t * .78) : l + (1 - l) * 2 * t * .62;
-    const H = s < .06 ? h : t < 0 ? toward(250, -t * .45) : toward(55, t * .3);
-    const S = Math.min(1, s * (t < 0 ? 1.08 : 1 - t * .7));
+    const H = s < .06 ? h : t < 0 ? toward(262, -t * (sat < 1 ? .25 : .55)) : toward(52, t * .3);
+    const S = Math.min(1, s * sat * (t < 0 ? 1.12 : 1 - t * .55));
     out.push(hsl2rgb(H, S, Math.max(.02, Math.min(.97, Lx))));
   }
   return rampCache[k] = out;

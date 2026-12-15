@@ -4,48 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ein Nachmittag auf Gut Ebersthal</title>
-<meta name="claude:search" content="Spielbare 2D-Techdemo im Pixel-Art-Stil klassischer Rollenspiele der 32-Bit-Ära: detaillierte Sprites in Schrägansicht von oben, mit Lichtstrahlen, flackernden Lampen und Staub im Sonnenlicht. Man erkundet als Gast ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern.">
+<meta name="claude:search" content="Spielbare 2D-Techdemo im märchenhaften Pixel-Art-Stil klassischer Rollenspiele der 32-Bit-Ära: detaillierte Sprites in Schrägansicht von oben, Dialoge mit Porträts, Lichtstrahlen, flackernde Lampen, Funkeln und Schmetterlinge. Man erkundet als Gast ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Alegreya:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--gold:#d9b46a;--gold2:#8a6a32;--ink:#f3ead6;--panel:rgba(14,18,34,.86)}
+:root{color-scheme:dark;--gold:#d9b46a;--gold2:#a87a3a;--ink:#f6eedc;--paper:#fdf6e4;--ink2:#3a2620;--rose:#a8323e}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0b0806;color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#1d1630;color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;overflow:hidden}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
 button{font:inherit;color:inherit}
-.frame{background:linear-gradient(180deg,rgba(28,34,62,.9),rgba(10,12,26,.92));border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(10,12,26,.9),0 0 0 4px var(--gold2),0 12px 40px rgba(0,0,0,.5);border-radius:6px}
+.frame{background:linear-gradient(180deg,#fefaee,#f4e6c6);color:var(--ink2);border:2px solid var(--gold2);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--gold),0 12px 34px rgba(30,10,50,.5);border-radius:16px}
+.frame::before,.frame::after{content:"❦";position:absolute;bottom:6px;font-size:16px;color:var(--gold2);opacity:.7}.frame::before{left:12px;transform:scaleX(-1)}.frame::after{right:12px}
 #place{position:fixed;left:24px;top:20px;font:700 24px/1.1 "Cormorant SC",serif;letter-spacing:.04em;color:var(--ink);text-shadow:0 2px 8px #000;opacity:0;pointer-events:none;padding-bottom:6px;border-bottom:1px solid var(--gold)}
 #place.show{animation:place 4.5s ease forwards}
 @keyframes place{0%{opacity:0;transform:translateX(-12px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
-#dlg{position:fixed;left:50%;bottom:22px;width:min(860px,calc(100% - 24px));transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.22s;padding:22px 28px 20px;min-height:136px;cursor:pointer}
+#dlg{position:fixed;left:50%;bottom:22px;width:min(860px,calc(100% - 24px));transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.22s;padding:24px 34px 22px;min-height:140px;cursor:pointer}
+#dlg.pt{padding-left:184px}
+#ptw{position:absolute;left:18px;bottom:14px;width:148px;height:166px;border:2px solid var(--gold2);border-radius:74px 74px 12px 12px;background:radial-gradient(ellipse at 50% 38%,#fff8e6,#f2d6c4 55%,#d8a8b8);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--gold),0 6px 18px rgba(30,10,50,.35);overflow:hidden;display:none}
+#dlg.pt #ptw{display:block}
+#pt{position:absolute;left:10px;bottom:0;width:128px;height:144px;image-rendering:pixelated}
 #dlg.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#who{position:absolute;top:-18px;left:22px;padding:3px 16px 4px;font:700 18px/1.2 "Cormorant SC",serif;letter-spacing:.03em;background:#1a2040;border:1px solid var(--gold);border-radius:4px;color:#f6e2b0}
-#txt{margin:6px 0 0;font-size:19px;line-height:1.5;min-height:58px;text-shadow:0 1px 2px #000}
-#txt:empty{display:none}#txt.narr{font-style:italic;color:#e8dcc0}
-#more{position:absolute;right:20px;bottom:12px;color:var(--gold);animation:bob 1s ease-in-out infinite}
+#who{position:absolute;top:-18px;left:30px;padding:3px 18px 4px;font:700 18px/1.2 "Cormorant SC",serif;letter-spacing:.03em;background:var(--rose);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--gold2),0 3px 8px rgba(30,10,50,.3);border-radius:8px;color:#fff4dc}
+#dlg.pt #who{left:184px}
+#txt{margin:6px 0 0;font-size:19px;line-height:1.5;min-height:58px}
+#txt:empty{display:none}#txt.narr{font-style:italic;color:#5e4434}
+#more{position:absolute;right:38px;bottom:10px;color:var(--rose);animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(3px)}}
 #opts{display:grid;gap:4px;margin-top:2px}
 .opt{text-align:left;background:none;border:0;padding:6px 12px 6px 30px;font-size:18px;border-radius:4px;cursor:pointer;position:relative;min-height:40px}
-.opt.sel{background:rgba(217,180,106,.16);color:#fff3d0}
-.opt.sel::before{content:"▸";position:absolute;left:10px;color:var(--gold)}
+.opt.sel{background:rgba(168,50,62,.1);color:#7a1a26}
+.opt.sel::before{content:"✿";position:absolute;left:9px;color:var(--rose)}
 .opt:focus-visible{outline:2px solid var(--gold)}
 #bubble{position:fixed;left:0;top:0;margin:-34px 0 0 -14px;width:28px;height:28px;display:grid;place-items:center;font:700 17px/1 Alegreya,serif;color:#2a1a0a;background:#f6e2b0;border:2px solid #6a4a1a;border-radius:50%;opacity:0;transition:opacity .15s;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 #bubble.on{opacity:1;animation:bob 1s ease-in-out infinite}
 #hud{position:fixed;right:16px;top:14px;display:flex;gap:8px}
-#hud button{background:rgba(14,18,34,.7);border:1px solid var(--gold2);border-radius:4px;padding:8px 14px;font-size:15px;cursor:pointer;min-height:40px}
+#hud button{background:rgba(253,246,228,.92);color:var(--ink2);border:1px solid var(--gold2);border-radius:4px;padding:8px 14px;font-size:15px;cursor:pointer;min-height:40px}
 #hud button:hover{border-color:var(--gold)}
 #keys{position:fixed;left:20px;bottom:16px;font-size:14px;color:rgba(243,234,214,.75);text-shadow:0 1px 3px #000;pointer-events:none}
 #keys b{font-weight:500;color:var(--ink);border:1px solid rgba(217,180,106,.6);border-radius:3px;padding:0 5px;margin:0 2px;font-size:13px}
 #dlg.open~#keys{opacity:0}
 #dbg{position:fixed;right:16px;top:66px;width:270px;padding:16px 18px;display:none;font-size:15px}
 #dbg.open{display:block}
-#dbg h2{margin:0 0 8px;font:700 19px/1.2 "Cormorant SC",serif;color:#f6e2b0}
+#dbg h2{margin:0 0 8px;font:700 19px/1.2 "Cormorant SC",serif;color:#7a1a26}
 #dbg label{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer}
 #dbg input{width:18px;height:18px;accent-color:var(--gold)}
-#stats{margin-top:10px;padding-top:8px;border-top:1px solid var(--gold2);font-size:13px;color:#cdbf9f}
-#tact{position:fixed;right:22px;bottom:180px;width:76px;height:76px;border-radius:50%;display:none;background:rgba(14,18,34,.75);border:2px solid var(--gold);font:700 15px "Cormorant SC",serif}
+#stats{margin-top:10px;padding-top:8px;border-top:1px solid var(--gold2);font-size:13px;color:#6a5444}
+#tact{position:fixed;right:22px;bottom:200px;width:76px;height:76px;border-radius:50%;display:none;background:rgba(253,246,228,.9);color:var(--ink2);border:2px solid var(--gold);font:700 15px "Cormorant SC",serif}
 @media (pointer:coarse){#tact{display:block}#keys{display:none}}
-#title{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(10,8,6,.25),rgba(10,8,6,.85) 75%);transition:opacity .8s;cursor:pointer;padding:24px}
+@media (max-width:560px){#dlg.pt{padding-left:24px;padding-top:30px}#ptw{left:auto;right:12px;bottom:auto;top:-120px;width:96px;height:108px}#pt{left:6px;width:84px;height:94px}#dlg.pt #who{left:24px}}
+#title{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(29,22,48,.2),rgba(29,22,48,.88) 75%);transition:opacity .8s;cursor:pointer;padding:24px}
 #title.gone{opacity:0;pointer-events:none}
 #title h1{margin:0;font:700 clamp(34px,6vw,58px)/1.05 "Cormorant SC",serif;letter-spacing:.02em;color:#fbecc4;text-shadow:0 3px 18px rgba(0,0,0,.8)}
 #title p{margin:12px 0 0;font-size:18px;color:#e8d8b4;text-shadow:0 2px 6px #000}
@@ -61,7 +68,7 @@ button{font:inherit;color:inherit}
 <canvas id="game"></canvas>
 <div id="place"></div>
 <div id="bubble">!</div>
-<div id="dlg" class="frame"><div id="who"></div><p id="txt"></p><div id="opts"></div><div id="more">▼</div></div>
+<div id="dlg" class="frame"><div id="ptw"><canvas id="pt" width="64" height="72"></canvas></div><div id="who"></div><p id="txt"></p><div id="opts"></div><div id="more">▼</div></div>
 <div id="keys"><b>WASD</b> laufen · <b>Umschalt</b> eilen · <b>E</b> untersuchen &amp; sprechen · <b>Tab</b> Effekte · <b>M</b> Ton</div>
 <div id="hud"><button id="fxbtn">Effekte</button><button id="mute">Ton an</button></div>
 <div id="dbg" class="frame">
@@ -72,6 +79,8 @@ button{font:inherit;color:inherit}
   <label><input type="checkbox" name="shadows"> Schatten</label>
   <label><input type="checkbox" name="grade"> Farbstimmung</label>
   <label><input type="checkbox" name="vig"> Vignette</label>
+  <label><input type="checkbox" name="bloom"> Weicher Schein</label>
+  <label><input type="checkbox" name="sparkle"> Funkeln und Schmetterlinge</label>
   <div id="stats"></div>
 </div>
 <button id="tact">Sprechen</button>
@@ -79,13 +88,14 @@ button{font:inherit;color:inherit}
   <div>
     <h1>Ein Nachmittag<br>auf Gut Ebersthal</h1>
     <p>Böhmen, August 1900 · 2D-Techdemo</p>
-    <div class="orn">◆ ◆ ◆</div>
+    <div class="orn">✿ ❦ ✿</div>
     <div id="load"><div id="bar"></div></div>
     <div id="go">Klicken oder eine Taste drücken</div>
   </div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/chars.js"></script>
+<script src="js/portraits.js"></script>
 <script src="js/art_room.js"></script>
 <script src="js/art_props.js"></script>
 <script src="js/rooms.js"></script>

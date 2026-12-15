@@ -1,6 +1,6 @@
 # Ein Nachmittag auf Gut Ebersthal
 
-Spielbare 2D-Techdemo im Pixel-Art-Stil klassischer Rollenspiele: Als Gast erkundet man ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern. Ein Kampfsystem gibt es noch nicht.
+Spielbare 2D-Techdemo im Pixel-Art-Stil klassischer Rollenspiele, märchenhaft statt realistisch: Als Gast erkundet man ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern. Ein Kampfsystem gibt es noch nicht.
 
 ## Starten
 
@@ -17,7 +17,8 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | Datei | Inhalt |
 | --- | --- |
 | `js/core.js` | Farbrampen, Dithering und ein Pixel-Maler mit schattierten Grundformen |
-| `js/chars.js` | Figuren (40×64 Pixel, 4 Richtungen, Lauf- und Atembilder) und Besetzung |
+| `js/chars.js` | Figuren (40×68 Pixel, 4 Richtungen, Lauf- und Atembilder) und Besetzung |
+| `js/portraits.js` | Dialog-Porträts (64×72 Pixel) mit Sprech- und Blinzelbild |
 | `js/art_room.js` | Böden, Wände, Teppiche, Wandschmuck |
 | `js/art_props.js` | Möbel und Requisiten in 3/4-Sicht |
 | `js/rooms.js` | Räume, Bewohner und alle Texte |
@@ -25,5 +26,6 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/game.js` | Steuerung, Kollision, Bewohner, Dialoge, Spielschleife |
 | `js/audio.js` | Synthetisierter Klang über Web Audio |
 | `tools/preview.html` | Vorschau aller Figuren-Sprites |
+| `tools/portraits.html` | Vorschau aller Porträts |
 
 Alle Grafiken und Klänge werden beim Start im Code erzeugt; es gibt keine Bilddateien. Jeder Sprite lässt sich später durch eine eigene Grafik ersetzen.

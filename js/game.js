@@ -53,16 +53,24 @@
     const top = D.stack[D.stack.length - 1], st = top.steps[top.i++];
     if (Array.isArray(st)) {
       const nm = st[0] ? G.NAMES[st[0]] || st[0] : '';
-      $('who').textContent = nm; $('who').style.visibility = nm ? 'visible' : 'hidden';
+      $('who').textContent = nm; $('who').style.visibility = nm ? 'visible' : 'hidden'; setPortrait(st[0] === 'me' ? 'player' : st[0]);
       D.full = st[1]; D.shown = 0; D.typing = true; $('txt').textContent = ''; $('more').style.visibility = 'hidden';
       $('txt').classList.toggle('narr', !st[0] || st[0] === 'me');
     } else if (st.ask) {
-      $('who').textContent = 'Sie'; $('who').style.visibility = 'visible'; $('txt').textContent = ''; D.typing = false; $('more').style.visibility = 'hidden';
+      $('who').textContent = 'Sie'; $('who').style.visibility = 'visible'; $('txt').textContent = ''; setPortrait('player'); D.typing = false; $('more').style.visibility = 'hidden';
       D.opts = st.ask; D.sel = 0; D.askStep = st;
       $('opts').innerHTML = st.ask.map((o, i) => `<button class="opt" data-i="${i}">${o[0]}</button>`).join('');
       [...$('opts').children].forEach(b => { b.onclick = () => choose(+b.dataset.i); b.onmouseenter = () => { D.sel = +b.dataset.i; markOpt(); }; });
       markOpt();
     }
+  }
+  // Porträt: blinzelt gelegentlich, bewegt beim Tippen den Mund
+  const ptx = $('pt').getContext('2d'); let ptId = null, ptF = -1;
+  function setPortrait(id) { ptId = id && G.CAST[id] && id !== 'cat' ? id : null; ptF = -1; $('dlg').classList.toggle('pt', !!ptId); }
+  function portraitTick() {
+    if (!ptId || mode !== 'dialog') return;
+    const f = time % 3.4 < .13 ? 2 : D.typing && (time * 8 | 0) % 2 ? 1 : 0; if (f === ptF) return; ptF = f;
+    ptx.imageSmoothingEnabled = false; ptx.clearRect(0, 0, G.PW, G.PH); ptx.drawImage(G.portrait(ptId), f * G.PW, 0, G.PW, G.PH, 0, 0, G.PW, G.PH);
   }
   const markOpt = () => [...$('opts').children].forEach((b, i) => b.classList.toggle('sel', i === D.sel));
   function choose(i) { const o = D.opts[i]; G.au.sel(); D.stack.push({ steps: o[2] ? o[1] : [...o[1], D.askStep], i: 0 }); next(); }
@@ -181,26 +189,26 @@
     player.idle += dt * 1.2; frame(player);
     for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
     for (const u of room.upd) u(time, dt);
-    typeTick(dt);
+    typeTick(dt); portraitTick();
     cand = mode === 'play' ? findCand() : null;
     if (cand) {
-      let p; if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : 62); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }
+      let p; if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : 70); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }
       bubble.style.left = Math.round(p.x) + 'px'; bubble.style.top = Math.round(p.y) + 'px'; bubble.classList.add('on');
       bubble.textContent = cand.npc ? (cand.npc.cat ? '♥' : '…') : '!';
     } else bubble.classList.remove('on');
     fadeV += (fadeTo - fadeV) * Math.min(1, dt * 9); if (fadeCb && fadeV < .02) { const c = fadeCb; fadeCb = null; fadeV = 0; c(); }
     camFollow(false);
     G.draw(room, [player, ...room.npcs], time, fadeV);
-    fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · intern 480×270 · ${room.items.length + room.npcs.length + 1} Sprites`; fpsT = fpsN = 0; }
+    fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · intern ${G.VW}×${G.VHT} · ${room.items.length + room.npcs.length + 1} Sprites`; fpsT = fpsN = 0; }
   }
 
   /* ---------- Start ---------- */
   addEventListener('resize', G.resize); G.resize();
   const ids = Object.keys(G.ROOMS), bar = $('bar'); let i = 0;
   (function prep() { // Räume nacheinander malen
-    mkRoom(ids[i]); i++; bar.style.width = (i / ids.length * 100) + '%';
+    mkRoom(ids[i]); G.portrait(Object.keys(G.CAST)[i]); i++; bar.style.width = (i / ids.length * 100) + '%';
     if (i < ids.length) setTimeout(prep, 0);
-    else { enter('hof', G.ROOMS.hof.start); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true; }
+    else { for (const k in G.CAST) G.portrait(k); enter('hof', G.ROOMS.hof.start); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true; }
   })();
   G.dbg = { rooms, get room() { return room; }, player, enter, get mode() { return mode; }, say };
 })();

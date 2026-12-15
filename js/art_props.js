@@ -166,7 +166,8 @@
     return Object.assign({}, frames[0], { frames });
   };
   P.herd = o => {
-    const w = o.w * T, d = o.d * T, h = Math.round(.9 * VH), cr = R('#e8e0cc', 7), ir = R('#2c2826', 7), hood = 38;
+    const w = o.w * T, d = o.d * T, h = Math.round(.9 * VH), cr = R('#e8e0cc', 7), ir = R('#2c2826', 7), hood = Math.round((o.H || 3.2) * VH) - h;
+    const pl = R('#f2e8d2', 7), cu = R('#d08040', 8);
     const r = mk(w, d + h + hood, (p, X, Y) => {
       const y = Y + hood; shadow(p, X - 2, y + d + h - 8, w + 4, 12, 90);
       blk(p, X, y, w, d, h, cr, { ff: (i, j) => ((i % 8 === 0) || (j % 7 === 0)) ? -.12 : 0, front: .6 });
@@ -176,12 +177,24 @@
       p.rect(X + w - 22, fy, 16, 11, (i, j) => p.rv(ir, .35 + (j === fy ? .2 : 0), i, j)); p.rect(X + w - 16, fy + 4, 5, 1, brass[5]);
       p.rect(X + 2, y + d + h - 3, w - 4, 2, brass[3]);
       // Töpfe
-      const cu = R('#c8743a', 8); p.ell(X + 26, y + d / 2 - 4, 6, 6, cu, { spec: 1.2, clip: (i, j) => j > y + d / 2 - 8 }); p.ell(X + 26, y + d / 2 - 8, 6, 2, cu, { v: .3 });
+      p.ell(X + 26, y + d / 2 - 4, 6, 6, cu, { spec: 1.2, clip: (i, j) => j > y + d / 2 - 8 }); p.ell(X + 26, y + d / 2 - 8, 6, 2, cu, { v: .3 });
       p.ell(X + 10, y + d / 2 - 3, 5, 4.5, R('#3a3634', 6), { spec: .8 }); p.ell(X + 10, y + d / 2 - 7, 5, 1.6, R('#3a3634', 6), { v: .7 });
-      // Rauchfang
-      blk(p, X - 3, Y, w + 6, 6, 12, R('#ddd4c0', 7), { top: .8 }); p.rect(X - 3, Y + 18, w + 6, 2, R('#ddd4c0', 7)[2]);
+      // Rauchfang: Abzugsrohr bis zur Decke, schräge Haube, Kupferleiste mit Kellen
+      const yb = y - 8, yt = y - 36;
+      p.rect(Math.round(X + w * .3), Y, Math.round(w * .4), yt - Y + 2, (i, j) => { const u = (i - X - w * .3) / (w * .4) * 2 - 1; return p.rv(pl, p.lit(u * .9, 0, Math.sqrt(1 - u * u * .8)) - .05, i, j); });
+      p.rect(Math.round(X + w * .28), yt - 3, Math.round(w * .44), 3, pl[5]);
+      p.poly([[X - 5, yb], [X + w + 5, yb], [X + w * .74, yt], [X + w * .26, yt]], pl, { sh: (x, yy, u, t) => .5 + t * .28 - Math.abs(u) * .12, rim: .12 });
+      // Volkskunst-Blumenranke
+      for (let x = X; x < X + w; x += 7) { const yy = yb - 6; p.ell(x + 2, yy, 2, 1.6, R(['#d83a3a', '#3a66c0', '#f0b030'][((x - X) / 7 | 0) % 3], 5), { spec: .4 }); p.set(x + 5, yy + 1, [70, 130, 60]); p.set(x + 6, yy, [70, 130, 60]); }
+      p.rect(X - 6, yb, w + 12, 3, (i, j) => p.rv(cu, [.9, .6, .35][j - yb], i, j));
+      for (const [kx, len, kind] of [[8, 10, 0], [17, 13, 1], [w - 14, 9, 2], [w - 6, 12, 0]]) {
+        const hx = X + kx; p.line(hx, yb + 3, hx, yb + 3 + len, [160, 150, 140]);
+        if (kind === 0) p.ell(hx, yb + 4 + len, 2.4, 1.8, R('#b8b0a8', 5), { spec: 1 });
+        else if (kind === 1) p.ell(hx, yb + 5 + len, 3, 3, cu, { spec: 1.2 });
+        else p.rect(hx - 1, yb + 3 + len, 3, 4, R('#b8b0a8', 5)[4]);
+      }
     });
-    r.fire = { x: 2 + 6 + 7, y: 2 + hood + d + 8 }; return r;
+    r.fire = { x: 2 + 6 + 7, y: 2 + hood + d + 8 }; r.steam = { x: 2 + 26, y: 2 + hood + d / 2 - 10 }; return r;
   };
   P.kredenz = o => {
     const w = o.w * T, d = o.d * T, h = Math.round(2.25 * VH), wr = R('#8a6a44', 8), pl = R('#f2eee6', 5), bl = R('#3a66b0', 5);
@@ -206,32 +219,90 @@
       else p.rect(X + 2, Y + d + 3, w - 4, h - 6, (i, j) => p.rv(R(base, 8), .4 + (j === Y + d + 3 ? .15 : 0), i, j));
     });
   };
-  P.stairs = o => { // nach Norden ansteigend, Podest oben
-    const w = o.w * T, n = 8, run = (o.d - 1) * T / n, rise = 2.6 * VH / n, H = 2.6 * VH, cr = R('#b8ae96', 7), rr = R('#8a2a22', 7), wr = R('#4a2a18', 8);
-    const totalH = o.d * T + H;
-    return mk(w, totalH, (p, X, Y) => {
-      const base = Y + totalH; // Bodenlinie der Vorderkante
-      const sy = (z, y) => base - (o.d * T - z) - y; // z in Pixeln ab Norden
-      // Podest
-      const lz = T; blk(p, X, sy(0, H), w, lz, 0, R('#a0703e', 8), { top: .6 });
-      for (let i = n - 1; i >= 0; i--) {
-        const zf = o.d * T - run * i, zb = zf - run, hh = rise * (i + 1);
-        const t0 = Math.round(sy(zb, hh)), t1 = Math.round(sy(zf, hh)), r1 = Math.round(sy(zf, hh - rise));
-        p.rect(X, t0, w, t1 - t0, (a, b) => { const inRun = a > X + 7 && a < X + w - 7; return p.rv(inRun ? rr : cr, inRun ? .55 : .72, a, b); });
-        p.rect(X, t1, w, r1 - t1, (a, b) => { const inRun = a > X + 7 && a < X + w - 7; return p.rv(inRun ? rr : cr, inRun ? .35 : .45, a, b); });
-        p.rect(X + 7, t1, w - 14, 1, brass[5]);
+  P.stairs = o => { // Lauf entlang der Nordwand, nach Osten ansteigend, Podest am Ostende
+    const w = o.w * T, run = o.run * T, dT = o.d * T, Hp = Math.round((o.H || 2.6) * VH), n = o.steps || 9, stw = run / n, rise = Hp / n, RH = 25;
+    const wd = R('#b07a44', 8), dk = R('#6a3a22', 8), rn = R(o.runner || '#a82a3a', 7), bd = R('#e0b050', 6), wt = R('#f4ecd8', 6), pn = R(o.panel || '#8a5a36', 8);
+    const hAt = x => x >= run ? Hp : Math.min(n, Math.floor(x / stw) + 1) * rise, diag = x => Math.min(1, x / run) * Hp;
+    return mk(w, dT + Hp + RH + 10, (p, X, Y) => {
+      const B = Y + dT + Hp + RH + 10;
+      shadow(p, X - 2, B - 8, w + 6, 12, 90);
+      // Wandwange an der Nordwand
+      for (let x = 0; x < w; x++) { const t = Math.round(B - dT - hAt(x)), d0 = Math.round(B - dT - diag(x) - 9); for (let y = Math.min(d0, t - 4); y < t; y++) p.set(X + x, y, p.rv(dk, .5 + (y === Math.min(d0, t - 4) ? .25 : 0), X + x, y)); }
+      // Stufen (Trittflächen) mit Läufer
+      p.pid++;
+      for (let x = 0; x < w; x++) {
+        const h = hAt(x), top = Math.round(B - h - dT), edge = x < run ? x % stw : 99, last = x < run && stw - edge <= 1;
+        for (let y = top; y < Math.round(B - h); y++) {
+          const z = y - top; let c;
+          if (x >= run) c = p.rv(wd, .58 + (z % 6 === 0 ? -.12 : 0) + Math.sin(x * .9 + z * .3) * .03, X + x, y);
+          else if (z >= 6 && z < dT - 6) c = (z === 7 || z === dT - 8) ? bd[4] : p.rv(rn, .5 + (z === 6 || z === dT - 7 ? -.15 : 0) + ((x + z) % 5 === 0 ? .06 : 0), X + x, y);
+          else c = p.rv(wd, .62 + Math.sin(x * .7) * .03, X + x, y);
+          if (edge < 1.2) c = z >= 6 && z < dT - 6 ? bd[5] : wd[7];
+          else if (edge < 2.2) c = G.shade(c, 1.12);
+          if (last) c = G.shade(c, .78);
+          p.set(X + x, y, c);
+        }
       }
-      // Seitenwange und Geländer (Westseite)
-      for (let i = 0; i <= n; i++) { const z = o.d * T - run * i, hh = rise * i, px = X + 2, py = Math.round(sy(z, hh)); p.rect(px, py - 16, 2, 16, (a, b) => p.rv(wr, .55, a, b)); }
-      p.line(X + 3, Math.round(sy(o.d * T, 0)) - 17, X + 3, Math.round(sy(T, H)) - 17, wr[5]); p.line(X + 2, Math.round(sy(o.d * T, 0)) - 16, X + 2, Math.round(sy(T, H)) - 16, wr[3]);
-      p.ell(X + 3, Math.round(sy(o.d * T, 0)) - 18, 2.4, 2.4, wr, { spec: .8 });
-      // Podestgeländer
-      const gy = Math.round(sy(T, H)); for (let x = X; x < X + w; x += 4) p.rect(x, gy - 15, 2, 15, (a, b) => p.rv(wr, .5, a, b)); p.rect(X - 1, gy - 17, w + 2, 3, (a, b) => p.rv(wr, .7 - (b - gy + 17) * .15, a, b));
+      // Läufer am Podest bis zur Tür
+      p.rect(X + run + 4, Math.round(B - Hp - dT), w - run - 8, Math.round(dT - 6), (i, j) => p.rv(rn, .5 + ((i + j) % 5 === 0 ? .06 : 0) + (i === X + run + 4 || i === X + w - 5 ? -.15 : 0), i, j));
+      // Stirnseite: Stufenköpfe, Wange, Füllungen, Türchen unter dem Podest
+      p.pid++;
+      for (let x = 0; x < w; x++) {
+        const t = Math.round(B - hAt(x)), dg = Math.round(B - diag(x)), edge = x < run ? x % stw : 99;
+        for (let y = t; y < B; y++) {
+          let c;
+          if (y < t + 3) c = p.rv(wd, y === t ? .95 : .7, X + x, y);
+          else if (x < run && y < dg + 1) c = p.rv(wt, .72 - (edge < 1 ? .15 : 0) + (y - t) * .01, X + x, y);
+          else if (x < run && y < dg + 7) c = p.rv(dk, y < dg + 3 ? .62 : .45, X + x, y);
+          else c = p.rv(pn, .42 + Math.sin(x * 1.3 + Math.sin(y * .2) * 2) * .03 - (y > B - 4 ? .15 : 0), X + x, y);
+          p.set(X + x, y, c);
+        }
+      }
+      // Füllungen unter dem Lauf
+      for (let k = 0; k < 3; k++) {
+        const x0 = 6 + k * run / 3, x1 = x0 + run / 3 - 9, yb = B - 6;
+        const pts = [[X + x0, yb], [X + x1, yb], [X + x1, B - diag(x1) + 12], [X + x0, B - diag(x0) + 12]];
+        if (B - diag(x1) + 12 < yb - 4) p.poly(pts, pn, { sh: (x, y, u, t2) => .5 + t2 * .1, rim: .18 });
+      }
+      // Türchen unter dem Podest
+      const dx = X + run + (w - run) / 2 - 8, dy = B - 30, door = R(o.door || '#3e7a8a', 7);
+      p.poly([[dx, B - 2], [dx, dy + 7], [dx + 8, dy], [dx + 16, dy + 7], [dx + 16, B - 2]], door, { sh: (x, y, u) => .5 + Math.sin(x * 1.6) * .06 - u * .08, rim: .2 });
+      p.ell(dx + 8, dy + 9, 2.4, 2.4, R('#ffe6a0', 4), { v: .7 }); p.set(dx + 12, B - 14, bd[5]); p.set(dx + 12, B - 13, bd[3]);
+      p.rect(dx + 4, B - 7, 8, 4, (i, j) => p.rv(door, .3, i, j)); p.rect(dx + 4, B - 7, 8, 1, bd[4]);
+      // Geländer: weiße Docken, dunkler Handlauf
+      const rail = x => B - 2 - (x < run ? diag(x) : Hp) - RH;
+      for (let x = 8; x < w - 1; x += 5) {
+        const yb = B - 2 - hAt(x), yt = Math.round(rail(x)) + 2;
+        for (let y = yt; y < yb; y++) { const t2 = (y - yt) / Math.max(1, yb - yt), bulge = Math.abs(t2 - .62) < .16 ? 1 : 0; for (let i = -bulge; i < 2 + bulge; i++) p.set(X + x + i, y, p.rv(wt, .78 - (i > 0 ? .25 : 0) - (t2 > .9 ? .2 : 0), X + x + i, y)); }
+      }
+      for (let x = 2; x < w; x++) { const y = Math.round(rail(x)); p.set(X + x, y - 1, dk[6]); p.set(X + x, y, dk[4]); p.set(X + x, y + 1, dk[2]); p.set(X + x, y + 2, dk[1]); }
+      // Antrittspfosten mit Kugel
+      p.rect(X, B - 40, 7, 38, (i, j) => p.rv(dk, .5 + (i === X ? .25 : i === X + 6 ? -.2 : 0) + ((j - B) % 9 === 0 ? -.15 : 0), i, j));
+      p.rect(X - 1, B - 42, 9, 3, (i, j) => p.rv(dk, .75 - (j - B + 42) * .15, i, j));
+      p.ell(X + 3.5, B - 46, 4, 4, bd, { spec: 1.2, rim: .1 });
+      // Pfosten am Podest
+      const px = X + Math.round(run) - 2, py = B - 2 - Hp; p.rect(px, py - RH - 4, 5, RH + 4, (i, j) => p.rv(dk, .5 + (i === px ? .25 : 0), i, j)); p.ell(px + 2.5, py - RH - 6, 3, 3, bd, { spec: 1 });
+    }, 2, 6);
+  };
+  P.landing = () => null;
+  // Offene Türflügel an Seitenwänden (steht senkrecht zur Wand im Raum)
+  P.doorLeaf = o => {
+    const w = Math.round(.86 * T), h = Math.round(2.2 * VH), dr = R(o.wood || '#7a4a2a', 8);
+    return mk(w, h, (p, X, Y) => {
+      A.wood(p, X, Y, w, h, dr, 7, true, .5);
+      for (const [x, y, ww, hh] of [[3, 4, w - 6, 16], [3, 24, w - 6, h - 29]]) { p.rect(X + x, Y + y, ww, 1, dr[2]); p.rect(X + x, Y + y, 1, hh, dr[2]); p.rect(X + x, Y + y + hh - 1, ww, 1, dr[6]); p.rect(X + x + ww - 1, Y + y, 1, hh, dr[6]); }
+      p.rect(o.side === 'w' ? X + w - 2 : X, Y, 2, h, (i, j) => p.rv(dr, .25, i, j));
+      p.ell(o.side === 'w' ? X + w - 5 : X + 4, Y + 30, 1.6, 1.6, gold, { spec: 1 });
     });
   };
-  P.landing = o => { // Podestverlängerung nach Westen
-    const w = o.w * T, d = T, H = Math.round(2.6 * VH), wr = R('#4a2a18', 8);
-    return mk(w, d + H, (p, X, Y) => { blk(p, X, Y, w, d, H, R('#9a9078', 7), { top: .6, front: .4 }); for (let x = X; x < X + w; x += 4) p.rect(x, Y + d - 15, 2, 15, (a, b) => p.rv(wr, .5, a, b)); p.rect(X, Y + d - 17, w, 3, (a, b) => p.rv(wr, .7, a, b)); });
+  // Vorhang neben Seitenfenstern (steht an der Wand)
+  P.curtain = o => {
+    const w = 7, h = Math.round(2.7 * VH), cr = R(o.c || '#b04a5a', 8), chk = o.check;
+    return mk(w, h, (p, X, Y) => {
+      p.poly([[X, Y], [X + w, Y], [X + w - 1, Y + h * .55], [X + w + 1, Y + h], [X - 1, Y + h], [X + 1, Y + h * .55]], cr, { sh: (x, y) => .55 + Math.sin((x - X) * 1.9) * .18 + (chk && ((((x - X) >> 1) + ((y - Y) >> 1)) % 2) ? .25 : 0), rim: .14 });
+      p.rect(X, Y + Math.round(h * .55) - 1, w, 2, gold[5]);
+      p.rect(X - 1, Y, w + 2, 2, gold[4]);
+    });
   };
 
   /* ---------- Außen ---------- */

@@ -2,9 +2,10 @@
 /* 2D-Renderer: Raum aus Ebenen, Tiefensortierung, Lichtkarte, Lichtstrahlen, Staub, Farbstimmung.
    Interne Auflösung 480x270, ganzzahlig hochskaliert. */
 (() => {
-  const { T, VH } = G, SIDE = 10, SOUTH = 12; let VW = 480, VHT = 270;
+  const { T, VH } = G, SIDE = 14, SOUTH = 14; let VW = 480, VHT = 270;
   G.VW = VW; G.VHT = VHT;
-  G.fx = { light: true, beams: true, glow: true, shadows: true, grade: true, vig: true };
+  G.fx = { light: true, beams: true, glow: true, shadows: true, grade: true, vig: true, bloom: true, sparkle: true };
+  const BG = '#1d1630';
   const out = document.getElementById('game'), octx = out.getContext('2d');
   const [view, vctx] = G.cv(VW, VHT);
   let scale = 1, offX = 0, offY = 0;
@@ -31,7 +32,7 @@
     const room = { id, d, W, H, FY, wallPx, solids: [], inter: [], exits: [], npcs: [], items: [], lights: [], shafts: [], upd: [], fg: [] };
     const sx = x => SIDE + x * T, sy = z => FY + z * T; room.sx = sx; room.sy = sy;
     const [bg, b] = G.cv(W, H); room.bg = bg;
-    b.fillStyle = '#0c0907'; b.fillRect(0, 0, W, H);
+    b.fillStyle = BG; b.fillRect(0, 0, W, H);
     // Boden und Wand
     if (ext) { const g = G.ART.floor.grass(d.W + 2, (H / T | 0) + 2); b.drawImage(g, 0, 0); }
     else {
@@ -49,7 +50,7 @@
       const c = C('deco' + o.s + (o.v || ''), () => G.ART.deco[o.s](o.v)), wz = o.wz || 0;
       const x = Math.round(sx(o.at) - c.width / 2), y = Math.round(sy(wz) - o.y * VH - c.height / 2);
       if (ext) room.items.push({ key: wz - .01, c, x, y, shadow: false }); else b.drawImage(c, x, y);
-      if (o.say) room.inter.push({ rect: [o.at - c.width / T / 2, wz, c.width / T, .4], say: o.say });
+      if (o.say) room.inter.push({ rect: [o.at - c.width / T / 2, o.iz ?? wz, c.width / T, .4], say: o.say });
     }
     // Fenster
     const SUN = 'rgba(255,214,150,';
@@ -62,7 +63,8 @@
         room.inter.push({ rect: [w.at - .8, 0, 1.6, .4], say: 'Durch das Fenster sieht man den Garten in der Nachmittagssonne. Irgendwo summt eine Hummel.' });
       } else {
         const wx = w.wall === 'w' ? 0 : W - SIDE, y0 = sy(w.at - .7), y1 = sy(w.at + .7);
-        room.fg.push({ win: true, x: wx, y0, y1, curtain: w.v });
+        room.fg.push({ win: true, side: w.wall, y0, y1 });
+        for (const zc of [w.at - .78, w.at + .78]) { const cp = C('cur' + (w.v || 'chk'), () => G.PROP.curtain({ c: w.v || '#c84a4a', check: !w.v })); room.items.push({ key: zc + .05, c: cp.c, x: Math.round(w.wall === 'w' ? SIDE - cp.ox : W - SIDE - cp.c.width + cp.ox), y: Math.round(sy(zc) - cp.c.height + cp.oy), shadow: false }); }
         if (w.wall === 'w') room.shafts.push({ poly: [[SIDE, y0], [SIDE, y1], [SIDE + 3.6 * T, y1 + 1.2 * T], [SIDE + 3.6 * T, y0 + 1.2 * T]], src: [SIDE, (y0 + y1) / 2], dst: [SIDE + 3.6 * T, (y0 + y1) / 2 + 1.2 * T], patch: [[SIDE + 1.4 * T, y0 + .7 * T], [SIDE + 3.8 * T, y0 + 1.1 * T], [SIDE + 3.8 * T, y1 + 1.3 * T], [SIDE + 1.4 * T, y1 + .8 * T]], win: [SIDE - 4, y0, 4, y1 - y0] });
         room.inter.push({ rect: [w.wall === 'w' ? 0 : d.W - .4, w.at - .7, .4, 1.4], say: 'Durch das Fenster sieht man den Garten in der Nachmittagssonne. Irgendwo summt eine Hummel.' });
       }
@@ -73,7 +75,12 @@
       let rect;
       if (o.wall === 'n') { const c = C('door', () => G.ART.deco.door(null, true)); b.drawImage(c, Math.round(sx(o.at) - c.width / 2), FY - c.height); rect = [o.at - .5, 0, 1, .55]; }
       else if (o.wall === 's') { rect = [o.at - .6, d.D - .5, 1.2, .6]; room.fg.push({ gap: true, x0: sx(o.at - .75), x1: sx(o.at + .75) }); b.fillStyle = 'rgba(90,60,36,.9)'; b.fillRect(sx(o.at - .6), sy(d.D) - 14, 1.2 * T, 14); }
-      else { rect = [o.wall === 'w' ? 0 : d.W - .55, o.at - .5, .55, 1]; room.fg.push({ door: true, x: o.wall === 'w' ? 0 : W - SIDE, y0: sy(o.at - .6), y1: sy(o.at + .6), side: o.wall }); }
+      else {
+        rect = [o.wall === 'w' ? 0 : d.W - .55, o.at - .5, .55, 1]; room.fg.push({ door: true, side: o.wall, y0: sy(o.at - .6), y1: sy(o.at + .6) });
+        const lf = C('leaf' + o.wall, () => G.PROP.doorLeaf({ side: o.wall, wood: d.doorWood })), zl = o.at - .62;
+        room.items.push({ key: zl, c: lf.c, x: Math.round(o.wall === 'w' ? sx(0) - lf.ox : sx(d.W) - lf.c.width + lf.ox), y: Math.round(sy(zl) - lf.c.height + lf.oy), shadow: false });
+        room.solids.push([o.wall === 'w' ? 0 : d.W - .86, zl - .1, .86, .12]);
+      }
       room.exits.push(Object.assign({ rect }, o));
     }
     // Möbel und Requisiten
@@ -96,7 +103,8 @@
       } else {
         const pr = G.PROP[o.t](o), fz = hasW ? o.z + o.d : cz, x = Math.round(sx(o.x) - pr.ox), y = Math.round(sy(fz) - pr.c.height + pr.oy);
         it = { key: o.t === 'house' ? -1 : fz, c: pr.c, x, y, pr };
-        if (o.t === 'stairs' && o.land) { const lp = G.PROP.landing({ w: o.land }); room.items.push({ key: 1, c: lp.c, x: Math.round(sx(o.x - o.land) - lp.ox), y: Math.round(sy(1) - lp.c.height + lp.oy) }); }
+        if (o.t === 'stairs' || o.t === 'herd') it.shadow = o.t === 'stairs';
+        if (pr.steam) { const px = x + pr.steam.x, py = y + pr.steam.y; it.over = (ctx, t) => { for (let k = 0; k < 5; k++) { const ph = (t * .45 + k / 5) % 1, yy = py - ph * 26, xx = px + Math.sin(t * 1.7 + k * 2.1 + ph * 5) * (1 + ph * 3); ctx.fillStyle = `rgba(255,252,246,${.42 * Math.sin(ph * Math.PI)})`; const r = 1 + ph * 2.5 | 0; ctx.fillRect(Math.round(xx - r / 2), Math.round(yy), r + 1, r); } }; }
         if (pr.pend) { const px = x + pr.pend.x, py = y + pr.pend.y, len = pr.pend.len; it.over = (ctx, t) => { const a = Math.sin(t * Math.PI) * .22, ex = px + Math.sin(a) * len, ey = py + Math.cos(a) * len; ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + .5, py); ctx.lineTo(ex + .5, ey); ctx.stroke(); ctx.fillStyle = '#e8c050'; ctx.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4); ctx.fillStyle = '#fff0b0'; ctx.fillRect(Math.round(ex) - 1, Math.round(ey) - 2, 1, 1); }; }
         if (pr.frames) { it.spin = 0; it.fi = 0; it.over = null; room.upd.push((t, dt) => { it.fi = (it.fi + dt * (1.2 + it.spin * 2)) % 12; it.spin *= Math.pow(.35, dt); it.c = pr.frames[it.fi | 0].c; }); }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
@@ -105,19 +113,21 @@
       if (o.say !== undefined || o.act) room.inter.push({ rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], say: o.say, act: o.act, item: it });
     }
     for (const [x, y, z, c, i, dist] of d.lights || []) room.lights.push({ x: sx(x), y: sy(z) - y * VH, r: dist * 16, col: `rgba(${c >> 16},${c >> 8 & 255},${c & 255},`, on: true, k: i * .7, fire: true });
+    room.wallFg = ext ? null : wallLayer(room);
     for (const it of room.items) if (it.c && it.shadow !== false && (it.shadow || it.c.height > 44)) it.sil = G.silhouette(it.c);
     // Staub in Lichtstrahlen, Pollen draußen
     room.dust = [];
     const rr = G.rng(id.length * 31);
     for (const s of room.shafts) for (let k = 0; k < 40; k++) { const u = rr(), v = rr(), [a, bq, c, dq] = s.poly; const top = [a[0] + (bq[0] - a[0]) * u, a[1] + (bq[1] - a[1]) * u], bot = [dq[0] + (c[0] - dq[0]) * u, dq[1] + (c[1] - dq[1]) * u]; room.dust.push({ x: top[0] + (bot[0] - top[0]) * v, y: top[1] + (bot[1] - top[1]) * v, ph: rr() * 6.28, s: rr() }); }
     if (ext) for (let k = 0; k < 90; k++) room.dust.push({ x: rr() * W, y: 60 + rr() * (H - 60), ph: rr() * 6.28, s: rr(), pollen: true });
-    room.amb = ext ? [255, 246, 228] : (d.amb2 || [172, 150, 132]);
+    room.amb = ext ? [255, 250, 240] : (d.amb2 || [214, 198, 196]);
+    room.flies = ext ? [0, 1, 2, 3].map(k => ({ x: rr() * W, y: 160 + rr() * (H - 200), ph: rr() * 6, col: ['#f6f0a0', '#a8d0ff', '#ffb0d0', '#fff6e8'][k] })) : [];
     return room;
   };
 
   /* ---------- Zeichnen ---------- */
   let cam = { x: 0, y: 0 };
-  const [sc, s] = G.cv(16, 16), [lc, l] = G.cv(16, 16);
+  const [sc, s] = G.cv(16, 16), [lc, l] = G.cv(16, 16), [bc, bx] = G.cv(16, 16);
   G.screenOf = (room, wx, wz, hpx = 0) => ({ x: (room.sx(wx) - cam.x) * G.view.scale + G.view.offX, y: (room.sy(wz) - hpx - cam.y) * G.view.scale + G.view.offY });
   G.camTo = (room, px, py, snap) => {
     const tx = room.W <= VW ? (room.W - VW) / 2 : Math.max(0, Math.min(room.W - VW, px - VW / 2));
@@ -140,14 +150,14 @@
       const k = room.d.ext ? -.75 : -.45, q = room.d.ext ? -.32 : -.22;
       for (const it of list) {
         let sil, fx, fy;
-        if (it.actor) { const a = it.actor; sil = a.sil; fx = room.sx(a.x); fy = room.sy(a.z); s.save(); s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(sil, a.sx, a.sy, G.FW, G.FH, -20, -61, G.FW, G.FH); s.restore(); continue; }
+        if (it.actor) { const a = it.actor; sil = a.sil; fx = room.sx(a.x); fy = room.sy(a.z); s.save(); s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(sil, a.sx, a.sy, G.FW, G.FH, -20, -G.FOOT, G.FW, G.FH); s.restore(); continue; }
         if (!it.sil) continue; fx = it.x + it.c.width / 2; fy = it.y + it.c.height - 2;
         s.save(); s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(it.sil, -it.c.width / 2, -it.c.height + 2); s.restore();
       }
       s.globalAlpha = 1;
     }
     for (const it of list) {
-      if (it.actor) { const a = it.actor; s.drawImage(a.sheet, a.sx, a.sy, G.FW, G.FH, Math.round(room.sx(a.x)) - 20, Math.round(room.sy(a.z)) - 61, G.FW, G.FH); continue; }
+      if (it.actor) { const a = it.actor; s.drawImage(a.sheet, a.sx, a.sy, G.FW, G.FH, Math.round(room.sx(a.x)) - 20, Math.round(room.sy(a.z)) - G.FOOT, G.FW, G.FH); continue; }
       if (it.c) s.drawImage(it.c, it.x, it.y); if (it.over) it.over(s, t);
     }
     // Vordergrund: Seitenwände, Schnittkante vorne
@@ -169,28 +179,61 @@
       s.globalAlpha = 1;
     }
     if (f.beams) for (const p of room.dust) { const x = p.x + Math.sin(t * .3 + p.ph) * 4 + (p.pollen ? (t * 4 + p.s * 300) % room.W - p.x * .0 : 0), y = p.y + Math.sin(t * .23 + p.ph * 2) * 5; const tw = .4 + .6 * Math.max(0, Math.sin(t * (1 + p.s) + p.ph)); s.fillStyle = `rgba(255,236,190,${(p.pollen ? .5 : .65) * tw})`; s.fillRect(Math.round(p.pollen ? (p.x + t * 5 * (.5 + p.s)) % room.W : x), Math.round(y), 1, 1); }
+    // Funkeln: vierzackige Sternchen in Lichtstrahlen und über Blumen, Schmetterlinge im Garten
+    if (f.sparkle) {
+      for (let k = 0; k < room.dust.length; k += 7) { const p = room.dust[k], tw = Math.sin(t * (1.3 + p.s) + p.ph * 3); if (tw < .82) continue; const a = (tw - .82) / .18, x = Math.round(p.x + Math.sin(t * .3 + p.ph) * 4), y = Math.round(p.y + Math.sin(t * .23 + p.ph * 2) * 5); s.fillStyle = `rgba(255,246,210,${a})`; s.fillRect(x, y - 2, 1, 5); s.fillRect(x - 2, y, 5, 1); s.fillStyle = `rgba(255,255,255,${a})`; s.fillRect(x, y, 1, 1); }
+      s.globalCompositeOperation = 'source-over';
+      for (const b of room.flies) { const x = b.x + Math.sin(t * .37 + b.ph) * 60 + Math.sin(t * 1.3 + b.ph) * 8, y = b.y + Math.sin(t * .51 + b.ph * 2) * 30 + Math.sin(t * 2.1) * 3, fl = Math.abs(Math.sin(t * 14 + b.ph)) > .5 ? 2 : 1; s.fillStyle = b.col; s.fillRect(Math.round(x) - fl - 1, Math.round(y) - 1, fl, 2); s.fillRect(Math.round(x) + 1, Math.round(y) - 1, fl, 2); s.fillStyle = '#4a3a3a'; s.fillRect(Math.round(x), Math.round(y) - 1, 1, 2); }
+    }
     s.globalCompositeOperation = 'source-over';
     // Ausschnitt in die Ansicht
-    vctx.fillStyle = '#0c0907'; vctx.fillRect(0, 0, VW, VHT);
+    vctx.fillStyle = BG; vctx.fillRect(0, 0, VW, VHT);
     vctx.drawImage(sc, -Math.round(cam.x), -Math.round(cam.y));
-    if (f.grade) { vctx.globalCompositeOperation = 'soft-light'; vctx.fillStyle = room.d.ext ? 'rgba(255,200,130,.35)' : 'rgba(255,170,90,.4)'; vctx.fillRect(0, 0, VW, VHT); vctx.globalCompositeOperation = 'source-over'; }
-    if (f.vig) { const g = vctx.createRadialGradient(VW / 2, VHT / 2, VHT * .35, VW / 2, VHT / 2, VW * .62); g.addColorStop(0, 'rgba(10,5,0,0)'); g.addColorStop(1, 'rgba(10,5,0,.55)'); vctx.fillStyle = g; vctx.fillRect(0, 0, VW, VHT); }
+    if (f.grade) { vctx.globalCompositeOperation = 'soft-light'; vctx.fillStyle = room.d.ext ? 'rgba(255,196,160,.3)' : 'rgba(255,176,140,.32)'; vctx.fillRect(0, 0, VW, VHT); vctx.globalCompositeOperation = 'source-over'; }
+    // weicher Schein: verkleinerte Kopie weich vergrößert und aufgehellt
+    if (f.bloom) { const bw = VW >> 2, bh = VHT >> 2; if (bc.width !== bw || bc.height !== bh) { bc.width = bw; bc.height = bh; } bx.imageSmoothingEnabled = true; bx.filter = 'brightness(.9) saturate(1.3)'; bx.drawImage(view, 0, 0, bw, bh); bx.filter = 'none'; vctx.save(); vctx.imageSmoothingEnabled = true; vctx.globalCompositeOperation = 'screen'; vctx.globalAlpha = .22; vctx.drawImage(bc, 0, 0, VW, VHT); vctx.restore(); vctx.imageSmoothingEnabled = false; }
+    if (f.vig) { const g = vctx.createRadialGradient(VW / 2, VHT / 2, VHT * .4, VW / 2, VHT / 2, VW * .66); g.addColorStop(0, 'rgba(40,20,60,0)'); g.addColorStop(1, 'rgba(40,20,70,.45)'); vctx.fillStyle = g; vctx.fillRect(0, 0, VW, VHT); }
     if (fade < 1) { vctx.fillStyle = `rgba(0,0,0,${1 - fade})`; vctx.fillRect(0, 0, VW, VHT); }
     octx.fillStyle = '#000'; octx.fillRect(0, 0, out.width, out.height);
     octx.imageSmoothingEnabled = false; octx.drawImage(view, offX, offY, VW * scale, VHT * scale);
   };
   function poly(ctx, pts) { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); }
-  const capCol = '#2a1d17', capHi = '#4a362a', capLo = '#170f0b';
-  function drawWalls(room) {
-    if (room.d.ext) return;
-    const { W, H, FY } = room, bottom = H - SOUTH;
-    for (const x of [0, W - SIDE]) { s.fillStyle = capCol; s.fillRect(x, 0, SIDE, bottom + SOUTH); s.fillStyle = capHi; s.fillRect(x === 0 ? SIDE - 2 : x, 0, 2, bottom); s.fillStyle = capLo; s.fillRect(x === 0 ? 0 : W - 1, 0, 1, H); }
-    for (const fg of room.fg) {
-      if (fg.door) { s.fillStyle = '#120c08'; s.fillRect(fg.x, fg.y0, SIDE, fg.y1 - fg.y0); s.fillStyle = '#6a4a32'; s.fillRect(fg.x, fg.y0 - 2, SIDE, 2); s.fillRect(fg.x, fg.y1, SIDE, 2); s.fillStyle = 'rgba(90,60,36,.9)'; s.fillRect(fg.side === 'w' ? SIDE : W - SIDE - 8, fg.y0 + 2, 8, fg.y1 - fg.y0 - 4); }
-      if (fg.win) { s.fillStyle = '#efe6d0'; s.fillRect(fg.x + 1, fg.y0, SIDE - 2, fg.y1 - fg.y0); s.fillStyle = '#fff0c8'; s.fillRect(fg.x + 3, fg.y0 + 2, SIDE - 6, fg.y1 - fg.y0 - 4); s.fillStyle = '#d8ccb4'; s.fillRect(fg.x + 3, (fg.y0 + fg.y1) / 2 | 0, SIDE - 6, 2); if (fg.curtain) { s.fillStyle = fg.curtain; const cx = fg.x === 0 ? SIDE : fg.x - 4; s.fillRect(cx, fg.y0 - 6, 4, 8); s.fillRect(cx, fg.y1 - 2, 4, 8); } }
+  // Seitenwände und vordere Schnittkante als vorgemalte Ebene: Mauerkrone mit Profil, Türöffnungen mit Schwelle, Fensternischen
+  function wallLayer(room) {
+    const { W, H, d } = room, bottom = H - SOUTH, p = new G.Pix(W, H), cr = G.ramp(d.cap || d.panel || '#8a6a50', 8), fl = G.ramp('#c8a070', 7), st = G.ramp('#efe6d2', 6), gl = G.ramp('#a8d0e8', 6), fw = G.ramp('#d84a4a', 5), lv = G.ramp('#4e8a3e', 5);
+    const capV = (u, i, j) => p.rv(cr, (u < 1 ? .15 : u < 2 ? .35 : u > SIDE - 2 ? .92 : u > SIDE - 4 ? .72 : .5) + (j % 24 === 0 ? -.08 : 0), i, j, .3);
+    for (const side of ['w', 'e']) {
+      const x0 = side === 'w' ? 0 : W - SIDE, uo = i => side === 'w' ? i - x0 : SIDE - 1 - (i - x0); // u: 0 aussen … SIDE-1 innen
+      p.rect(x0, 0, SIDE, bottom, (i, j) => capV(uo(i), i, j));
+      for (const g of room.fg.filter(f => f.side === side)) {
+        const y0 = Math.round(g.y0), y1 = Math.round(g.y1);
+        if (g.door) {
+          p.rect(x0, y0, SIDE, y1 - y0, (i, j) => { const u = uo(i); return u < 4 ? G.shade(p.rv(fl, .3, i, j), .35 + u * .12) : p.rv(fl, .58 + ((j - y0) % 4 === 0 ? -.15 : 0) + (u === SIDE - 1 ? .2 : 0), i, j); });
+          for (const yy of [y0 - 3, y1]) p.rect(x0, yy, SIDE, 3, (i, j) => p.rv(st, j === yy ? .95 : j === yy + 1 ? .7 : .4, i, j));
+        }
+        if (g.win) {
+          p.rect(x0, y0, SIDE, y1 - y0, (i, j) => { const u = uo(i); if (u < 2) return p.rv(st, .35, i, j); if (u < 6) return (j - y0) % 7 === 3 || u === 2 ? st[5] : p.rv(gl, .65 + (u - 2) * .08 + ((j - y0) % 7 < 2 ? .15 : 0), i, j); return p.rv(st, u === SIDE - 1 ? .95 : .72 - ((j + i) % 5 === 0 ? .06 : 0), i, j); });
+          const cx = x0 + (side === 'w' ? SIDE - 5 : 4), cy = (y0 + y1) / 2;
+          p.rect(cx - 3, Math.round(cy) - 2, 6, 6, (i, j) => p.rv(G.ramp('#c0643a', 6), .6 - (j - cy) * .05, i, j));
+          for (const [dx, dy] of [[-2, -4], [1, -5], [3, -3], [-1, -2], [2, -1]]) p.ell(cx + dx, cy + dy - 1, 1.6, 1.4, lv, { amb: .5 });
+          for (const [dx, dy] of [[-2, -5], [2, -6], [0, -3]]) p.ell(cx + dx, cy + dy - 1, 1.4, 1.4, fw, { spec: .6 });
+        }
+      }
     }
-    // Schnittkante vorne
-    const gaps = room.fg.filter(g => g.gap);
-    let x0 = 0; for (const g of gaps.concat([{ x0: W, x1: W }])) { if (g.x0 > x0) { s.fillStyle = capCol; s.fillRect(x0, bottom - 4, g.x0 - x0, SOUTH + 4); s.fillStyle = capHi; s.fillRect(x0, bottom - 4, g.x0 - x0, 2); } x0 = g.x1; }
+    // vordere Kante mit Lücken für Südtüren
+    const gaps = room.fg.filter(g => g.gap); let x0 = 0;
+    for (const g of gaps.concat([{ x0: W, x1: W }])) {
+      if (g.x0 > x0) p.rect(x0, bottom, Math.round(g.x0 - x0), SOUTH, (i, j) => { const v = j - bottom; return p.rv(cr, (v < 1 ? .92 : v < 3 ? .72 : v > SOUTH - 2 ? .15 : .5) + (i % 24 === 0 ? -.08 : 0), i, j, .3); });
+      if (g.x0 < W) { p.rect(Math.round(g.x0), bottom, Math.round(g.x1 - g.x0), SOUTH, (i, j) => { const v = j - bottom; return v > SOUTH - 5 ? G.shade(p.rv(fl, .3, i, j), .35 + (SOUTH - v) * .1) : p.rv(fl, .58 + ((i - g.x0) % 4 === 0 ? -.15 : 0) + (v === 0 ? .2 : 0), i, j); }); for (const xx of [Math.round(g.x0) - 3, Math.round(g.x1)]) p.rect(xx, bottom - 2, 3, SOUTH + 2, (i, j) => p.rv(st, i === xx ? .95 : i === xx + 1 ? .7 : .4, i, j)); }
+      x0 = g.x1;
+    }
+    p.outline(.35);
+    return p.canvas();
+  }
+  function drawWalls(room) {
+    if (!room.wallFg) return;
+    // weicher Schatten der Mauerkronen auf den Boden
+    s.globalAlpha = .35; s.fillStyle = '#1a0e14'; s.fillRect(SIDE, room.FY, 2, room.H - SOUTH - room.FY); s.fillRect(room.W - SIDE - 2, room.FY, 2, room.H - SOUTH - room.FY); s.globalAlpha = 1;
+    s.drawImage(room.wallFg, 0, 0);
   }
 })();

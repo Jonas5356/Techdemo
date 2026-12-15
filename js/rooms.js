@@ -31,7 +31,7 @@
       npc: [{ id: 'josef', x: 7.3, z: 8.1, dir: 3, wander: [[7.3, 8.1], [7.8, 6.6], [6.6, 7.6]], slow: .5 }],
     },
     diele: {
-      name: 'Eingangshalle', W: 10, D: 8, H: 5.2, floor: 'stone', paper: 'hall', panel: '#6a4a30',
+      name: 'Eingangshalle', W: 10, D: 8, H: 5.2, floor: 'stone', paper: 'hall', panel: '#9a6a42', cap: '#8a5a3a',
       doors: [
         { wall: 's', at: 5, to: 'hof', spawn: [9, 4.5, 0] },
         { wall: 'w', at: 4.5, to: 'salon', spawn: [11.1, 4.5, 3] },
@@ -41,24 +41,24 @@
       win: [{ wall: N, at: 5.1, y: 4.1, v: null }],
       obj: [
         { t: 'rug', x: 3.6, z: 1.2, w: 2.8, d: 6.5, pal: ['#a83a2a', '#3a2a4a', '#c89a4a', '#6a2a2a'] },
-        { t: 'stairs', x: 7.4, z: 0, w: 2.6, d: 4, land: 1, sol: [[7.4, 0, 2.6, 4], [6.4, 0, 1, 1]], say: 'Die Treppe führt hinauf zu den Privatgemächern der Familie. Ohne Einladung gehen Sie besser nicht hinauf.' },
+        { t: 'stairs', x: 5.4, z: 0, w: 4.6, d: 1.4, run: 3, say: 'Die Treppe führt hinauf zu den Privatgemächern der Familie. Unter dem Podest eine winzige Tür mit Zettel: „Eintritt nur für Katzen“. Clara, vermutlich.' },
         { t: 'clock', x: .7, z: .1, w: .6, d: .45, act: 'clock', say: 'Die Standuhr schlägt halb. Es ist halb fünf – bald gibt es Jause.' },
         { t: 'sprite', s: 'coatrack', x: .4, z: 6.3, w: .9, d: .5, say: 'Ein Garderobenständer: Hüte, ein Lodenmantel und ein Spazierstock mit Silberknauf.' },
-        { t: 'cabinet', x: 3.9, z: 0, w: 1.4, d: .5, wood: '#5a3420', say: 'Eine Kommode aus Kirschholz. Darauf eine Petroleumlampe und frische Blumen.' },
-        { t: 'lamp', x: 4.25, z: .25, y: .9, solid: false, on: true },
-        { t: 'sprite', s: 'vase', x: 5, z: .2, y: .9, solid: false },
+        { t: 'cabinet', x: 3.8, z: 0, w: 1.25, d: .5, wood: '#5a3420', say: 'Eine Kommode aus Kirschholz. Darauf eine Petroleumlampe und frische Blumen.' },
+        { t: 'lamp', x: 4.1, z: .25, y: .9, solid: false, on: true },
+        { t: 'sprite', s: 'vase', x: 4.75, z: .2, y: .9, solid: false },
         { t: 'sprite', s: 'palm', x: .3, z: 2.3, w: .9, d: .7, sc: .85, say: 'Eine Zimmerpalme. Im Sommer steht sie hier, im Winter neben dem Kachelofen.' },
       ],
       deco: [
-        { s: 'kaiser', wall: N, at: 5.75, y: 1.95, say: 'Seine Majestät Kaiser Franz Joseph I. In welchem Haus in Böhmen hängt er nicht?' },
+        { s: 'kaiser', wall: N, at: 7.1, y: 3.75, iz: 1.4, say: 'Seine Majestät Kaiser Franz Joseph I. In welchem Haus in Böhmen hängt er nicht?' },
         { s: 'antlers', wall: N, at: 3, y: 3.5, say: 'Ein Hirschgeweih, ein Zwölfender. Auf dem Messingschild: „Revier Ebersthal, 1887“.' },
-        { s: 'door', v: '#5a3420', wall: N, at: 8.4, y: 4.05 },
+        { s: 'door', v: '#5a3420', wall: N, at: 9.2, y: 4.05 },
       ],
       lights: [[5, 2.4, 6.5, 0xffd8a0, .35, 9]],
       npc: [{ id: 'wenzel', x: 4.2, z: 5.4, dir: 0 }],
     },
     salon: {
-      name: 'Salon', W: 12, D: 9, H: 3.4, floor: 'parquet', paper: 'salon', panel: '#4a2e1e',
+      name: 'Salon', W: 12, D: 9, H: 3.4, floor: 'parquet', paper: 'salon', panel: '#e8d6bc', cap: '#9a5a62', doorWood: '#f0e2c8',
       doors: [{ wall: 'e', at: 4.5, to: 'diele', spawn: [.9, 4.5, 2] }],
       win: [{ wall: 'w', at: 2.4, v: '#7a2a3a' }, { wall: 'w', at: 6.4, v: '#7a2a3a' }, { wall: N, at: 6.2, v: '#7a2a3a' }],
       obj: [
@@ -85,7 +85,7 @@
       ],
     },
     study: {
-      name: 'Arbeitszimmer', W: 10, D: 8, H: 3.4, floor: 'parquet', paper: 'study', panel: '#3a2014',
+      name: 'Arbeitszimmer', W: 10, D: 8, H: 3.4, floor: 'parquet', paper: 'study', panel: '#7a4628', cap: '#6a4a3a',
       doors: [{ wall: 'w', at: 4.5, to: 'diele', spawn: [9.1, 4.5, 3] }],
       win: [{ wall: N, at: 2.2, v: '#2e4a3a' }, { wall: N, at: 7.3, v: '#2e4a3a' }],
       obj: [
@@ -106,7 +106,7 @@
       npc: [{ id: 'emil', x: 6.5, z: 3.5, dir: 3, wander: [[6.5, 3.5], [6.9, 2.2]], slow: .25 }],
     },
     kitchen: {
-      name: 'Küche', W: 10, D: 7, H: 3.2, floor: 'terracotta', paper: 'kitchen', panel: null,
+      name: 'Küche', W: 10, D: 7, H: 3.2, floor: 'terracotta', paper: 'kitchen', panel: null, cap: '#b88a60',
       doors: [{ wall: 's', at: 5, to: 'diele', spawn: [3, 1.1, 0] }],
       win: [{ wall: 'w', at: 3.2, v: null }],
       obj: [

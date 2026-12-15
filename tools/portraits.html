@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body style="background:#f2d6c4;margin:0"><canvas id="c"></canvas>
+<script src="../js/core.js"></script><script src="../js/chars.js"></script><script src="../js/portraits.js"></script>
+<script>
+// Vorschau aller Porträts: je Figur ruhig, sprechend, blinzelnd
+const ids=Object.keys(G.CAST),sc=3,c=document.getElementById('c'),x=c.getContext('2d');
+c.width=G.PW*3*sc*2; c.height=G.PH*sc*Math.ceil(ids.length/2); x.imageSmoothingEnabled=false;
+ids.forEach((id,k)=>x.drawImage(G.portrait(id),(k%2)*G.PW*3*sc,(k>>1)*G.PH*sc,G.PW*3*sc,G.PH*sc));
+window.__ok=1;
+</script></body></html>

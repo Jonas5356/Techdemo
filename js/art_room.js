@@ -13,7 +13,7 @@
   /* ---------- Böden (ganze Raumfläche) ---------- */
   A.floor = {
     parquet(W, D) {
-      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(7), wr = R('#a8723e', 9);
+      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(7), wr = R('#c48a4a', 9);
       for (let by = 0; by < h; by += 12) for (let bx = 0; bx < w; bx += 12) {
         const v = ((bx + by) / 12) % 2;
         for (let k = 0; k < 4; k++) {
@@ -26,7 +26,7 @@
       return p.canvas();
     },
     stone(W, D) {
-      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(3), a = R('#d6c9a8', 8), b = R('#6e7a6a', 8);
+      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(3), a = R('#eee0c2', 8), b = R('#7c94b8', 8);
       for (let ty = 0; ty < h; ty += T) for (let tx = 0; tx < w; tx += T) {
         const light = ((tx + ty) / T) % 2 === 0, r = light ? a : b, ph = g() * 6;
         p.rect(tx, ty, T, T, (i, j) => { const u = i - tx, v = j - ty, vein = light ? Math.max(0, .9 - Math.abs(Math.sin((u + v * .6) * .25 + ph) * 6 - 3)) * .12 : 0; return p.rv(r, .5 + Math.sin(u * .3 + ph) * .03 - vein + (u === 1 || v === 1 ? .12 : 0) - (u === T - 1 || v === T - 1 ? .14 : 0), i, j, .3); });
@@ -35,7 +35,7 @@
       return p.canvas();
     },
     terracotta(W, D) {
-      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(4), r = R('#b0603e', 8), gr = R('#6a5040', 5);
+      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(4), r = R('#cc6e44', 8), gr = R('#8a6a50', 5);
       p.rect(0, 0, w, h, gr[2]);
       for (let ty = 0; ty < h; ty += 12) for (let tx = 0; tx < w; tx += 12) {
         const base = .4 + g() * .22, ph = g() * 9;
@@ -45,10 +45,10 @@
       return p.canvas();
     },
     grass(W, D) {
-      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(8), r = R('#6a8c3a', 9);
+      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(8), r = R('#78aa40', 9);
       p.rect(0, 0, w, h, (i, j) => p.rv(r, .42 + Math.sin(i * .05 + Math.sin(j * .07) * 2) * .06 + Math.sin(j * .11 + i * .02) * .05, i, j, .7));
       for (let k = 0; k < w * h / 9; k++) { const x = g() * w | 0, y = g() * h | 0, v = .35 + g() * .45; p.set(x, y, p.rv(r, v + .15, x, y)); p.set(x, y + 1, p.rv(r, v, x, y)); p.set(x, y + 2, p.rv(r, v - .15, x, y)); }
-      for (let k = 0; k < w * h / 500; k++) { const x = g() * w | 0, y = g() * h | 0, c = [[244, 240, 222], [240, 210, 70], [200, 160, 220], [250, 250, 250]][g() * 4 | 0]; p.set(x, y, c); p.set(x + 1, y, c); p.set(x, y + 1, G.shade(c, .7)); }
+      for (let k = 0; k < w * h / 260; k++) { const x = g() * w | 0, y = g() * h | 0, c = [[250, 246, 230], [250, 214, 60], [210, 150, 236], [255, 255, 255], [250, 130, 160], [130, 180, 250]][g() * 6 | 0]; p.set(x, y, c); p.set(x + 1, y, c); p.set(x, y + 1, G.shade(c, .7)); }
       return p.canvas();
     },
   };
@@ -61,10 +61,10 @@
 
   /* ---------- Nordwand ---------- */
   const PAPER = {
-    salon: { base: '#3c5644', mot: '#a49a58', pat: 'damask' },
-    study: { base: '#6a2824', mot: '#b88a48', pat: 'stripe' },
-    hall: { base: '#d8c8a0', mot: '#b89a5e', pat: 'hall' },
-    kitchen: { base: '#e6e0d0', mot: '#4a78a8', pat: 'lime' },
+    salon: { base: '#c27886', mot: '#f6dcc0', pat: 'damask' },
+    study: { base: '#3e5a96', mot: '#e0b860', pat: 'stripe' },
+    hall: { base: '#f0e0b8', mot: '#d0907a', pat: 'hall' },
+    kitchen: { base: '#f6eac4', mot: '#4a78a8', pat: 'lime' },
   };
   A.wall = (paper, panel, W, H) => {
     const w = W * T, h = Math.round(H * VH), p = new G.Pix(w, h), P = PAPER[paper], br = R(P.base, 8), mr = R(P.mot, 6), g = rng(5);
@@ -78,7 +78,7 @@
     }
     if (P.pat === 'stripe') for (let x = 0; x < w; x += 12) { p.rect(x, top, 4, h - top, (i, j) => p.rv(br, .62, i, j)); p.rect(x + 8, top, 1, h - top, mr[3]); }
     if (P.pat === 'hall') { for (let x = 0; x < w; x += 16) { p.rect(x, top, 3, h - top, (i, j) => p.rv(mr, .55, i, j, .2)); p.rect(x + 9, top, 1, h - top, br[6]); } for (let y = top + 9; y < h; y += 16) for (let x = 6; x < w; x += 16) { p.set(x, y, mr[2]); p.set(x + 1, y + 1, mr[3]); p.set(x - 1, y + 1, mr[3]); p.set(x, y + 2, mr[2]); } }
-    if (P.pat === 'lime') { p.noise(.06, 3, 0, top, w, h - top); const b = R('#4a78a8', 7); p.rect(0, h - 30, w, 26, (i, j) => p.rv(b, .5 + (j === h - 30 ? .25 : 0), i, j, .4)); p.rect(0, h - 31, w, 1, b[2]); for (let x = 3; x < w; x += 9) { p.set(x, h - 22 + (x % 4), b[5]); p.set(x + 1, h - 22 + (x % 4), b[6]); } }
+    if (P.pat === 'lime') { p.noise(.06, 3, 0, top, w, h - top); const b = R('#3e7ac8', 7); p.rect(0, h - 30, w, 26, (i, j) => p.rv(b, .5 + (j === h - 30 ? .25 : 0), i, j, .4)); p.rect(0, h - 31, w, 1, b[2]); for (let x = 3; x < w; x += 9) { p.set(x, h - 22 + (x % 4), b[5]); p.set(x + 1, h - 22 + (x % 4), b[6]); } }
     // Gesims
     const cr = R('#efe4cc', 7);
     p.rect(0, 0, w, top, (i, j) => p.rv(cr, [.9, .75, .5, .85, .65, .4, .25][j], i, j, .1));
