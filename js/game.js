@@ -185,7 +185,7 @@
     cand = mode === 'play' ? findCand() : null;
     if (cand) {
       let p; if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : 62); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }
-      bubble.style.transform = `translate(${p.x}px,${p.y}px)`; bubble.classList.add('on');
+      bubble.style.left = Math.round(p.x) + 'px'; bubble.style.top = Math.round(p.y) + 'px'; bubble.classList.add('on');
       bubble.textContent = cand.npc ? (cand.npc.cat ? '♥' : '…') : '!';
     } else bubble.classList.remove('on');
     fadeV += (fadeTo - fadeV) * Math.min(1, dt * 9); if (fadeCb && fadeV < .02) { const c = fadeCb; fadeCb = null; fadeV = 0; c(); }
