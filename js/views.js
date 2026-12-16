@@ -126,7 +126,7 @@
   }
 
   G.VIEWS = {
-    onufry: { paint: onufry, pixel: true, cap: 'Onufry Wyszomirski, ein Jahr vor seinem Tod. Er sieht nicht in die Kamera, sondern knapp daran vorbei, auf etwas hinter dem Fotografen.' },
-    kataster: { paint: kataster, pixel: true, cap: 'Die Katastralmappe der Gemeinde Hlyboke von 1852. Das obere Tal ist leer gelassen. Jemand hat später mit Bleistift etwas dazugeschrieben.' },
+    onufry: { paint: onufry, pixel: true, cap: 'Onufry Wyszomirski, Hlyboke 1899.' },
+    kataster: { paint: kataster, pixel: true, cap: 'Katastralmappe der Gemeinde Hlyboke, 1852.' },
   };
 })();

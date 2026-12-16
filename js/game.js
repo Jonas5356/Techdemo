@@ -166,7 +166,7 @@
     $('txt').innerHTML = gloss(D.full);
     const trs = Object.assign({}, o.trs || {}); if (o.tr) trs[o.by || 'ostrowski'] = o.tr;
     const by = Object.keys(trs).filter(present).sort((a, b) => (comp && comp.id === b) - (comp && comp.id === a));
-    if (by.length) { $('tr').innerHTML = by.map(k => `<b>${G.NAMES[k]} übersetzt:</b> »${esc(trs[k])}«`).join('<br>'); $('tr').classList.add('on'); }
+    if (by.length) { const k = by[0]; $('tr').innerHTML = `<b>${G.NAMES[k]} übersetzt:</b> »${esc(trs[k])}«`; $('tr').classList.add('on'); }
     else if (D.cur[0] !== 'me' && !G.S.flags['hint:' + o.lang]) { G.S.flags['hint:' + o.lang] = 1; $('tr').innerHTML = `<i>Sie verstehen kein Wort. Das war ${LANG[o.lang] || 'fremd'}.</i>`; $('tr').classList.add('on'); }
   }
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -18,7 +18,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 
 - **Übersetzung:** Polnische und ruthenische Sätze erscheinen im Original. Eine Übersetzung steht nur darunter, wenn ein Übersetzer in der Szene ist, und sie muss nicht stimmen. Gelernte Wörter werden im Original markiert.
 - **Gutachten:** Untersuchte Dinge landen mit Schätzwert im Notizbuch, gegliedert nach Grundlagen, Gebäuden, Grund und Boden, Beweglichem, Vergleichspreisen und Anmerkungen.
-- **Mehrere Übersetzer:** Sind zwei Übersetzer anwesend, stehen ihre Fassungen untereinander, der Begleiter zuerst. So fällt auf, wer was weglässt.
+- **Mehrere Übersetzer:** Es übersetzt immer nur einer, der Begleiter zuerst. Widerspricht ein anderer, geschieht das ausdrücklich im Gespräch.
 - **Gesprächsfluss:** Hollerer spricht seine Fragen selbst aus. Bereits gestellte Fragen verschwinden aus der Auswahl, Abschlussantworten bleiben.
 - **Szenen:** Figuren können gehen, sich umdrehen, setzen, aufstehen und verschwinden; Requisiten wie der Leiterwagen können fahren. Auslöser starten Szenen, wenn man einen Bereich betritt oder eine Weile untätig ist (Wechsler spricht einen an, der Schaffner kommt, der Zug bremst, Ostrowski kommt auf einen zu).
 - **Sitzen:** Stühle und Bänke sind Sitzplätze; im Sitzen reicht man weiter. Manche Plätze starten ein Gespräch (der Besucherstuhl beim Grafen).

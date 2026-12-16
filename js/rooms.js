@@ -38,8 +38,8 @@
         { t: 'sprite', s: 'letters', x: 6.25, z: .4, y: .9, prio: .2, steps: [[I, 'Ein Bündel Briefe, mit Bindfaden verschnürt. Absender: F. Ostrowski, Verwalter, Hlyboke.'], [I, 'Sie lesen drei davon, Juni, Juli und August.'],
           [I, '„Hochgeborener Herr Graf, auf dem Gut ist alles in bester Ordnung. Ein Besuch ist nicht nötig. In tiefster Ergebenheit, F. Ostrowski.“'],
           [I, 'Dreimal dieselben Worte, dieselben Zeilenumbrüche. Unten links dreimal derselbe Tintenfleck, wie ein kleiner Käfer.'],
-          [I, 'Der Brief vom Juni ist auf den zehnten datiert. Onufry Wyszomirski ist am zwölften Juli gestorben. Ostrowski hat dem Grafen geschrieben, bevor es etwas zu erben gab.'],
-          { set: 'briefe' }, { note: { id: 'briefe', sec: 'Anmerkungen', name: 'Briefe des Verwalters', note: 'Wöchentlich gleichlautend, bis auf den Tintenfleck. Der erste vom 10. Juni, einen Monat vor dem Tod des Erblassers.' } }] },
+          [I, 'Der erste ist auf den zehnten Juni datiert.'],
+          { set: 'briefe' }, { note: { id: 'briefe', sec: 'Anmerkungen', name: 'Briefe des Verwalters', note: 'Wöchentlich gleichlautend, mit demselben Tintenfleck. Der erste datiert vom 10. Juni. Der Erblasser starb im Juli.' } }] },
         { t: 'clock', x: 9.15, z: .1, w: .6, d: .45, act: 'clock', say: 'Die Standuhr schlägt elf. Sie geht genau. Der Graf lässt sie jede Woche stellen.' },
         { t: 'chair', x: 4.6, z: 3.75, w: .6, d: .5, back: 's', c: '#2e4a42', wood: '#3a2016', seat: { id: 'besucher', x: 4.9, z: 3.92, dir: 1, keyOff: 0, stand: [4.9, 4.75], standDir: 1, onSit: [{ talk: 'graf_sitz' }], onIf: '!auftrag' } },
         { t: 'chair', x: 4.55, z: 1.45, w: .6, d: .5, c: '#2e4a42', wood: '#3a2016' },
@@ -50,7 +50,7 @@
         { t: 'lamp', x: 6, z: 2.45, y: .82, shade: '#2e4a42', on: false },
         { t: 'table', x: 7.3, z: 3.7, w: 1.8, d: .9, wood: '#4a2a1c' },
         { t: 'sprite', s: 'mapRoll', x: 8.2, z: 4.1, y: .78, view: 'kataster', steps: [[I, 'Die Katastralmappe der Gemeinde Hlyboke. Ein Kopist hat sie aus dem Lemberger Archiv geholt.'], { view: 'kataster' },
-          [I, 'Das Tal ist sauber vermessen, Parzelle für Parzelle. Nur das obere Ende ist leer gelassen. Der Geometer hat „nicht aufgenommen“ hineingeschrieben und es dann noch einmal unterstrichen.'], { note: NOTE.kataster }] },
+          { note: NOTE.kataster }] },
         { t: 'globe', x: 1.3, z: 3.9, w: .5, d: .4, act: 'globe', say: 'Ein Globus. Galizien ist ein hellrosa Fleck am Rand der Monarchie. Das Tal ist zu klein, um darauf zu sein.' },
         { t: 'sprite', s: 'palm', x: 10.2, z: 2.4, w: .6, d: .5, say: 'Eine Zimmerpalme. Sie ist das einzige Ding im Raum, das nicht nach Geld riecht.' },
       ],
@@ -243,14 +243,14 @@
     ['Was schreibt Ostrowski?', [[ME, 'Was schreibt er?'], [GR, 'Dass alles in bester Ordnung ist. Ein Besuch sei nicht nötig.'],
       [GR, 'Jede Woche derselbe Brief. Nicht ungefähr derselbe, Hollerer. Derselbe. Sehen Sie selbst, sie liegen auf der Anrichte.'], [ME, 'Vielleicht hat er eine Vorlage.'],
       [GR, 'Vielleicht. Dann hat er auch eine Vorlage für den Tintenfleck.']], false, 'g_ostrowski'],
-    ['Warum ich?', [[ME, 'Darf ich fragen, warum Sie gerade mich schicken?'], [GR, 'Weil Sie kein Polnisch können. Und kein Ruthenisch.'], [ME, 'Das scheint mir eher ein Nachteil.'],
-      [GR, 'Wer die Sprache spricht, dem erzählen sie Geschichten. Ihnen müssen sie Zahlen zeigen.'], [GR, 'Und weil Sie der nüchternste Mensch sind, den ich kenne. Das ist ein Kompliment, Hollerer. Nehmen Sie es an.']]],
+    ['Warum ich?', [[ME, 'Darf ich fragen, warum Sie gerade mich schicken?'], [GR, 'Sie sind seit elf Jahren in meinem Dienst. In elf Jahren haben Sie nicht eine Zahl geschönt. Nicht einmal, wenn ich es wollte.'],
+      [ME, 'Das klingt nach einem Kompliment, Herr Graf.'], [GR, 'Es ist eine Feststellung.']]],
     ['Nach dem Öl fragen', [[ME, 'In der Post lag ein Brief aus Lemberg. Vom geologischen Institut.'], [GR, 'Ah. Sie lesen meine Post.'], [ME, 'Ich sortiere sie, Herr Graf.'],
       [GR, 'Die Geologen sagen, die Schichten, die bei Borysław Öl führen, laufen unter dem Tal durch. Wenn das stimmt, ist das Land das Zehnfache wert. Vielleicht mehr.'],
       [GR, 'Das muss dort niemand wissen. Auch Ostrowski nicht. Schätzen Sie den Wald, als wäre er nur Wald.'], { set: 'oel' }, { note: NOTE.oel }], false, '!oel'],
     ['Mehr über Onufry', [[ME, 'Was war Ihr Großonkel für ein Mensch?'], [GR, 'Ein Sonderling. Er hat das Tal vierzig Jahre nicht verlassen. Nicht für die Hochzeit seines Bruders, nicht für dessen Begräbnis.'],
       [GR, 'Er hat der Familie ein einziges Mal geschrieben, 1871. Mein Vater wollte ihn nach Lemberg holen, zu sich. Die Antwort war ein einziger Satz.'], [ME, 'Welcher?'],
-      [GR, '„Ich bleibe, damit es bleibt.“'], [GR, 'Mein Vater hat den Brief verbrannt. Ich weiß nicht, warum mir der Satz geblieben ist und so vieles andere nicht.'], { set: 'onufry' }]],
+      [GR, '„Ich bleibe, damit es bleibt.“'], [GR, 'Mein Vater hat den Brief verbrannt.'], { set: 'onufry' }]],
     ['Ich fahre.', [[ME, 'Ich fahre, Herr Graf.'], [GR, 'Gut. Übermorgen früh, über Krakau und Lemberg nach Stryj, dann mit der Lokalbahn bis Turzany. Ostrowski holt Sie dort ab. Ich habe telegrafiert.'],
       [I, 'Er schiebt Ihnen die Lederrolle mit der Katastermappe über den Tisch.'], [GR, 'Die Katastermappe. Und Hollerer.'], [GR, 'Schreiben Sie mir jeden Tag. Auch wenn nichts passiert.'], [GR, 'Gerade dann.'],
       { set: 'auftrag' }, { note: NOTE.auftrag }, { note: NOTE.kataster }, [I, 'Der Graf nimmt den Brief wieder auf. Das Gespräch ist beendet.']], true, 'auftrag_was'],
@@ -265,17 +265,15 @@
       [I, 'Der Graf legt den Brief beiseite, nimmt die Brille ab und putzt sie, länger als nötig.'],
       [GR, 'Mein Großonkel ist tot. Onufry Wyszomirski, der Bruder meines Großvaters. Er ist im Juli gestorben, auf seinem Gut in den Waldkarpaten. Begraben war er, bevor uns der Brief erreicht hat.'],
       [ME, 'Mein Beileid, Herr Graf.'], [GR, 'Sparen Sie sich das. Ich habe ihn ein einziges Mal gesehen. Da war ich sechs.'],
-      [GR, 'Mein Vater hat mich nach Hlyboke mitgenommen, zu Ostern. Der Onkel hat mir die Hand auf den Kopf gelegt und etwas auf Ruthenisch gesagt. Danach habe ich drei Nächte nicht geschlafen.'],
-      [GR, 'Fragen Sie mich nicht, warum. Ich weiß nur noch, dass seine Hand kalt war. Ostern, und die Hand war kalt wie ein Kellerstein.'],
-      { if: 'view:onufry', then: [[ME, 'Ich habe die Fotografie gesehen.'], [GR, 'Dann wissen Sie mehr über ihn als ich. Haben Sie die Tür hinter ihm gesehen?'],
-        [GR, 'Ich habe den Fotografen ausfindig machen lassen, in Stryj. Er sagt, das Bild sei vierzig Sekunden belichtet worden. Onufry habe sich nicht gerührt, keine Sekunde lang.'], [GR, 'In vierzig Sekunden kann viel in einer Tür stehen, Hollerer.']] },
+      [GR, 'Mein Vater hat mich nach Hlyboke mitgenommen, zu Ostern. Der Onkel hat mir die Hand auf den Kopf gelegt und etwas auf Ruthenisch gesagt. Mein Vater wollte es mir nicht übersetzen.'],
+      [I, 'Der Graf setzt die Brille wieder auf und nimmt sie gleich wieder ab.'],
       [GR, 'Und jetzt hat er mir sein Gut vererbt. Ausgerechnet mir. Hlyboke, im Tal der Tycha. Dreitausend Joch Wald, ein Dorf, ein Herrenhaus. Schulden vermutlich.'], { set: 'g_intro' }, G1],
     wechsler: S => {
       if (S.room === 'bahnhof') return [[WE, 'Ich warte drinnen, Herr Hollerer. Da ist es wärmer.']];
       if (S.room === 'wartesaal') {
-        if (G.flag('ostrowski') && !G.flag('we_os')) return [[I, 'Wechsler steht nicht auf. Er nickt Ostrowski zu, knapp, wie man einem Gläubiger zunickt.'], [WE, 'Pan Ostrowski.', { lang: 'pl' }],
-          [OS, 'Pan Wechsler. Daleko pan zajechał.', { lang: 'pl', trs: { wechsler: 'Er sagt, ich sei weit gekommen. Er meint: zu weit.', ostrowski: 'Ich habe gesagt, Herr Wechsler kommt viel herum.' } }],
-          [WE, 'Nicht so weit wie Sie, pane Ostrowski. Ich fahre morgen früh zurück.'], [OS, 'Gute Reise.'], [WE, 'Herr Hollerer. Meine Karte haben Sie.'], { set: 'we_os' }];
+        if (G.flag('ostrowski') && !G.flag('we_os')) return [[I, 'Wechsler steht nicht auf. Er nickt Ostrowski zu, knapp.'], [WE, 'Pan Ostrowski.', { lang: 'pl' }],
+          [OS, 'Pan Wechsler. Daleko pan zajechał.', { lang: 'pl' }], [WE, 'Nie tak daleko jak pan, panie Ostrowski. Jutro rano wracam.', { lang: 'pl' }], [OS, 'Szczęśliwej drogi.', { lang: 'pl' }],
+          [WE, 'Herr Hollerer. Meine Karte haben Sie.'], { set: 'we_os' }];
         if (G.flag('ostrowski')) return [[WE, 'Gute Reise, Herr Hollerer. Denken Sie an meine Karte.']];
         return [[WE, 'Ah, Herr Hollerer. Setzen Sie sich ruhig. Der Tee ist schlecht, aber heiß.'], { id: 'w_saal', ask: [
           ['Nach dem alten Mann fragen', [[WE, 'Er kommt jeden Tag zum Zug, sagt der Vorstand. Seit Jahren. Er steigt nie ein, und es steigt nie jemand für ihn aus.'], [WE, 'Fragen Sie ihn selbst. Ich übersetze.']]],
@@ -361,17 +359,21 @@
       ? [[VA, 'Так, пане управителю.', { lang: 'uk' }], [I, 'Er sieht nicht Sie an, sondern Ostrowski.']]
       : [[VA, 'Добрий день, пане.', uk('Guten Tag, Herr.', OS)], [I, 'Er nimmt die Mütze ab und hält sie mit beiden Händen vor die Brust. Er sieht Ihnen nicht ins Gesicht.']],
     dido: S => {
-      const both = G.flag('wechsler_drinnen') && G.flag('ostrowski');
+      const both = G.flag('wechsler_drinnen') && G.flag('ostrowski') && !G.flag('dido_both');
       return [
-        ...(G.flag('dido1') ? [] : [[I, 'Ein alter Mann in Schafspelzweste, die Hände auf einem Stock. Er hat ein Bündel neben sich, als wollte er verreisen.']]),
+        ...(G.flag('dido1') ? [] : [[I, 'Ein alter Mann in Schafspelzweste, die Hände auf einem Stock. Neben ihm liegt ein Bündel, als wollte er verreisen.']]),
         ['dido', 'Слава Ісусу Христу.', uk('Er grüßt.', OS)],
         { keep: true, ask: [
-          ['„Слава навіки“ antworten', [[ME, 'Слава навіки.', { lang: 'uk' }], [I, 'Er nickt langsam, als hätten Sie eine Prüfung bestanden.']], true, S2 => !!S2.words['Слава навіки']],
+          ['„Слава навіки“ antworten', [[ME, 'Слава навіки.', { lang: 'uk' }], [I, 'Er nickt langsam.']], true, S2 => !!S2.words['Слава навіки']],
           ['Nicken', [], true],
         ] },
-        ['dido', 'Мій син пішов у долину на заробітки, ще навесні. Не вернувся. Я щодня чекаю на потяг.', { lang: 'uk', trs: { wechsler: 'Sein Sohn ist im Frühjahr ins Tal gegangen, um Arbeit zu suchen. Er ist nicht zurückgekommen. Er wartet jeden Tag auf den Zug.', ostrowski: 'Er sagt, er wartet auf den Zug.' } }],
-        ...(both && !G.flag('dido_both') ? [[I, 'Wechsler sieht Ostrowski an. Ostrowski sieht auf die Wanduhr. Die Wanduhr steht.'], { set: 'dido_both' }] : []),
-        ['dido', 'Там, у Глибокому, люди не пропадають. Їх просто більше не видно.', { lang: 'uk', trs: { wechsler: 'In Hlyboke verschwindet niemand, sagt er. Man sieht die Leute nur nicht mehr.', ostrowski: 'Er sagt, in Hlyboke gibt es Arbeit für jeden.' } }],
+        ['dido', 'Мій син пішов у долину на заробітки, ще навесні. Не вернувся. Я щодня чекаю на потяг.', { lang: 'uk', trs: { ostrowski: 'Er sagt, er wartet auf den Zug.', wechsler: 'Sein Sohn ist im Frühjahr ins Tal gegangen, um Arbeit zu suchen. Er ist nicht zurückgekommen. Er wartet jeden Tag auf den Zug.' } }],
+        ...(both ? [
+          [I, 'Von der anderen Bank räuspert sich Wechsler.'],
+          [WE, 'Verzeihen Sie, dass ich mich einmische. Er sagt, sein Sohn ist im Frühjahr ins Tal gegangen, zur Arbeit. Er ist nicht zurückgekommen.'],
+          [OS, 'Herr Wechsler versteht viel Ruthenisch. Für einen Holzhändler.'], [WE, 'Man lernt, was man braucht.'],
+          [I, 'Ostrowski sieht auf die Wanduhr. Die Wanduhr steht.'], { set: 'dido_both' }] : []),
+        ['dido', 'Там, у Глибокому, люди не пропадають. Їх просто більше не видно.', { lang: 'uk', trs: { ostrowski: 'Er sagt, in Hlyboke gibt es Arbeit für jeden.', wechsler: 'In Hlyboke verschwindet niemand, sagt er. Man sieht die Leute nur nicht mehr.' } }],
         { set: 'dido1' },
       ];
     },
