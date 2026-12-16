@@ -15,6 +15,7 @@
   };
   const woodBlk = (p, x, y, w, td, fh, base, seed = 1, o = {}) => { const r = R(base, 8); blk(p, x, y, w, td, fh, r, Object.assign({ tf: (i, j) => Math.sin(j * 1.3 + Math.sin(i * .15 + seed) * 2) * .05, ff: (i, j) => Math.sin(i * 1.1 + Math.sin(j * .2 + seed) * 2) * .04 }, o)); };
   const shadow = (p, x, y, w, h, a = 90) => p.ell(x + w / 2, y + h / 2, w / 2, h / 2, [[20, 12, 10], [20, 12, 10]], { v: 0, alpha: a });
+  G.PX = { mk, sprite, blk, woodBlk, shadow, gold, brass };
 
   P.table = o => {
     const w = o.w * T, d = o.d * T, h = Math.round(.78 * VH);

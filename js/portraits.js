@@ -95,6 +95,8 @@
     if (o.beard === 'mustache') { const b = R(o.beardColor || o.hair, 6); for (const s of [-1, 1]) p.ell(cx + s * 4.2, 41, 5, 2.6, b, { rim: .15, spec: .2 }); }
     // Monokel
     if (o.monocle) { const m = R('#e8c060', 5); for (let a = 0; a < 6.28; a += .25) p.set(Math.round(cx + 6.5 + Math.cos(a) * 4.5), Math.round(ey + Math.sin(a) * 4.2), m[3]); for (let i = 0; i < 14; i++) p.set(cx + 10 + (i >> 2), ey + 4 + i, m[3]); }
+    // Zwicker
+    if (o.glasses) { const m = R('#c8c4c8', 5); for (const s of [-1, 1]) for (let a = 0; a < 6.28; a += .2) p.set(Math.round(cx + s * 6.5 + Math.cos(a) * 3.8), Math.round(ey + Math.sin(a) * 3.4), m[3]); p.line(cx - 3, ey - 1, cx + 3, ey - 1, m[3]); }
     // Hüte
     if (o.hat === 'bowler') {
       const h = R(o.hatColor || '#2a2420', 7);

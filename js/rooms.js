@@ -2,6 +2,8 @@
 /* Räume, Bewohner und Texte. Koordinaten in Kacheln: x nach Osten, z nach Süden (zur Kamera). */
 (() => {
   const N = 'n';
+  // Geländer längs z in Stücken von einer Kachel, damit Figuren richtig davor und dahinter stehen
+  const rails = (xa, xb, z0, z1) => { const r = []; for (const x of [xa, xb]) for (let z = z0; z < z1 - .01; z++) r.push({ t: 'rail', x, z, w: .25, d: Math.min(1, z1 - z), post: z === z0 ? 'start' : '' }); return r; };
   G.ROOMS = {
     hof: {
       name: 'Gutshof Ebersthal', W: 18, D: 11, ext: true, floor: 'grass', ground: 'hofGround', compose: true, play: [0, 3, 18, 11.2], top: 200, margin: 150, bottom: 90,
@@ -68,11 +70,12 @@
         { wall: 'w', at: 4.5, to: 'salon', spawn: [11.1, 4.5, 3] },
         { wall: 'e', at: 4.5, to: 'study', spawn: [.9, 4.5, 2] },
         { wall: N, at: 3, to: 'kitchen', spawn: [5, 6.1, 1] },
+        { wall: 'x', rect: [5.4, 1.25, 1.3, .6], to: 'galerie', spawn: [2.3, 4.9, 1] },
       ],
       win: [{ wall: N, at: 5.1, y: 4.1, v: null }],
       obj: [
         { t: 'rug', x: 3.6, z: 1.2, w: 2.8, d: 6.5, pal: ['#a83a2a', '#3a2a4a', '#c89a4a', '#6a2a2a'] },
-        { t: 'stairs', x: 5.4, z: 0, w: 4.6, d: 1.4, run: 3, say: 'Die Treppe führt hinauf zu den Privatgemächern der Familie. Unter dem Podest eine winzige Tür mit Zettel: „Eintritt nur für Katzen“. Clara, vermutlich.' },
+        { t: 'stairs', x: 5.4, z: 0, w: 4.6, d: 1.4, run: 3, say: 'Die Treppe führt hinauf in den ersten Stock: zu den Zimmern der Familie und zum Gästezimmer. Unter dem Podest eine winzige Tür mit Zettel: „Eintritt nur für Katzen“. Clara, vermutlich.' },
         { t: 'clock', x: .7, z: .1, w: .6, d: .45, act: 'clock', say: 'Die Standuhr schlägt halb. Es ist halb fünf – bald gibt es Jause.' },
         { t: 'sprite', s: 'coatrack', x: .4, z: 6.3, w: .9, d: .5, say: 'Ein Garderobenständer: Hüte, ein Lodenmantel und ein Spazierstock mit Silberknauf.' },
         { t: 'cabinet', x: 3.8, z: 0, w: 1.25, d: .5, wood: '#5a3420', say: 'Eine Kommode aus Kirschholz. Darauf eine Petroleumlampe und frische Blumen.' },
@@ -158,11 +161,79 @@
         { s: 'cross', wall: N, at: 9.55, y: 2.75, say: 'Ein kleiner Herrgottswinkel mit getrockneten Blumen vom Kräuterbuschen.' },
       ],
       npc: [{ id: 'anezka', x: 3, z: 1.5, dir: 1, wander: [[3, 1.5], [5, 2.3], [2, 1.5], [7.6, 1.2]], slow: .55 }],
+    },    galerie: {
+      name: 'Obere Galerie', W: 12, D: 6, H: 3.4, floor: 'parquet', paper: 'gallery', panel: '#6a4a30', cap: '#5a6a4a',
+      doors: [
+        { wall: N, at: 1.7, to: 'gast', spawn: [4.5, 6.1, 1] },
+        { wall: N, at: 8.7, to: 'kinder', spawn: [4.5, 6.1, 1] },
+        { wall: 's', at: 2.3, to: 'diele', spawn: [6, 2.3, 0] },
+      ],
+      win: [{ wall: N, at: 5.3, v: '#3a5a3a' }, { wall: 'e', at: 4.4, v: '#3a5a3a' }],
+      obj: [
+        { t: 'rug', x: 4.3, z: 2.3, w: 6.2, d: 1.5, pal: ['#a83a2a', '#3a2a4a', '#c89a4a', '#6a2a2a'] },
+        { t: 'stairwell', x: 1, z: 2.6, w: 2.6, d: 3.4, low: true, solid: false },
+        ...rails(1, 3.35, 2.6, 6),
+        { t: 'trunk', x: 4.7, z: .1, w: 1.2, d: .55, paint: true, say: 'Eine bemalte Bauerntruhe mit Tulpen und der Jahreszahl 1794. Darin riecht es nach Lavendel und Mottenkugeln.' },
+        { t: 'sofa', x: 6.5, z: .1, w: 1, d: .8, c: '#4a6a4a', say: 'Ein Ohrensessel. Von hier sieht man durchs Fenster bis zum Kirchturm im Dorf.' },
+        { t: 'table', x: 10.9, z: 1.6, w: .8, d: 1.3, wood: '#5a3420', say: 'Ein Konsoltischchen. Darauf eine Lampe und ein Strauß Margeriten aus dem Garten.' },
+        { t: 'lamp', x: 11.3, z: 1.9, y: .78, solid: false, on: true },
+        { t: 'sprite', s: 'bouquet', x: 11.3, z: 2.6, y: .78, solid: false },
+        { t: 'sprite', s: 'palm', x: 11.1, z: 5.1, w: .9, d: .7, sc: .8, say: 'Noch eine Palme. Sogar hier oben.' },
+      ],
+      deco: [
+        { s: 'ancestor', v: 'a', wall: N, at: 3.5, y: 2, say: 'Ferdinand von Ebersthal, der Erbauer des Hauses. Er blickt, als hätte er die Lokalbahn schon damals abgelehnt.' },
+        { s: 'ancestor', v: 'b', wall: N, at: 7, y: 2, say: 'Theresia von Ebersthal in Blau. Jemand hat ihr mit Bleistift einen winzigen Schnurrbart gemalt. Fast unsichtbar. Fast.' },
+        { s: 'door', wall: N, at: 10.6, y: 1.46, iz: 0, say: 'Das Schlafzimmer der Herrschaft. Die Tür ist zu, und Sie meinen fast zu hören, wie sich Wenzel unten in der Halle räuspert. Besser nicht.' },
+      ],
+    },
+    gast: {
+      name: 'Gästezimmer', W: 9, D: 7, H: 3.2, floor: 'parquet', paper: 'guest', panel: '#e8dcc0', cap: '#6a8a7a',
+      doors: [{ wall: 's', at: 4.5, to: 'galerie', spawn: [1.7, 1, 0] }],
+      win: [{ wall: 'e', at: 3.6, v: '#3a6a7a' }, { wall: 'w', at: 4.6, v: '#3a6a7a' }],
+      obj: [
+        { t: 'rug', x: 2.2, z: 3.3, w: 4.6, d: 2.6, pal: ['#3a5a7a', '#7a3a3a', '#e8d4a0', '#2a3a5a'] },
+        { t: 'bedstead', x: 1.3, z: 0, w: 1.7, d: 2.5, inlay: '#e0b050', trim: '#4a72b8', say: 'Ein frisch bezogenes Bett mit einem Plumeau, so dick wie eine Wolke. Das Kissen duftet nach Lavendel.' },
+        { t: 'cabinet', x: .3, z: .1, w: .8, d: .5, h: .7, wood: '#6a4024', say: 'Ein Nachtkästchen. Darin: ein Gebetbuch, Streichhölzer und ein Reiseführer „Böhmen für Sommerfrischler“.' },
+        { t: 'sprite', s: 'candles', x: .7, z: .3, y: .7, solid: false },
+        { t: 'washstand', x: 3.4, z: 0, w: 1.3, d: .6, act: 'wash', say: 'Sie spritzen sich kaltes Wasser ins Gesicht. Das Wasser kommt aus dem Brunnen im Hof und ist herrlich frisch.' },
+        { t: 'secretary', x: 5.2, z: 0, w: 1.4, d: .65, say: 'Ein Sekretär mit Briefpapier. Der Briefkopf zeigt das Wappen der Ebersthals: ein Eber unter drei Ähren.' },
+        { t: 'wardrobe', x: 7.2, z: 0, w: 1.6, d: .7, say: 'Ein Kleiderschrank. Wenzel hat Ihre Hemden schon aufgehängt. Ordentlicher, als Sie es je könnten.' },
+        { t: 'sprite', s: 'luggage', x: 1.7, z: 2.8, w: .9, d: .5, say: 'Ihr Koffer. Obenauf liegt die Mappe mit den Plänen der Lokalbahn Ebersthal–Kralupy. Gut, dass Sie sie nicht im Zug vergessen haben.' },
+        { t: 'sofa', x: 7.6, z: 4.6, w: .8, d: .9, c: '#3a6a6a', r: -90, say: 'Ein Lehnstuhl am Fenster. Perfekt, um vor dem Abendessen noch einmal die Zahlen durchzugehen.' },
+        { t: 'sprite', s: 'palm', x: .4, z: 6.1, w: .9, d: .7, sc: .7, say: 'Eine kleine Zimmerpalme. Die gnädige Frau verteilt sie offenbar über das ganze Haus.' },
+      ],
+      deco: [
+        { s: 'sampler', wall: N, at: .7, y: 2.1, say: 'Ein Stickbild: „Grüß Gott, wer hier eintritt“. Gestickt von Clara, sagt das winzige C in der Ecke.' },
+        { s: 'mirror', wall: N, at: 4.05, y: 2.1, say: 'Ein Spiegel. Ihr Schnurrbart sitzt. Die Krawatte auch, ungefähr.' },
+        { s: 'landscape', wall: N, at: 5.9, y: 2.45, say: 'Wieder ein Bild der gnädigen Frau: der Teich im Park mit den Schwänen. Sie malt offenbar alles, was stillhält.' },
+      ],
+    },
+    kinder: {
+      name: 'Kinderzimmer', W: 9, D: 7, H: 3.2, floor: 'boards', paper: 'nursery', panel: '#f2e6cc', cap: '#7a9ac0',
+      doors: [{ wall: 's', at: 4.5, to: 'galerie', spawn: [8.7, 1, 0] }],
+      win: [{ wall: N, at: 2.7, v: '#d8707e' }, { wall: 'w', at: 4.2, v: '#d8707e' }],
+      obj: [
+        { t: 'rug', x: 2.6, z: 3, w: 3.9, d: 2.6, pal: ['#e8a0a8', '#6a9ad0', '#f6eed8', '#c86a7a'] },
+        { t: 'toyshelf', x: .3, z: .05, w: 1.5, d: .5, say: 'Puppen, ein Teddy ohne Ohr, Bauklötze und ein roter Ball. Alles ordentlich aufgeräumt. Verdächtig ordentlich.' },
+        { t: 'dollhouse', x: 4.1, z: .05, w: 1.4, d: .6, say: 'Eine Puppenstube. Sie sieht aus wie Gut Ebersthal, nur mit rosa Fensterläden. Im Salon sitzt eine Puppe am Klavier.' },
+        { t: 'bedstead', x: 6.9, z: 0, w: 1.3, d: 1.9, small: true, check: true, duvet: '#f4b8c4', trim: '#e06a8a', wood: '#f0e4cc', say: 'Claras Bett. Unter dem Kopfkissen lugt ein Buch hervor: „Reise um die Erde in 80 Tagen“.' },
+        { t: 'sprite', s: 'teddy', x: 7.55, z: 1.2, y: .45, solid: false },
+        { t: 'rockinghorse', x: .7, z: 5.3, w: 1.8, d: .6, act: 'horse', say: 'Sie geben dem Schaukelpferd einen Schubs. Es knarzt gemütlich vor sich hin.' },
+        { t: 'toytrain', x: 3.1, z: 3.3, w: 2.8, d: 1.7, act: 'train', say: 'Sie ziehen die Lokomotive auf. Mit einem Pfiff dreht der Zug seine Runde und hält pünktlich am Bahnhof.' },
+        { t: 'table', x: 6.4, z: 4.7, w: 1, d: .8, wood: '#e8d8b8', say: 'Ein Kindertischchen, gedeckt für den Puppentee. Der Teddy bekommt offenbar keinen.' },
+        { t: 'sprite', s: 'dollTea', x: 6.9, z: 5.1, y: .78, solid: false },
+        { t: 'chair', x: 7.55, z: 4.8, w: .6, d: .6, back: 'e', wood: '#e8d8b8', c: '#e06a8a' },
+        { t: 'sprite', s: 'catBasket', x: 8.1, z: 6.1, w: .9, d: .5, say: 'Ein Katzenkorb mit rosa Kissen. Mourek schläft hier nie. Er schläft lieber in Claras Bett.' },
+      ],
+      deco: [
+        { s: 'slate', wall: N, at: 6, y: 1.6, say: 'Auf der Schiefertafel steht: „le chat – die Katze – kočka“. Darunter eine Zeichnung von Mourek mit Krone.' },
+      ],
+      npc: [{ id: 'odile', x: 5.6, z: 2.6, dir: 0, wander: [[5.6, 2.6], [6.3, 3.2], [5, 2.4]], slow: .3 }],
     },
   };
 
   /* Dialoge: [Sprecher, Text] oder { ask: [[Antwort, [...], ende?]] } */
-  const E = 'emil', H = 'helene', C = 'clara', W = 'wenzel', A = 'anezka', J = 'josef', I = 'me', X = '';
+  const E = 'emil', H = 'helene', C = 'clara', W = 'wenzel', A = 'anezka', J = 'josef', O = 'odile', I = 'me', X = '';
   G.INTRO = [[X, 'Böhmen, Ende August 1900.'], [X, 'Die Kutsche hält vor Gut Ebersthal. Der Gutsherr hat Sie eingeladen, um über die geplante Lokalbahn zu sprechen.'], [X, 'Sehen Sie sich in Ruhe um. Laufen mit WASD oder den Pfeiltasten, Umschalt zum Eilen, E oder Leertaste zum Sprechen und Untersuchen.']];
   G.TALK = {
     josef: [
@@ -172,7 +243,7 @@
     ],
     wenzel: [
       [[W, 'Willkommen auf Ebersthal, gnädiger Herr.'], [W, 'Der Herr von Ebersthal erwartet Sie im Arbeitszimmer, durch die Tür rechts. Die gnädige Frau ist im Salon, links.']],
-      [[W, 'Ihr Gepäck wird bereits auf Ihr Zimmer gebracht.'], [W, 'Die Jause wird um fünf Uhr im Salon serviert. Kaffee und Buchteln.']],
+      [[W, 'Ihr Gepäck ist bereits auf Ihrem Zimmer: oben, die erste Tür links.'], [W, 'Die Jause wird um fünf Uhr im Salon serviert. Kaffee und Buchteln.']],
       [[W, 'Die Küche? Geradeaus durch die kleine Tür, gnädiger Herr.'], [W, 'Aber nehmen Sie sich vor Anežka in Acht. Wer ihre Küche betritt, verlässt sie nicht hungrig.']],
     ],
     emil: [[
@@ -202,14 +273,25 @@
       [[C, 'Anežka sagt, Eisenbahnen machen die Kühe verrückt. Stimmt das?'], [I, '(Sie versichern ihr, dass die Kühe das schon verkraften werden.)'], [C, 'Schade. Das hätte ich gern gesehen.']],
       [[C, 'Mourek ist unsere Katze. Auf Tschechisch heißt das so viel wie „der Getigerte“.'], [C, 'Er mag nur Anežka, weil sie ihm Rahm gibt.']],
       [[C, 'Psst! Ich bin gar nicht hier. Ich soll eigentlich Klavier üben.']],
+      [[C, 'Wenn Mademoiselle Odile nach mir fragt: Sie haben mich nicht gesehen. D’accord?'], [C, 'Das heißt „einverstanden“. Sehen Sie, ich lerne doch was.']],
     ],
     anezka: [
       [[A, 'Ježíšmarjá, ein Herr in meiner Küche! Dobrý den, dobrý den.'], [A, 'Sie wollen sicher kosten, was? Erst bei der Jause! Da gibt es Buchteln mit Powidl.']],
       [[A, 'Heute Abend gibt es Lungenbraten in Rahmsoße mit Knödeln. Svíčková, sagen wir.'], [A, 'Der gnädige Herr sagt, das ist der Grund, warum er nie nach Wien gezogen ist.']],
       [[A, 'Mein Bruder arbeitet in der Zuckerfabrik.'], [A, 'Wenn die Bahn kommt, sagt er, gibt es dort doppelt so viel Arbeit. Gott geb es.']],
     ],
+    odile: [[
+      [O, 'Oh! Bonjour, Monsieur. Pardon, Sie sind der Herr von der Eisenbahn, n’est-ce pas?'], [O, 'Odile Fournier, die Gouvernante. Ich suche Mademoiselle Clara. Wir haben Französischstunde. Seit einer halben Stunde.'],
+      { ask: [
+        ['Verraten, dass Clara im Salon ist', [[O, 'Im Salon? Am Klavier?'], [O, 'Mon Dieu, dann übt sie ja wirklich. Das ist … verdächtig.']]],
+        ['Nach ihrer Herkunft fragen', [[O, 'Aus Lyon. Ich bin vor drei Jahren gekommen, für ein Jahr.'], [O, 'Aber in Böhmen bleibt man hängen. Wegen der Buchteln, glaube ich. Und wegen Clara.']]],
+        ['Nach der Eisenbahn auf dem Boden fragen', [[O, 'Ein Weihnachtsgeschenk vom gnädigen Herrn. Clara nennt sie „Lokalbahn Ebersthal“ und hat einen Fahrplan dazu gemalt.'], [O, 'Der Zug fährt immer pünktlich, sagt sie. Ich habe ihr nicht erzählt, wie das in Frankreich ist.']]],
+        ['Sich verabschieden', [[O, 'Au revoir, Monsieur. Und wenn Sie Clara sehen: Je la cherche. Ich suche sie.']], true],
+      ] },
+    ], [[O, 'Clara hat dem Kater Französisch beigebracht. Er versteht jetzt „non“.'], [O, 'Und ignoriert es. Wie ein echter Franzose.']],
+    [[O, 'Haben Sie die Ahnenbilder in der Galerie gesehen? Ich habe den Bleistift nicht gefunden. Aber ich weiß, wer ihn hat.']]],
     cat: [[[X, 'Mourek blinzelt Sie träge an und schnurrt.']], [[X, 'Mourek dreht Ihnen demonstrativ den Rücken zu.']]],
   };
   G.LETTER = [[X, 'Auf dem Schreibtisch liegt ein Brief der Zuckerfabrik.'], [X, '„Hochverehrter Herr von Ebersthal, die Direction würde einen Bahnanschluss außerordentlich begrüßen und wäre bereit, sich an den Kosten …“'], [X, 'Den Rest sollten Sie vielleicht besser nicht lesen.']];
-  G.NAMES = { me: 'Sie', josef: 'Josef', wenzel: 'Wenzel', emil: 'Emil von Ebersthal', helene: 'Helene von Ebersthal', clara: 'Clara', anezka: 'Anežka' };
+  G.NAMES = { me: 'Sie', josef: 'Josef', wenzel: 'Wenzel', emil: 'Emil von Ebersthal', helene: 'Helene von Ebersthal', clara: 'Clara', anezka: 'Anežka', odile: 'Mademoiselle Odile' };
 })();

@@ -25,7 +25,7 @@
     const o = ac.createOscillator(); o.type = type; o.frequency.value = f; const g = ac.createGain(); env(g, at, .006, dur, peak);
     o.connect(g); g.connect(dest); if (wet) g.connect(verb); o.start(at); o.stop(at + dur + .05);
   };
-  A.step = surf => { if (!ac) return; const f = { grass: 900, gravel: 2400, stone: 1500, parquet: 700, terracotta: 1200 }[surf] || 900; noise(t0(), surf === 'gravel' ? .09 : .05, f * (.9 + Math.random() * .2), surf === 'parquet' ? 3 : 1.4, surf === 'gravel' ? .22 : .14); };
+  A.step = surf => { if (!ac) return; const f = { grass: 900, gravel: 2400, stone: 1500, parquet: 700, boards: 600, terracotta: 1200 }[surf] || 900; noise(t0(), surf === 'gravel' ? .09 : .05, f * (.9 + Math.random() * .2), surf === 'parquet' ? 3 : 1.4, surf === 'gravel' ? .22 : .14); };
   A.blip = () => { if (!ac) return; tone(t0(), 620 + Math.random() * 40, .03, .025, 'triangle'); };
   A.sel = () => { if (!ac) return; tone(t0(), 880, .08, .06, 'triangle'); tone(t0() + .05, 1320, .1, .05, 'triangle'); };
   A.door = () => { if (!ac) return; noise(t0(), .35, 300, 2, .2); tone(t0() + .1, 110, .25, .08, 'triangle'); };
@@ -48,6 +48,9 @@
     bass.forEach((n, i) => pianoNote(t + i * b * 3, mid(n + (i % 3 ? 12 : 0)), .3, i % 3 ? .04 : .07, lp));
     for (let i = 0; i < 80; i++) noise(t + Math.random() * 8, .01, 4000, 1, .05 + Math.random() * .05);
   };
+  A.whistle = () => { if (!ac) return; const t = t0(); for (const [s, d] of [[0, .35], [.45, .8]]) for (const f of [880, 1109, 1318]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f * .97, t + s); o.frequency.linearRampToValueAtTime(f, t + s + .08); env(g, t + s, .04, d, .035); o.connect(g); g.connect(out); o.start(t + s); o.stop(t + s + d + .1); } for (let i = 0; i < 10; i++) noise(t + 1.3 + i * .16, .07, 1800, 1, .08); };
+  A.creak = () => { if (!ac) return; for (let i = 0; i < 4; i++) { const t = t0() + i * .42, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(180, t); o.frequency.linearRampToValueAtTime(140 + (i % 2) * 40, t + .2); env(g, t, .03, .2, .02); o.connect(g); g.connect(out); o.start(t); o.stop(t + .3); } };
+  A.splash = () => { if (!ac) return; for (let i = 0; i < 8; i++) noise(t0() + i * .05 + Math.random() * .04, .12, 1500 + Math.random() * 2500, 1.2, .07); };
   A.purr = () => { if (!ac) return; for (let i = 0; i < 10; i++) noise(t0() + i * .16, .12, 90, 3, .4, out, 'lowpass'); };
   A.echo = () => { if (!ac) return; for (let i = 0; i < 5; i++) { tone(t0() + i * .28, 520 - i * 6, .25, .09 / (i + 1), 'triangle', out, true); tone(t0() + i * .28 + .08, 390, .25, .06 / (i + 1), 'triangle', out, true); } };
   A.lampSound = on => { if (!ac) return; A.click(); if (on) noise(t0() + .03, .3, 500, .5, .08); };

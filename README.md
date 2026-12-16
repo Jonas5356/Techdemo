@@ -1,6 +1,6 @@
 # Ein Nachmittag auf Gut Ebersthal
 
-Spielbare 2D-Techdemo im Pixel-Art-Stil klassischer Rollenspiele, märchenhaft statt realistisch: Als Gast erkundet man ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer und Küche, untersucht Gegenstände und spricht mit den Bewohnern. Ein Kampfsystem gibt es noch nicht.
+Spielbare 2D-Techdemo im Pixel-Art-Stil klassischer Rollenspiele, märchenhaft statt realistisch: Als Gast erkundet man ein böhmisches Landhaus um 1900 mit Hof, Eingangshalle, Salon, Arbeitszimmer, Küche und Obergeschoss (Galerie, Gästezimmer, Kinderzimmer), untersucht Gegenstände und spricht mit den Bewohnern. Ein Kampfsystem gibt es noch nicht.
 
 ## Starten
 
@@ -21,6 +21,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/portraits.js` | Dialog-Porträts (64×72 Pixel) mit Sprech- und Blinzelbild |
 | `js/art_room.js` | Böden, Wände, Teppiche, Wandschmuck |
 | `js/art_props.js` | Möbel und Requisiten in 3/4-Sicht |
+| `js/art_upstairs.js` | Möbel und Spielzeug im Obergeschoss: Treppenschacht, Betten, Waschtisch, Schaukelpferd, Spielzeugeisenbahn |
 | `js/art_garden.js` | Garten und Kulisse vor dem Haus, Fassade, Bäume, Gartenschmuck |
 | `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild |
 | `js/rooms.js` | Räume, Bewohner und alle Texte |

@@ -44,6 +44,11 @@
       }
       return p.canvas();
     },
+    boards(W, D) { // Dielenboden aus langen Brettern
+      const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(11), wr = R('#c8945a', 9);
+      for (let y = 0; y < h; y += 6) { let x = -(g() * 40 | 0); while (x < w) { const L = 40 + (g() * 50 | 0), base = .45 + g() * .14; wood(p, Math.max(0, x), y, Math.min(L, w - Math.max(0, x)), 6, wr, g() * 1e5, false, base); p.rect(Math.max(0, x), y + 5, Math.min(L, w - Math.max(0, x)), 1, wr[2]); if (x > 0) p.rect(x, y, 1, 5, wr[2]); for (const nx of [x + 3, x + L - 4]) if (nx > 0 && nx < w) p.set(nx, y + 2, wr[1]); x += L; } }
+      return p.canvas();
+    },
     grass(W, D) {
       const w = W * T, h = D * T, p = new G.Pix(w, h), g = rng(8), r = R('#78aa40', 9);
       p.rect(0, 0, w, h, (i, j) => p.rv(r, .42 + Math.sin(i * .05 + Math.sin(j * .07) * 2) * .06 + Math.sin(j * .11 + i * .02) * .05, i, j, .7));
@@ -65,6 +70,9 @@
     study: { base: '#3e5a96', mot: '#e0b860', pat: 'stripe' },
     hall: { base: '#f0e0b8', mot: '#d0907a', pat: 'hall' },
     kitchen: { base: '#f6eac4', mot: '#4a78a8', pat: 'lime' },
+    gallery: { base: '#7a9a6a', mot: '#efe0b0', pat: 'damask' },
+    guest: { base: '#a8ccbc', mot: '#f6eed8', pat: 'sprig' },
+    nursery: { base: '#f4dca4', mot: '#5a8ad0', pat: 'nursery' },
   };
   A.wall = (paper, panel, W, H) => {
     const w = W * T, h = Math.round(H * VH), p = new G.Pix(w, h), P = PAPER[paper], br = R(P.base, 8), mr = R(P.mot, 6), g = rng(5);
@@ -78,6 +86,18 @@
     }
     if (P.pat === 'stripe') for (let x = 0; x < w; x += 12) { p.rect(x, top, 4, h - top, (i, j) => p.rv(br, .62, i, j)); p.rect(x + 8, top, 1, h - top, mr[3]); }
     if (P.pat === 'hall') { for (let x = 0; x < w; x += 16) { p.rect(x, top, 3, h - top, (i, j) => p.rv(mr, .55, i, j, .2)); p.rect(x + 9, top, 1, h - top, br[6]); } for (let y = top + 9; y < h; y += 16) for (let x = 6; x < w; x += 16) { p.set(x, y, mr[2]); p.set(x + 1, y + 1, mr[3]); p.set(x - 1, y + 1, mr[3]); p.set(x, y + 2, mr[2]); } }
+    if (P.pat === 'sprig') for (let y = top + 6; y < h - wain; y += 14) for (let x = ((y / 14 | 0) % 2) * 9 + 3; x < w; x += 18) {
+      const pk = R(['#e07a8a', '#f0c050', '#9a7ad0'][(x * 7 + y) % 3], 4), lf = R('#5a8a5a', 4);
+      p.line(x, y + 1, x + 2, y + 5, lf[2]); p.set(x + 3, y + 3, lf[3]); p.set(x - 1, y + 3, lf[3]);
+      p.set(x, y, pk[3]); p.set(x - 1, y + 1, pk[2]); p.set(x + 1, y + 1, pk[2]); p.set(x, y + 1, mr[5]);
+    }
+    if (P.pat === 'nursery') {
+      for (let y = top + 22; y < h - wain; y += 13) for (let x = ((y / 13 | 0) % 2) * 8 + 2; x < w; x += 16) { const c = (x + y) % 3 ? mr[3] : R('#e88a9a', 4)[3]; p.set(x, y, c); p.set(x - 1, y, c); p.set(x + 1, y, c); p.set(x, y - 1, c); p.set(x, y + 1, c); }
+      // Borte mit Entchen
+      const bd = R('#fbf2dc', 5), du = R('#f2c840', 5), bk = R('#e88a4a', 4);
+      p.rect(0, top + 2, w, 15, (i, j) => p.rv(bd, .6 + (j === top + 2 || j === top + 16 ? -.3 : 0), i, j));
+      for (let x = 6; x < w - 10; x += 22) { p.ell(x + 4, top + 11, 4, 2.6, du, { amb: .6 }); p.ell(x + 8, top + 7, 2, 2, du, { amb: .6 }); p.set(x + 9, top + 6, [40, 30, 30]); p.rect(x + 10, top + 7, 2, 1, bk[2]); for (let k = 0; k < 4; k++) p.set(x + k * 3, top + 15, R('#6aa0d8', 4)[2]); }
+    }
     if (P.pat === 'lime') { p.noise(.06, 3, 0, top, w, h - top); const b = R('#3e7ac8', 7); p.rect(0, h - 30, w, 26, (i, j) => p.rv(b, .5 + (j === h - 30 ? .25 : 0), i, j, .4)); p.rect(0, h - 31, w, 1, b[2]); for (let x = 3; x < w; x += 9) { p.set(x, h - 22 + (x % 4), b[5]); p.set(x + 1, h - 22 + (x % 4), b[6]); } }
     // Gesims
     const cr = R('#efe4cc', 7);
@@ -175,6 +195,38 @@
         p.rect((x0 + x1) / 2 - 1 | 0, y0, 2, y1 - y0, fr[5]); p.rect(x0, y0 + 18, x1 - x0, 2, fr[5]);
         p.rect(x0 - 4, y1 + 1, x1 - x0 + 8, 4, (i, j) => p.rv(fr, j === y1 + 1 ? .95 : .55, i, j));
         if (curtain) { const cr = R(curtain, 8); for (const s of [0, 1]) { const cx = s ? w - 5 : 0; p.poly(s ? [[w - 9, 2], [w, 2], [w, h - 4], [w - 6, h - 4]] : [[0, 2], [9, 2], [6, h - 4], [0, h - 4]], cr, { sh: (x, y) => .5 + Math.sin((x - cx) * 1.3) * .16, rim: .12 }); } p.rect(0, 0, w, 4, (i, j) => p.rv(cr, .7 - j * .1 + Math.sin(i * .7) * .08, i, j)); p.rect(0, 0, w, 1, gold[5]); }
+      });
+    },
+    ancestor(v) { // Ahnenbild im ovalen Goldrahmen
+      const w = 28, h = 36, lady = v === 'b'; return G.pix(w, h, p => {
+        p.ell(14, 18, 13.5, 17.5, gold, { spec: .8, amb: .5 }); p.ell(14, 18, 11, 15, R('#2e2a34', 5), { v: .35 });
+        const cl = R(lady ? '#2a3a5a' : '#1e1e24', 6), sk = R('#e8c0a0', 6, .7);
+        p.ell(14, 31, 9, 7, cl, { clip: (x, y) => y < 33.5, rim: .1 }); if (lady) p.ell(14, 26, 4, 2, R('#f2eee6', 4)); else { p.poly([[11, 25], [17, 25], [14, 30]], R('#f2eee6', 4)); p.rect(13, 25, 2, 2, [40, 30, 30]); }
+        if (lady) p.ell(14, 14, 7, 7, R('#3a2418', 5), { rim: .15 }); 
+        p.ell(14, 17, 4.6, 5.6, sk); p.set(12, 16, [40, 30, 30]); p.set(16, 16, [40, 30, 30]); p.rect(13, 20, 3, 1, lady ? [180, 80, 90] : [120, 70, 60]);
+        if (!lady) { p.ell(14, 12, 4.6, 2, R('#9a9488', 4)); for (const s of [-1, 1]) p.ell(14 + s * 4.6, 19, 1.4, 3.2, R('#b4aca0', 4)); } else p.ell(14, 10, 3, 2.4, R('#3a2418', 5), { rim: .15 });
+        p.outline(.3);
+      });
+    },
+    mirror() {
+      const w = 26, h = 32; return G.pix(w, h, p => {
+        p.ell(13, 16, 12.5, 15.5, gold, { spec: .9, amb: .5 }); p.ell(13, 16, 10, 13, R('#b8d0d8', 6), { sh: (x, y) => .55 + (x - y > -6 && x - y < -1 ? .35 : 0) - (y - 3) * .012 });
+        p.ell(13, 1.5, 3, 2, gold, { spec: 1 }); p.outline(.3);
+      });
+    },
+    slate() { // Schiefertafel mit Französischvokabeln
+      const w = 40, h = 30; return G.pix(w, h, p => {
+        p.rect(0, 0, w, h, (i, j) => Math.min(i, j, w - 1 - i, h - 1 - j) < 2 ? R('#a87a4a', 5)[2 + (i + j) % 2] : p.rv(R('#3a4444', 6), .45 + Math.sin(i * .3 + j * .2) * .03, i, j));
+        const ch = [226, 226, 214], words = [[4, 5, 14], [4, 12, 18], [4, 19, 11]]; for (const [x, y, n] of words) for (let i = 0; i < n; i++) if ((i * 7 + y) % 5) p.set(x + i, y + ((i * 3) % 2), ch);
+        p.line(24, 6, 34, 6, ch); p.line(24, 13, 32, 13, ch); p.ell(30, 21, 4, 3, [ch, ch]); p.set(28, 20, [60, 60, 60]); p.set(32, 20, [60, 60, 60]); p.set(26, 18, ch); p.set(34, 18, ch);
+        p.rect(3, h - 4, 8, 2, [240, 240, 232]);
+      });
+    },
+    sampler() { // Stickbild „Grüß Gott“
+      const w = 26, h = 22; return G.pix(w, h, p => {
+        frame(p, w, h, 2); p.rect(2, 2, w - 4, h - 4, (i, j) => p.rv(R('#f2ead6', 5), .6 + ((i + j) % 2) * .05, i, j));
+        const red = [190, 50, 60], grn = [70, 130, 70]; for (let i = 4; i < w - 4; i++) if (i % 3 !== 2) p.set(i, 7, red); for (let i = 5; i < w - 5; i++) if (i % 4) p.set(i, 11, red);
+        for (const x of [5, 13, 20]) { p.set(x, 15, red); p.set(x - 1, 16, red); p.set(x + 1, 16, red); p.set(x, 17, grn); } p.rect(3, 4, w - 6, 1, grn);
       });
     },
     shutterWindow() {

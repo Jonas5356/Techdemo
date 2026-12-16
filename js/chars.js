@@ -81,6 +81,7 @@
       if (dir === 0) {
         // Augen
         const IR = G.hex(o.eyes || '#4a6aa8'); for (const ex of [-3.1, 3.1]) { const x = Math.round(HX(ex)) - 1, y = Math.round(HY(1.2)); p.rect(x, y - 2, 2, 4, EYE); p.rect(x, y + 1, 2, 1, IR); p.set(x + (ex < 0 ? 1 : 0), y - 1, WHITE); p.set(x + (ex < 0 ? 0 : 1), y, G.shade(IR, 1.25)); if (o.lashes) p.set(x + (ex < 0 ? -1 : 2), y - 2, EYE); p.rect(x - (ex < 0 ? 1 : 0), y - 4, 3, 1, G.shade(o.brow || o.hair || '#4a2e1c', .75)); }
+        if (o.glasses) { const gc = [206, 204, 214]; for (const ex of [-3.1, 3.1]) { const x = Math.round(HX(ex)) - 1, y = Math.round(HY(1.2)); p.set(x - 1, y + 2, gc); p.set(x + 2, y + 2, gc); p.rect(x, y + 2, 2, 1, gc); } p.set(Math.round(HX(0)), Math.round(HY(1.2)), gc); }
         p.set(Math.round(HX(0)), Math.round(HY(3.5)), G.shade(o.skin, .8)); p.set(Math.round(HX(.5)), Math.round(HY(3.5)), G.shade(o.skin, .9));
         if (!o.beard) p.rect(Math.round(HX(-1.2)), Math.round(HY(5.8)), 3, 1, G.shade(o.lip || '#b05a50', 1));
         for (const cx of [-5, 5]) p.rect(Math.round(HX(cx)) - 1, Math.round(HY(4.2)), 3, 2, [240, 130, 130], 120);
@@ -180,6 +181,7 @@
     clara: { skin: '#fad0ae', hair: '#f0c058', eyes: '#3a7ac8', lashes: true, hairStyle: 'braids', bow: '#3a7ae0', dress: '#fbf6ea', sash: '#3a7ae0', short: true, stock: '#f6f2ec', shoes: '#6a3a20', small: true, puff: true },
     wenzel: { skin: '#eab896', hair: '#b4b0aa', eyes: '#5a5a7a', coat: '#26243a', legs: '#26243a', vest: '#5a5478', bowtie: '#f8f6f2', shirt: '#faf8f4', gloves: '#faf8f4', tails: true, shoes: '#18141e' },
     anezka: { skin: '#f2b48c', hair: '#4a2a18', eyes: '#6a4a2a', lashes: true, hairStyle: 'scarf', scarf: '#d83a3a', dress: '#3a6ad0', bodice: '#3a6ad0', apron: '#fbf6ea', sleeve: '#f4ecdc', rolled: true, wide: true, shoes: '#3a2016', lip: '#c8584a' },
+    odile: { skin: '#f6d0b0', hair: '#3a2620', eyes: '#5a6a4a', lashes: true, hairStyle: 'bun', dress: '#34466e', bodice: '#34466e', puff: true, collar: '#fbf8f0', brooch: true, glasses: true, shoes: '#2a1e24', lip: '#c45a62' },
     josef: { skin: '#e2a074', hair: '#6a4422', eyes: '#4a6a3a', beard: 'mustache', hat: 'cap', hatColor: '#5e5a44', coat: '#5a6e3a', sleeve: '#f0e8d2', rolled: true, legs: '#6a5236', vest: '#8a4a2a', shirt: '#f0e8d2', shoes: '#3a2418' },
   };
 

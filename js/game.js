@@ -115,6 +115,9 @@
       case 'well': A.echo(); break;
       case 'fire': A.crackle(); break;
       case 'globe': it.item.spin = 9; A.click(); break;
+      case 'horse': it.item.spin = 4; A.creak(); break;
+      case 'train': it.item.spin = 7; A.whistle(); break;
+      case 'wash': A.splash(); break;
       case 'letter': say(G.LETTER); return;
     }
     if (it.say) say([['', it.say]]);
