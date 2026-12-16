@@ -26,6 +26,7 @@
   const glows = {}; const glowOf = col => glows[col] || (glows[col] = tint(glowC, col));
   const cache = {}; const C = (k, f) => cache[k] || (cache[k] = f());
 
+  const ip = o => ({ say: o.say, act: o.act, steps: o.steps, view: o.view, note: o.note, if: o.if, prio: o.prio });
   G.build = id => {
     const d = G.ROOMS[id], ext = !!d.ext, wallPx = ext ? 0 : Math.round((d.H || 3.2) * VH), FY = ext ? (d.top || 150) : wallPx, OX = ext ? (d.margin || SIDE) : SIDE;
     const W = d.W * T + OX * 2, H = FY + d.D * T + (ext ? (d.bottom || SOUTH) : SOUTH);
@@ -34,7 +35,8 @@
     const [bg, b] = G.cv(W, H); room.bg = bg;
     b.fillStyle = BG; b.fillRect(0, 0, W, H);
     // Boden und Wand
-    if (ext && d.ground) b.drawImage(G.ART[d.ground](room), 0, 0);
+    if (d.map) { const gm = G.ART.mapGround(room); b.drawImage(gm.c, 0, 0); room.surfAt = gm.surfAt; }
+    else if (ext && d.ground) b.drawImage(G.ART[d.ground](room), 0, 0);
     else if (ext) { const g = G.ART.floor.grass(W / T + 1 | 0, (H / T | 0) + 2); b.drawImage(g, 0, 0); }
     else {
       b.drawImage(C('fl' + id, () => G.ART.floor[d.floor](d.W, d.D)), SIDE, FY);
@@ -51,23 +53,23 @@
       const c = C('deco' + o.s + (o.v || ''), () => G.ART.deco[o.s](o.v)), wz = o.wz || 0;
       const x = Math.round(sx(o.at) - c.width / 2), y = Math.round(sy(wz) - o.y * VH - c.height / 2);
       if (ext) room.items.push({ key: wz - .01, c, x, y, shadow: false }); else b.drawImage(c, x, y);
-      if (o.say) room.inter.push({ rect: [o.at - c.width / T / 2, o.iz ?? wz, c.width / T, .4], say: o.say });
+      if (o.say || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: [o.at - c.width / T / 2, o.iz ?? wz, c.width / T, .4] }));
     }
     // Fenster
     const SUN = 'rgba(255,214,150,';
     for (const w of d.win || []) {
       if (w.wall === 'n') {
-        const c = C('win' + w.v + (w.y ? 's' : ''), () => G.ART.deco.window(w.v, w.y ? 'sky' : 'garden')), y = w.y || 1.75;
+        const c = C('win' + w.v + (w.out || (w.y ? 's' : '')), () => G.ART.deco.window(w.v, w.out || (w.y ? 'sky' : 'garden'))), y = w.y || 1.75;
         const x = Math.round(sx(w.at) - c.width / 2), yy = Math.round(sy(0) - y * VH - c.height / 2); b.drawImage(c, x, yy);
         const gx0 = x + 7, gx1 = x + c.width - 7, gy0 = yy + 5, gy1 = yy + c.height - 9, fx = 1.4 * T, fz = (y * VH + c.height / 2) * .9;
         room.shafts.push({ poly: [[gx0, gy0], [gx1, gy0], [gx1 + fx, gy1 + fz], [gx0 + fx, gy1 + fz]], src: [(gx0 + gx1) / 2, gy0], dst: [(gx0 + gx1) / 2 + fx, gy1 + fz], patch: [[gx0 + fx - 2, sy(0) + fz * .55], [gx1 + fx + 2, sy(0) + fz * .55], [gx1 + fx + 10, sy(0) + fz * 1.05], [gx0 + fx + 8, sy(0) + fz * 1.05]], win: [gx0, gy0, gx1 - gx0, gy1 - gy0] });
-        room.inter.push({ rect: [w.at - .8, 0, 1.6, .4], say: 'Durch das Fenster sieht man den Garten in der Nachmittagssonne. Irgendwo summt eine Hummel.' });
+        room.inter.push({ rect: [w.at - .8, 0, 1.6, .4], say: w.say || 'Draußen ist es still.' });
       } else {
         const wx = w.wall === 'w' ? 0 : W - SIDE, y0 = sy(w.at - .7), y1 = sy(w.at + .7);
         room.fg.push({ win: true, side: w.wall, y0, y1 });
         for (const zc of [w.at - .78, w.at + .78]) { const cp = C('cur' + (w.v || 'chk'), () => G.PROP.curtain({ c: w.v || '#c84a4a', check: !w.v })); room.items.push({ key: zc + .05, c: cp.c, x: Math.round(w.wall === 'w' ? SIDE - cp.ox : W - SIDE - cp.c.width + cp.ox), y: Math.round(sy(zc) - cp.c.height + cp.oy), shadow: false }); }
         if (w.wall === 'w') room.shafts.push({ poly: [[SIDE, y0], [SIDE, y1], [SIDE + 3.6 * T, y1 + 1.2 * T], [SIDE + 3.6 * T, y0 + 1.2 * T]], src: [SIDE, (y0 + y1) / 2], dst: [SIDE + 3.6 * T, (y0 + y1) / 2 + 1.2 * T], patch: [[SIDE + 1.4 * T, y0 + .7 * T], [SIDE + 3.8 * T, y0 + 1.1 * T], [SIDE + 3.8 * T, y1 + 1.3 * T], [SIDE + 1.4 * T, y1 + .8 * T]], win: [SIDE - 4, y0, 4, y1 - y0] });
-        room.inter.push({ rect: [w.wall === 'w' ? 0 : d.W - .4, w.at - .7, .4, 1.4], say: 'Durch das Fenster sieht man den Garten in der Nachmittagssonne. Irgendwo summt eine Hummel.' });
+        room.inter.push({ rect: [w.wall === 'w' ? 0 : d.W - .4, w.at - .7, .4, 1.4], say: w.say || 'Draußen ist es still.' });
       }
     }
     // Türen
@@ -84,6 +86,7 @@
       }
       room.exits.push(Object.assign({ rect }, o));
     }
+    room.solids.push(...(d.solids || []));
     // Möbel und Requisiten
     const frontOf = (x, z) => { for (const [a, bb, w, h] of room.solids) if (x >= a && x <= a + w && z >= bb && z <= bb + h) return bb + h; return null; };
     for (const o of d.obj) {
@@ -115,11 +118,12 @@
         if (pr.steam) { const px = x + pr.steam.x, py = y + pr.steam.y; it.over = (ctx, t) => { for (let k = 0; k < 5; k++) { const ph = (t * .45 + k / 5) % 1, yy = py - ph * 26, xx = px + Math.sin(t * 1.7 + k * 2.1 + ph * 5) * (1 + ph * 3); ctx.fillStyle = `rgba(255,252,246,${.42 * Math.sin(ph * Math.PI)})`; const r = 1 + ph * 2.5 | 0; ctx.fillRect(Math.round(xx - r / 2), Math.round(yy), r + 1, r); } }; }
         if (pr.pend) { const px = x + pr.pend.x, py = y + pr.pend.y, len = pr.pend.len; it.over = (ctx, t) => { const a = Math.sin(t * Math.PI) * .22, ex = px + Math.sin(a) * len, ey = py + Math.cos(a) * len; ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + .5, py); ctx.lineTo(ex + .5, ey); ctx.stroke(); ctx.fillStyle = '#e8c050'; ctx.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4); ctx.fillStyle = '#fff0b0'; ctx.fillRect(Math.round(ex) - 1, Math.round(ey) - 2, 1, 1); }; }
         if (pr.frames) { const n = pr.frames.length; it.spin = 0; it.fi = 0; it.over = null; room.upd.push((t, dt) => { let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); }
+        if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
       }
-      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames), noGrass: !!o.noGrass, castH: o.castH });
+      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under), noGrass: !!o.noGrass, castH: o.castH });
       room.items.push(it);
-      if (o.say !== undefined || o.act) room.inter.push({ rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], say: o.say, act: o.act, item: it });
+      if (o.say !== undefined || o.act || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], item: it }));
     }
     for (const [x, y, z, c, i, dist] of d.lights || []) room.lights.push({ x: sx(x), y: sy(z) - y * VH, r: dist * 16, col: `rgba(${c >> 16},${c >> 8 & 255},${c & 255},`, on: true, k: i * .7, fire: true });
     room.wallFg = ext ? null : wallLayer(room);
@@ -130,8 +134,7 @@
     const rr = G.rng(id.length * 31);
     for (const s of room.shafts) for (let k = 0; k < 40; k++) { const u = rr(), v = rr(), [a, bq, c, dq] = s.poly; const top = [a[0] + (bq[0] - a[0]) * u, a[1] + (bq[1] - a[1]) * u], bot = [dq[0] + (c[0] - dq[0]) * u, dq[1] + (c[1] - dq[1]) * u]; room.dust.push({ x: top[0] + (bot[0] - top[0]) * v, y: top[1] + (bot[1] - top[1]) * v, ph: rr() * 6.28, s: rr() }); }
     if (ext) for (let k = 0; k < 90; k++) room.dust.push({ x: rr() * W, y: 60 + rr() * (H - 60), ph: rr() * 6.28, s: rr(), pollen: true });
-    room.amb = ext ? [255, 250, 240] : (d.amb2 || [214, 198, 196]);
-    room.flies = ext ? [0, 1, 2, 3, 4, 5, 6].map(k => ({ x: rr() * W, y: 160 + rr() * (H - 200), ph: rr() * 6, col: ['#f6f0a0', '#a8d0ff', '#ffb0d0', '#fff6e8', '#ffd080', '#c0a8ff', '#ffffff'][k] })) : [];
+    room.flies = d.flies ? [0, 1, 2, 3, 4, 5, 6].map(k => ({ x: rr() * W, y: 160 + rr() * (H - 200), ph: rr() * 6, col: ['#f6f0a0', '#a8d0ff', '#ffb0d0', '#fff6e8', '#ffd080', '#c0a8ff', '#ffffff'][k] })) : [];
     return room;
   };
 
@@ -145,14 +148,14 @@
     if (snap) { cam.x = tx; cam.y = ty; } else { cam.x += (tx - cam.x) * .1; cam.y += (ty - cam.y) * .1; }
   };
   G.draw = (room, actors, t, fade) => { G.sceneCanvas = sc;
-    const f = G.fx;
+    const f = G.fx, TM = G.TIMES[room.d.time || G.S.time] || G.TIMES.nachmittag, amb = room.d.ext ? TM.amb : (room.d.amb2 || TM.ambIn), night = TM === G.TIMES.nacht;
     if (sc.width !== room.W || sc.height !== room.H) { sc.width = lc.width = room.W; sc.height = lc.height = room.H; }
     s.imageSmoothingEnabled = false; s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1;
     s.drawImage(room.bg, 0, 0);
     // Lichtflecken der Fenster auf dem Boden
     if (f.beams) for (const sh of room.shafts) { s.globalCompositeOperation = 'lighter'; s.fillStyle = 'rgba(255,200,130,.22)'; poly(s, sh.patch); s.fill(); s.globalCompositeOperation = 'source-over'; }
     // Tiefensortierte Liste
-    const list = room.items.concat(actors.map(a => ({ key: a.z, actor: a })));
+    const list = room.items.concat(actors.map(a => ({ key: a.z + (a.keyOff || 0), actor: a })));
     list.sort((a, b) => a.key - b.key);
     // Schatten
     if (f.shadows) {
@@ -168,17 +171,18 @@
     }
     for (const it of list) {
       if (it.actor) { const a = it.actor; s.drawImage(a.sheet, a.sx, a.sy, G.FW, G.FH, Math.round(room.sx(a.x)) - 20, Math.round(room.sy(a.z)) - G.FOOT, G.FW, G.FH); continue; }
-      if (it.c) s.drawImage(it.c, it.x, it.y); if (it.over) it.over(s, t);
+      if (it.under) it.under(s, t); if (it.c) s.drawImage(it.c, it.x, it.y); if (it.over) it.over(s, t);
     }
     // Vordergrund: Seitenwände, Schnittkante vorne
     drawWalls(room);
     // Lichtkarte
     if (f.light) {
-      const [ar, ag, ab] = room.amb; l.globalCompositeOperation = 'source-over'; l.fillStyle = `rgb(${ar},${ag},${ab})`; l.fillRect(0, 0, room.W, room.H);
+      const [ar, ag, ab] = amb; l.globalCompositeOperation = 'source-over'; l.fillStyle = `rgb(${ar},${ag},${ab})`; l.fillRect(0, 0, room.W, room.H);
       // ziehende Wolkenschatten über dem Garten
-      if (room.d.ext) for (let k = 0; k < 3; k++) { const cx = ((t * 7 + k * 330) % (room.W + 400)) - 200, cy = 120 + k * 150 + Math.sin(k * 2.3) * 40, g = l.createRadialGradient(cx, cy, 10, cx, cy, 130); g.addColorStop(0, 'rgba(150,158,200,.42)'); g.addColorStop(1, 'rgba(150,158,200,0)'); l.fillStyle = g; l.save(); l.translate(cx, cy); l.scale(1.6, 1); l.translate(-cx, -cy); l.fillRect(cx - 130, cy - 130, 260, 260); l.restore(); }
+      if (room.d.ext && !night) for (let k = 0; k < 3; k++) { const cx = ((t * 7 + k * 330) % (room.W + 400)) - 200, cy = 120 + k * 150 + Math.sin(k * 2.3) * 40, g = l.createRadialGradient(cx, cy, 10, cx, cy, 130); g.addColorStop(0, 'rgba(150,158,200,.42)'); g.addColorStop(1, 'rgba(150,158,200,0)'); l.fillStyle = g; l.save(); l.translate(cx, cy); l.scale(1.6, 1); l.translate(-cx, -cy); l.fillRect(cx - 130, cy - 130, 260, 260); l.restore(); }
       l.globalCompositeOperation = 'lighter';
       for (const L of room.lights) { if (!L.on) continue; const fl = L.fire ? .82 + Math.sin(t * 17 + L.x) * .08 + Math.sin(t * 23.7) * .07 + Math.sin(t * 5.1) * .05 : L.flick ? .96 + Math.sin(t * 13 + L.x) * .03 : 1; const r = L.r * (L.fire ? .95 + fl * .05 : 1); const g = l.createRadialGradient(L.x, L.y, 0, L.x, L.y, r); g.addColorStop(0, L.col + (.62 * L.k * fl) + ')'); g.addColorStop(.5, L.col + (.22 * L.k * fl) + ')'); g.addColorStop(1, L.col + '0)'); l.fillStyle = g; l.fillRect(L.x - r, L.y - r, r * 2, r * 2); }
+      if (G.lanternAt) { const [lx, lz] = G.lanternAt, X = room.sx(lx), Y = room.sy(lz) - 30, fl = .9 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .04, r = 120 * fl, g = l.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(255,190,110,${.95 * fl})`); g.addColorStop(.45, 'rgba(230,150,80,.4)'); g.addColorStop(1, 'rgba(230,150,80,0)'); l.fillStyle = g; l.fillRect(X - r, Y - r, r * 2, r * 2); }
       if (f.beams) for (const sh of room.shafts) { l.fillStyle = 'rgba(120,100,70,.55)'; poly(l, sh.patch); l.fill(); const g = l.createLinearGradient(sh.src[0], sh.src[1], sh.dst[0], sh.dst[1]); g.addColorStop(0, 'rgba(110,90,60,.5)'); g.addColorStop(1, 'rgba(110,90,60,0)'); l.fillStyle = g; poly(l, sh.poly); l.fill(); }
       s.globalCompositeOperation = 'multiply'; s.drawImage(lc, 0, 0); s.globalCompositeOperation = 'source-over';
     }
@@ -186,6 +190,7 @@
     s.globalCompositeOperation = 'lighter';
     if (f.beams) for (const sh of room.shafts) { const g = s.createLinearGradient(sh.src[0], sh.src[1], sh.dst[0], sh.dst[1]); g.addColorStop(0, 'rgba(255,214,150,.2)'); g.addColorStop(1, 'rgba(255,214,150,0)'); s.fillStyle = g; poly(s, sh.poly); s.fill(); }
     if (f.glow) {
+      if (G.lanternAt) { const X = room.sx(G.lanternAt[0]) + 7, Y = room.sy(G.lanternAt[1]) - 30, r = 14 + Math.sin(t * 13) * 1.5; s.globalAlpha = .75; s.drawImage(glowOf('#ffb060'), X - r, Y - r, r * 2, r * 2); }
       for (const L of room.lights) if (L.on) { const r = L.fire ? 26 + Math.sin(t * 19) * 3 : 22; s.globalAlpha = L.fire ? .55 : .7; s.drawImage(glowOf(L.fire ? '#ff9a40' : '#ffc070'), L.x - r, L.y - r, r * 2, r * 2); }
       for (const sh of room.shafts) { const [x, y, w, h] = sh.win; s.globalAlpha = .35; s.drawImage(glowOf('#ffe0a0'), x - w * .6, y - h * .3, w * 2.2, h * 1.6); }
       s.globalAlpha = 1;
@@ -200,11 +205,13 @@
     s.globalCompositeOperation = 'source-over';
     // Ausschnitt in die Ansicht
     vctx.fillStyle = BG; vctx.fillRect(0, 0, VW, VHT);
-    vctx.drawImage(sc, -Math.round(cam.x), -Math.round(cam.y));
-    if (f.grade) { vctx.globalCompositeOperation = 'soft-light'; vctx.fillStyle = room.d.ext ? 'rgba(255,196,160,.3)' : 'rgba(255,176,140,.32)'; vctx.fillRect(0, 0, VW, VHT); vctx.globalCompositeOperation = 'source-over'; }
+    // Schaukeln im fahrenden Zug
+    const rk = room.d.rock ? [Math.round(Math.sin(t * 7.3) * .5 + (Math.sin(t * 1.7) > .97 ? 1 : 0)), Math.round(Math.sin(t * 11.1) * .55 + Math.sin(t * 2.3) * .3)] : [0, 0];
+    vctx.drawImage(sc, -Math.round(cam.x) + rk[0], -Math.round(cam.y) + rk[1]);
+    if (f.grade) { vctx.globalCompositeOperation = 'soft-light'; vctx.fillStyle = TM.grade; vctx.fillRect(0, 0, VW, VHT); vctx.globalCompositeOperation = 'source-over'; }
     // weicher Schein: verkleinerte Kopie weich vergrößert und aufgehellt
     if (f.bloom) { const bw = VW >> 2, bh = VHT >> 2; if (bc.width !== bw || bc.height !== bh) { bc.width = bw; bc.height = bh; } bx.imageSmoothingEnabled = true; bx.filter = 'brightness(.9) saturate(1.3)'; bx.drawImage(view, 0, 0, bw, bh); bx.filter = 'none'; vctx.save(); vctx.imageSmoothingEnabled = true; vctx.globalCompositeOperation = 'screen'; vctx.globalAlpha = .22; vctx.drawImage(bc, 0, 0, VW, VHT); vctx.restore(); vctx.imageSmoothingEnabled = false; }
-    if (f.vig) { const g = vctx.createRadialGradient(VW / 2, VHT / 2, VHT * .4, VW / 2, VHT / 2, VW * .66); g.addColorStop(0, 'rgba(40,20,60,0)'); g.addColorStop(1, 'rgba(40,20,70,.45)'); vctx.fillStyle = g; vctx.fillRect(0, 0, VW, VHT); }
+    if (f.vig) { const g = vctx.createRadialGradient(VW / 2, VHT / 2, VHT * .4, VW / 2, VHT / 2, VW * .66); g.addColorStop(0, 'rgba(40,20,60,0)'); g.addColorStop(1, `rgba(40,20,70,${TM.vig})`); vctx.fillStyle = g; vctx.fillRect(0, 0, VW, VHT); }
     if (fade < 1) { vctx.fillStyle = `rgba(0,0,0,${1 - fade})`; vctx.fillRect(0, 0, VW, VHT); }
     octx.fillStyle = '#000'; octx.fillRect(0, 0, out.width, out.height);
     octx.imageSmoothingEnabled = false; octx.drawImage(view, offX, offY, VW * scale, VHT * scale);

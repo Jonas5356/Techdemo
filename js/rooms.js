@@ -1,297 +1,206 @@
 'use strict';
-/* Räume, Bewohner und Texte. Koordinaten in Kacheln: x nach Osten, z nach Süden (zur Kamera). */
+/* Orte, Figuren und Texte des Prologs: Kanzlei in Wien, Abteil der Lokalbahn, Bahnhof Turzany.
+   Koordinaten in Kacheln: x nach Osten, z nach Süden (zur Kamera).
+   Fremdsprachige Zeilen: [wer, Original, { lang: 'pl' | 'uk', tr: Übersetzung, by: Übersetzer }].
+   Die Übersetzung erscheint nur, wenn der Übersetzer in der Szene ist. Sie muss nicht stimmen. */
 (() => {
-  const N = 'n';
-  // Geländer längs z in Stücken von einer Kachel, damit Figuren richtig davor und dahinter stehen
-  const rails = (xa, xb, z0, z1) => { const r = []; for (const x of [xa, xb]) for (let z = z0; z < z1 - .01; z++) r.push({ t: 'rail', x, z, w: .25, d: Math.min(1, z1 - z), post: z === z0 ? 'start' : '' }); return r; };
+  const N = 'n', I = '', ME = 'me', GR = 'graf', WE = 'wechsler', OS = 'ostrowski', SM = 'stationmaster', KO = 'conductor', BA = 'baeuerin', VA = 'vasyl';
+  const pl = (tr, by) => ({ lang: 'pl', tr, by }), uk = (tr, by) => ({ lang: 'uk', tr, by });
+
+  G.START = { room: 'kanzlei', at: [5.6, 5.1, 1], time: 'vormittag', card: 'Wien, Anfang September 1900.\nPalais Wyszomirski in der Herrengasse.' };
+
   G.ROOMS = {
-    hof: {
-      name: 'Gutshof Ebersthal', W: 18, D: 11, ext: true, floor: 'grass', ground: 'hofGround', compose: true, play: [0, 3, 18, 11.2], top: 200, margin: 150, bottom: 90,
-      start: [9, 9.9, 1],
-      obj: [
-        { t: 'house', x: 1, z: 0, w: 16, d: 3, door: 8, noGrass: true, castH: 120, say: 'Das Herrenhaus von Gut Ebersthal: zwei Stockwerke in kaisergelbem Putz, grüne Fensterläden, ein rotes Walmdach.' },
-        { t: 'step', x: 8, z: 3, w: 2, d: .7, solid: false, low: true },
-        { t: 'bed', x: 1.2, z: 3, w: 6.4, d: .8, low: true, say: 'Rosen, Ringelblumen und Astern. Josef pflegt sie offenbar mit großer Sorgfalt.' },
-        { t: 'bed', x: 10.4, z: 3, w: 6.4, d: .8, low: true, say: 'Rosen, Ringelblumen und Astern. Die Bienen sind schwer beschäftigt.' },
-        { t: 'hedge', x: 0, z: 3, w: .7, d: 8 }, { t: 'hedge', x: 17.3, z: 3, w: .7, d: 8 },
-        { t: 'hedge', x: .7, z: 10.5, w: 7.1, d: .5, h: .8 }, { t: 'hedge', x: 10.2, z: 10.5, w: 7.1, d: .5, h: .8 },
-        // Ehrenhof
-        { t: 'sprite', s: 'topiary', x: 7.55, z: 3.95, w: .4, d: .3, say: 'Ein Buchsbaum, zu einem tadellosen Kegel geschnitten. Josef braucht dafür angeblich eine Wasserwaage.' },
-        { t: 'sprite', s: 'topiary', x: 10.05, z: 3.95, w: .4, d: .3, say: 'Der zweite Buchsbaumkegel. Exakt so hoch wie der erste, auf den Millimeter.' },
-        { t: 'sprite', s: 'trellis', x: 3.5, z: 4.15 },
-        { t: 'sprite', s: 'bench', x: 2.4, z: 4.3, w: 2.2, d: .6, noGrass: true, say: 'Eine Gartenbank unter einem Rosenbogen. Von hier sieht man über die Rübenfelder bis zum Kirchturm des Dorfes.' },
-        { t: 'sprite', s: 'kugelbaum', v: 1, x: 1.05, z: 5.3, w: .4, d: .35, say: 'Ein Kugelahorn, jedes Frühjahr in Form geschnitten. In die Rinde hat jemand ein Herz mit „C.“ geritzt.' },
-        { t: 'sprite', s: 'kugelbaum', v: 2, x: 16.55, z: 5.3, w: .4, d: .35, say: 'Ein Kugelahorn. Im Geäst hängt ein vergessener Drachen.' },
-        { t: 'sprite', s: 'carriage', x: 12.4, z: 4.05, w: 4, d: 1.25, noGrass: true, say: 'Die Kutsche, mit der Josef Sie vom Bahnhof abgeholt hat. Die Pferde stehen schon im Stall.' },
-        { t: 'sprite', s: 'luggage', x: 11.3, z: 4.45, w: .9, d: .55, noGrass: true, say: 'Ihr Koffer. Darin: Streckenpläne, Kostenvoranschläge und ein frisches Hemd.' },
-        // Parterre und Brunnen
-        { t: 'fountain', x: 7.7, z: 7.15, w: 2.6, d: 1.6, noGrass: true, say: 'Ein Springbrunnen mit einem wasserspeienden Fisch. Auf dem Grund glitzern Heller – jemand wünscht sich hier offenbar sehr viel.' },
-        { t: 'parterre', v: 'l', x: 1.6, z: 6.1, w: 5.1, d: 3.7, low: true, say: 'Ein Broderieparterre: Buchsranken auf rotem Ziegelsplitt. In der Mitte eine Sonnenuhr mit der Inschrift „Horas non numero nisi serenas“ – ich zähle nur die heiteren Stunden.' },
-        { t: 'parterre', v: 'r', x: 11.3, z: 6.1, w: 5.1, d: 3.7, low: true, say: 'Das zweite Parterre, auf hellem Kies. In der Mitte ein steinerner Putto mit Gießkanne. Josef behauptet, er habe ihm Modell gestanden.' },
-        { t: 'sprite', s: 'sundial', x: 4.15, z: 8.05, solid: false },
-        { t: 'sprite', s: 'putto', x: 13.85, z: 8.05, solid: false },
-        ...[1.85, 6.45, 11.55, 16.15].flatMap(x => [{ t: 'sprite', s: 'topiary', x, z: 6.3, solid: false }, { t: 'sprite', s: 'topiary', x, z: 9.75, solid: false }]),
-        { t: 'sprite', s: 'wateringCan', x: 1.3, z: 5.95, say: 'Eine Gießkanne aus verzinktem Blech. Noch halb voll.' },
-        // Tor
-        { t: 'sprite', s: 'gatepost', x: 7.4, z: 10.45, w: .6, d: .5, say: 'Steinerne Torpfosten mit Blumenurnen. Das schmiedeeiserne Tor steht weit offen – man erwartet Sie.' },
-        { t: 'sprite', s: 'gatepost', x: 10, z: 10.45, w: .6, d: .5, say: 'In den Torpfosten ist eine Jahreszahl gemeißelt: 1823.' },
-        { t: 'sprite', s: 'gateWing', x: 6.9, z: 11.15, shadow: false, noGrass: true },
-        { t: 'sprite', s: 'gateWing', v: 1, x: 11.1, z: 11.15, shadow: false, noGrass: true },
-        // Kulisse außerhalb der Hecken
-        { t: 'sprite', s: 'parkTree', v: 3, x: 3.4, z: -2.6, solid: false, far: true },
-        { t: 'sprite', s: 'parkTree', v: 6, x: 14.8, z: -2.8, solid: false, far: true },
-        { t: 'sprite', s: 'parkTree', v: 1, x: -1.4, z: 2.6, solid: false, far: true },
-        { t: 'sprite', s: 'parkTree', v: 2, x: 19.4, z: 2.5, solid: false, far: true },
-        { t: 'sprite', s: 'parkTree', v: 5, x: -4.4, z: -1, solid: false, far: true },
-        { t: 'sprite', s: 'parkTree', v: 4, x: 22.6, z: -.8, solid: false, far: true },
-        { t: 'sprite', s: 'appleTree', v: 1, x: -3.2, z: 5.2, solid: false, far: true },
-        { t: 'sprite', s: 'appleTree', v: 2, x: -5.1, z: 8.4, solid: false, far: true },
-        { t: 'sprite', s: 'appleTree', v: 3, x: -2.2, z: 10.1, solid: false, far: true },
-        { t: 'sprite', s: 'ladderBasket', x: -1.6, z: 6.6, solid: false, far: true },
-        { t: 'sprite', s: 'willow', x: 23.4, z: 4.1, solid: false, far: true },
-        { t: 'sprite', s: 'reeds', v: 1, x: 19.2, z: 5.5, solid: false, far: true }, { t: 'sprite', s: 'reeds', v: 2, x: 23.7, z: 8.6, solid: false, far: true },
-        { t: 'sprite', s: 'reeds', v: 3, x: 19.9, z: 8.9, solid: false, far: true }, { t: 'sprite', s: 'reeds', v: 4, x: 22.6, z: 4.8, solid: false, far: true },
-        { t: 'sprite', s: 'swan', x: 20.8, z: 6.6, solid: false, shadow: false, drift: [.7, .2, .22, 0] },
-        { t: 'sprite', s: 'swan', v: 1, x: 21.9, z: 7.5, solid: false, shadow: false, drift: [.55, .18, .22, 1.3] },
-        { t: 'sprite', s: 'signpost', x: 5.4, z: 13.15, solid: false, far: true },
-        { t: 'sprite', s: 'marterl', x: 14.4, z: 13.2, solid: false, far: true },
-      ],
+    /* ---------- Wien ---------- */
+    kanzlei: {
+      name: 'Kanzlei des Grafen, Wien', W: 11, D: 6, H: 4.2, floor: 'parquet', paper: 'palais', panel: '#4a2a1c', cap: '#5a3424', doorWood: '#4a2a1c',
+      onEnter: [[I, 'Die Kanzlei riecht nach Zigarren und Bohnerwachs. Hinter dem Schreibtisch sitzt Graf Teodor Wyszomirski und liest einen Brief zum dritten Mal.'], [GR, 'Hollerer. Gut, dass Sie da sind. Kommen Sie her.']],
+      doors: [{ wall: 's', at: 5.6, to: 'zug', spawn: [3, 3.1, 1], if: 'auftrag', no: [[GR, 'Hollerer, wir sind noch nicht fertig.']], card: 'Zwei Tage später.\nLokalbahn Stryj – Turzany, zweite Klasse.', time: 'mittag' }],
+      win: [{ wall: N, at: 2.6, v: '#2e4a42', out: 'city', say: 'Unten in der Herrengasse klingelt eine Pferdetramway. Gegenüber putzt ein Dienstmädchen Fenster. Wien ist sehr weit weg von allem, was jetzt kommt.' }, { wall: N, at: 8.1, v: '#2e4a42', out: 'city', say: 'Ein Fiaker hält vor dem Ministerium. Auf dem Kutschbock schläft der Kutscher.' }],
       deco: [
-        ...[2.6, 4.8, 7, 11, 13.2, 15.4].flatMap(x => [{ s: 'shutterWindow', wall: N, wz: 3, at: x, y: 1.2 }, { s: 'shutterWindow', wall: N, wz: 3, at: x, y: 3.45 }]),
-        { s: 'door', v: '#5a3a22', wall: N, wz: 3, at: 9, y: 1.46 },
+        { s: 'diploma', at: 4.15, y: 2.3, say: 'Eine Konzession der Statthalterei in Lemberg: Schurfrecht auf Erdöl und Erdwachs im Bezirk Drohobycz, ausgestellt auf Teodor Graf Wyszomirski.' },
+        { s: 'derricks', at: 5.95, y: 2.5, say: 'Ein Ölbild: Bohrtürme bei Borysław unter einem schweren Himmel. Der Graf hat es malen lassen, als sein erster Brunnen sprudelte. Es sieht aus wie ein abgebrannter Wald.' },
       ],
-      doors: [{ wall: 'x', rect: [8.4, 3, 1.2, .9], to: 'diele', spawn: [5, 7.1, 1] }, { wall: 'x', rect: [8, 10.6, 2, .6], msg: 'Der Weg führt zurück ins Dorf. Erst das Geschäftliche, dann die Heimreise.' }],
-      npc: [{ id: 'josef', x: 11.2, z: 5.7, dir: 2, wander: [[11.2, 5.7], [10.5, 5.3], [12.6, 5.75]], slow: .5 }],
-    },
-    diele: {
-      name: 'Eingangshalle', W: 10, D: 8, H: 5.2, floor: 'stone', paper: 'hall', panel: '#9a6a42', cap: '#8a5a3a',
-      doors: [
-        { wall: 's', at: 5, to: 'hof', spawn: [9, 4.5, 0] },
-        { wall: 'w', at: 4.5, to: 'salon', spawn: [11.1, 4.5, 3] },
-        { wall: 'e', at: 4.5, to: 'study', spawn: [.9, 4.5, 2] },
-        { wall: N, at: 3, to: 'kitchen', spawn: [5, 6.1, 1] },
-        { wall: 'x', rect: [5.4, 1.25, 1.3, .6], to: 'galerie', spawn: [2.3, 4.9, 1] },
-      ],
-      win: [{ wall: N, at: 5.1, y: 4.1, v: null }],
       obj: [
-        { t: 'rug', x: 3.6, z: 1.2, w: 2.8, d: 6.5, pal: ['#a83a2a', '#3a2a4a', '#c89a4a', '#6a2a2a'] },
-        { t: 'stairs', x: 5.4, z: 0, w: 4.6, d: 1.4, run: 3, say: 'Die Treppe führt hinauf in den ersten Stock: zu den Zimmern der Familie und zum Gästezimmer. Unter dem Podest eine winzige Tür mit Zettel: „Eintritt nur für Katzen“. Clara, vermutlich.' },
-        { t: 'clock', x: .7, z: .1, w: .6, d: .45, act: 'clock', say: 'Die Standuhr schlägt halb. Es ist halb fünf – bald gibt es Jause.' },
-        { t: 'sprite', s: 'coatrack', x: .4, z: 6.3, w: .9, d: .5, say: 'Ein Garderobenständer: Hüte, ein Lodenmantel und ein Spazierstock mit Silberknauf.' },
-        { t: 'cabinet', x: 3.8, z: 0, w: 1.25, d: .5, wood: '#5a3420', say: 'Eine Kommode aus Kirschholz. Darauf eine Petroleumlampe und frische Blumen.' },
-        { t: 'lamp', x: 4.1, z: .25, y: .9, solid: false, on: true },
-        { t: 'sprite', s: 'vase', x: 4.75, z: .2, y: .9, solid: false },
-        { t: 'sprite', s: 'palm', x: .3, z: 2.3, w: .9, d: .7, sc: .85, say: 'Eine Zimmerpalme. Im Sommer steht sie hier, im Winter neben dem Kachelofen.' },
+        { t: 'rug', x: 2.6, z: 3.5, w: 5.6, d: 2.1, pal: ['#6a2a2a', '#2e3a4a', '#b88a4a', '#4a1e22'] },
+        { t: 'shelf', x: .1, z: .1, w: 1.6, d: .5, h: 2.6, say: 'Bücher über Bergrecht, Geologie und Buchhaltung. Ganz oben, verstaubt: „Galizische Sagen und Märchen“, nie aufgeschnitten.' },
+        { t: 'cabinet', x: 5.25, z: .1, w: 1.4, d: .5, wood: '#4a2a1c', say: 'Eine Anrichte mit Kristallkaraffen. Der Sliwowitz ist aus Drohobycz, der Cognac aus Frankreich. Der Graf trinkt den Sliwowitz.' },
+        { t: 'sprite', s: 'cigar', x: 5.65, z: .35, y: .9 },
+        { t: 'clock', x: 9.15, z: .1, w: .6, d: .45, act: 'clock', say: 'Die Standuhr schlägt elf. Sie geht genau. Der Graf lässt sie jede Woche stellen.' },
+        { t: 'chair', x: 4.6, z: 3.75, w: .6, d: .5, back: 's', c: '#2e4a42', wood: '#3a2016', say: 'Der Besucherstuhl. Niemand setzt sich darauf, wenn der Graf es nicht ausdrücklich sagt.' },
+        { t: 'chair', x: 4.55, z: 1.45, w: .6, d: .5, c: '#2e4a42', wood: '#3a2016' },
+        { t: 'desk', x: 3.4, z: 2.2, w: 2.8, d: 1 },
+        { t: 'sprite', s: 'photo', x: 3.8, z: 2.55, y: .82, view: 'onufry', steps: [[I, 'Eine Fotografie im Silberrahmen. Sie lag dem Testament bei.']] },
+        { t: 'sprite', s: 'docs', x: 5.55, z: 2.6, y: .82, steps: S => [[I, 'Das Testament, auf Polnisch, mit einer beglaubigten Übersetzung ins Deutsche.'], [I, '„… vermache ich meinem Großneffen Teodor das Gut Hlyboke im Tal der Tycha mit allem, was dazugehört, und mit allem, was darunter liegt.“'], [I, 'Unter „darunter“ hat jemand zweimal mit Tinte unterstrichen. In der Übersetzung fehlt die Unterstreichung.'], { note: { id: 'testament', sec: 'Grundlagen', name: 'Testament des Onufry Wyszomirski', note: 'Erbe: Gut Hlyboke „mit allem, was dazugehört, und mit allem, was darunter liegt“. Im Original unterstrichen.' } }] },
+        { t: 'lamp', x: 6, z: 2.45, y: .82, shade: '#2e4a42', on: false },
+        { t: 'table', x: 7.3, z: 3.7, w: 1.8, d: .9, wood: '#4a2a1c' },
+        { t: 'sprite', s: 'mapRoll', x: 8.2, z: 4.1, y: .78, view: 'kataster', steps: [[I, 'Die Katastralmappe der Gemeinde Hlyboke. Ein Kopist hat sie aus dem Lemberger Archiv geholt.']], note: { id: 'kataster', sec: 'Grundlagen', name: 'Katastralmappe von 1852', note: 'Gemeinde Hlyboke, Kreis Stryj. Gutshof, Dorf, Kirche, Schenke, alte Schächte am Osthang. Das obere Tal ist „nicht aufgenommen“.' } },
+        { t: 'globe', x: 1.3, z: 3.9, w: .5, d: .4, act: 'globe', say: 'Ein Globus. Galizien ist ein hellrosa Fleck am Rand der Monarchie. Das Tal ist zu klein, um darauf zu sein.' },
+        { t: 'sprite', s: 'palm', x: 10.2, z: 2.4, w: .6, d: .5, say: 'Eine Zimmerpalme. Sie ist das einzige Ding im Raum, das nicht nach Geld riecht.' },
       ],
+      npc: [{ id: GR, x: 4.85, z: 1.95, dir: 0, sit: true, keyOff: .1, reach: .75 }],
+    },
+
+    /* ---------- Bahn ---------- */
+    zug: {
+      name: 'Lokalbahn nach Turzany', W: 6, D: 4, H: 3.4, floor: 'carpet', paper: 'coach', cap: '#3a2016', doorWood: '#4a2416', rock: true, amb: 'train',
+      onEnter: [[I, 'Hinter Stryj wird die Strecke eingleisig. Der Zug fährt langsam, als wollte er nicht ankommen.'], [I, 'Im Abteil sitzt außer Ihnen nur ein Herr mit Vollbart. Er liest Zeitung und sieht ab und zu über den Rand zu Ihnen herüber.']],
+      doors: [{ wall: 's', at: 3, if: 'warnung', no: [[I, 'Draußen im Gang ist nichts als Rauch und Rütteln. Bis Turzany ist es noch eine Weile.']], steps: [
+        [WE, 'Herr Hollerer.'], [I, 'Wechsler hält Ihnen eine Visitenkarte hin.'], [WE, 'Falls Sie einen Übersetzer brauchen. Einen, dem Sie trauen können.'],
+        { set: 'karte' }, { note: { id: 'karte_wechsler', sec: 'Anmerkungen', name: 'Visitenkarte von S. Wechsler', note: 'Holzhandel, Drohobycz, Ringplatz 9. „Falls Sie einen Übersetzer brauchen. Einen, dem Sie trauen können.“' } },
+        { go: ['bahnhof', 14.4, 1.7, 0], card: 'Turzany. Endstation.\nAm späten Nachmittag.', time: 'nachmittag' },
+      ] }],
       deco: [
-        { s: 'kaiser', wall: N, at: 7.1, y: 3.75, iz: 1.4, say: 'Seine Majestät Kaiser Franz Joseph I. In welchem Haus in Böhmen hängt er nicht?' },
-        { s: 'antlers', wall: N, at: 3, y: 3.5, say: 'Ein Hirschgeweih, ein Zwölfender. Auf dem Messingschild: „Revier Ebersthal, 1887“.' },
-        { s: 'door', v: '#5a3420', wall: N, at: 9.2, y: 4.05 },
+        { s: 'routeMap', at: .75, y: 2.1, say: 'Eine Streckenkarte der Lokalbahn: Stryj, Synowódzko, Skole, dann eine Abzweigung nach Süden bis Turzany. Dahinter ist die Karte leer.' },
+        { s: 'mirror', at: 5.3, y: 2.1, say: 'Ein Spiegel. Sie sehen müde aus. Hinter Ihnen im Spiegel zieht der Wald vorbei, auf der falschen Seite.' },
       ],
-      lights: [[5, 2.4, 6.5, 0xffd8a0, .35, 9]],
-      npc: [{ id: 'wenzel', x: 4.2, z: 5.4, dir: 0 }],
-    },
-    salon: {
-      name: 'Salon', W: 12, D: 9, H: 3.4, floor: 'parquet', paper: 'salon', panel: '#e8d6bc', cap: '#9a5a62', doorWood: '#f0e2c8',
-      doors: [{ wall: 'e', at: 4.5, to: 'diele', spawn: [.9, 4.5, 2] }],
-      win: [{ wall: 'w', at: 2.4, v: '#7a2a3a' }, { wall: 'w', at: 6.4, v: '#7a2a3a' }, { wall: N, at: 6.2, v: '#7a2a3a' }],
       obj: [
-        { t: 'rug', x: 2.6, z: 2.5, w: 6.8, d: 4.8, pal: ['#2a3a6a', '#7a1e24', '#d8a84a', '#8a2a2a'] },
-        { t: 'ofen', x: 10.5, z: .1, w: 1.3, d: 1.3, say: 'Ein grün glasierter Kachelofen. Jetzt im August ist er kalt, im Winter wärmt er den ganzen Salon.' },
-        { t: 'piano', x: 1.3, z: 0, w: 1.7, d: 1.2, act: 'piano', say: 'Sie spielen die ersten Takte der „Moldau“. Das Pianino ist ein klein wenig verstimmt.' },
-        { t: 'sofa', x: 4.5, z: 3, w: 3, d: .8, c: '#8a2e2e', say: 'Ein Sofa mit rotem Samtbezug und bestickten Kissen. Sehr bequem, sehr unpraktisch.' },
-        { t: 'sofa', x: 3, z: 4.2, w: .8, d: 1, c: '#8a2e2e', r: 90, say: 'Ein Sessel. Auf der Armlehne liegt ein aufgeschlagener Roman.' },
-        { t: 'sofa', x: 8.2, z: 4.2, w: .8, d: 1, c: '#8a2e2e', r: -90, say: 'Ein Sessel. Hier sitzt die gnädige Frau am liebsten mit ihrer Stickarbeit.' },
-        { t: 'table', x: 5, z: 4.6, w: 2, d: 1, cloth: true, say: 'Feines Porzellan mit blauem Zwiebelmuster, gedeckt für die Jause.' },
-        { t: 'sprite', s: 'tea', x: 6, z: 5.1, y: .78, sc: .8, lean: -.5, solid: false },
-        { t: 'table', x: 8.4, z: 2.8, w: .7, d: .7, wood: '#4a2a18' },
-        { t: 'lamp', x: 8.75, z: 3.1, y: .76, solid: false, on: true },
-        { t: 'cabinet', x: 11.4, z: 6.2, w: .6, d: 1.5, r: -90, wood: '#4a2a18' },
-        { t: 'sprite', s: 'gramophone', x: 11.6, z: 7, y: .9, w: .1, d: .1, sc: .85, act: 'gramo', say: 'Ein Grammophon aus Berlin, der letzte Schrei. Es knistert, dann erklingt ein Walzer.' },
-        { t: 'sprite', s: 'palm', x: .3, z: 7.6, w: .9, d: .7, say: 'Eine Zimmerpalme in einem Messingtopf. Sehr modern.' },
-        { t: 'sprite', s: 'palm', x: 8.9, z: .2, w: .9, d: .7, sc: .8, say: 'Noch eine Palme. Die gnädige Frau liebt Palmen.' },
+        { t: 'trainWindow', x: 1.4, z: 0, w: 3.2, d: .02, solid: false, say: 'Erst Hügel mit Bohrtürmen, dann nur noch Wald: Buchen, rostrot und gelb, Fichten dazwischen wie dunkle Nadeln. Dahinter die Berge, blau und sehr still.' },
+        { t: 'foldTable', x: 2.3, z: 0, w: 1.4, d: .55, steps: [[I, 'Auf dem Klapptisch liegt die Zeitung des Herrn gegenüber.'], [I, 'Gazeta Narodowa. Nowe szyby naftowe pod Borysławiem.', pl('Neue Ölschächte bei Borysław. Steht da. Lauter gute Nachrichten für Ihren Herrn.', WE)]] },
+        { t: 'trainBench', side: 'w', x: 0, z: .6, w: 1.1, d: 2.8 },
+        { t: 'trainBench', side: 'e', x: 4.9, z: .6, w: 1.1, d: 2.8 },
+        { t: 'sprite', s: 'suitcase', x: .62, z: 1.4, y: .46, say: 'Ihr Koffer: Hemden, eine Messkette, ein Rechenschieber, das Notizbuch für das Gutachten. Und die Katastermappe in einer Lederrolle.' },
       ],
-      deco: [{ s: 'landscape', wall: N, at: 3.9, y: 1.9, say: 'Ein Ölbild: eine Burg über dem Flusstal an einem Sommerabend. Signiert mit „H. v. E.“, also von der gnädigen Frau selbst.' }],
+      npc: [{ id: WE, x: 5.22, z: 2.05, dir: 3, sit: true, tl: true, keyOff: 1.5 }, { id: KO, x: 1.9, z: 3.3, dir: 1 }],
+    },
+
+    /* ---------- Turzany ---------- */
+    bahnhof: {
+      name: 'Bahnhof Turzany', W: 24, D: 9, ext: true, compose: true, flies: true, top: 150, margin: 120, bottom: 60, play: [0, 1, 24, 9],
+      map: [
+        'bbbbbbbbbbbbbbbbbbbbbbbb',
+        'pppppppppppppppppppppppp',
+        'pppppppppppppppppppppppp',
+        'pppppppppppppppppppppppp',
+        'cccccccccccsssssssgggddg',
+        'cccccccccccssssssggggdgg',
+        'rrrrrrrrrrrrrrrrrrrrrrrr',
+        'gggddgggggggdggggggdgggg',
+        'oooooooooooooooooooooooo',
+      ],
+      mapPad: { n: 't', s: 'o' }, rails: [[-6, 30, .12]], solids: [[0, 0, 24, 1.05]],
+      onEnter: [[I, 'Turzany. Ein Bahnsteig, ein Gebäude, ein Wasserkran. Dahinter fängt der Wald an und hört nicht mehr auf.'], [I, 'Außer Ihnen steigt nur Wechsler aus. Auf dem Vorplatz wartet ein Wagen.']],
+      obj: [
+        { t: 'station', x: 1, z: 1.2, w: 8, d: 2.8, door: 4, win: [1.1, 2.5, 5.5, 6.9], bell: true, name: 'TURZANY', castH: 90, say: 'Das Stationsgebäude, kaisergelb, mit Ziegellisenen. Der Putz ist fleckig. Die Uhr am Giebel steht auf Viertel vor zwölf, und niemand scheint es zu stören.' },
+        { t: 'coach', x: 9.6, z: 0, w: 6, d: 1, open: 4, c: '#3a5a46', say: 'Der Personenwagen zweiter Klasse. Der Zug fährt erst morgen früh zurück.' },
+        { t: 'loco', x: 15.9, z: 0, w: 5, d: 1, say: 'Die Lokomotive atmet Dampf. Der Heizer sitzt auf dem Tender, isst Brot mit Speck und sieht zum Wald hinüber, als würde er etwas zählen.' },
+        { t: 'sprite', s: 'waterCrane', x: 22.4, z: 1.7, w: .5, d: .4, say: 'Ein Wasserkran für die Lokomotiven. Aus dem Rohr tropft es braun.' },
+        { t: 'sprite', s: 'bellPost', x: 9.7, z: 3.55, w: .4, d: .3, say: 'Das Läutewerk. Es meldet die Züge an. Heute kommt keiner mehr.' },
+        { t: 'sprite', s: 'lampPost', x: 11.6, z: 3.55, w: .3, d: .3, say: 'Eine Petroleumlaterne. Sie ist schon angezündet, obwohl es noch hell ist.' },
+        { t: 'sprite', s: 'lampPost', x: 20.1, z: 3.55, w: .3, d: .3, say: 'Eine Petroleumlaterne. Um sie herum tanzen Mücken.' },
+        { t: 'sprite', s: 'bench2', x: 16.4, z: 2.85, w: 1.9, d: .4, say: 'Eine Bank. In die Lehne ist ein kleines Kreuz geschnitzt, und darunter, sorgfältiger, ein Auge.' },
+        { t: 'sprite', s: 'basket', x: 18.15, z: 3.4 },
+        { t: 'sprite', s: 'trunk2', x: 13.4, z: 2.1, say: 'Ein Koffer mit Messingecken. Nicht Ihrer. Auf dem Anhänger steht „S. Wechsler, Drohobycz“.' },
+        { t: 'timber', x: 16.8, z: 4.4, w: 3.4, d: .9, steps: [[I, 'Geschälte Fichtenstämme, zur Verladung aufgestapelt. Ein Zettel ist an den obersten genagelt: ein Gebot, mit Bleistift.'], { note: { id: 'holz_turzany', sec: 'Vergleichspreise', name: 'Fichtenholz am Bahnhof Turzany', val: 9, note: '9 Kronen der Festmeter, geschält, ab Bahnhof. Laut Zettel aus dem Nachbartal, nicht von der Tycha.' } }] },
+        { t: 'sprite', s: 'wagon', x: 3.1, z: 6.3, w: 5.2, d: .85, noGrass: true, steps: S => !G.flag('ostrowski')
+          ? [[I, 'Ein Leiterwagen mit einem braunen Pferd. Auf der Bank liegt eine Decke. Der Junge daneben wartet auf jemanden, aber offenbar nicht auf Sie.']]
+          : [[I, 'Ostrowski verstaut Ihren Koffer unter der Bank, so tief, dass Sie nicht mehr herankommen.'], [OS, 'Steigen Sie auf, Herr Hollerer. Wir haben drei Stunden.'],
+            { ask: [['Aufsteigen', [{ set: 'abfahrt' }, { card: 'Die Fahrt ins Tal der Tycha …\nFortsetzung folgt.' }], true], ['Noch einen Moment', [[OS, 'Wie Sie wünschen. Das Licht wartet nicht.']], true]] }] },
+        { t: 'sprite', s: 'telegraph', x: 1.2, z: 7.55, say: 'Die Telegrafenleitung führt nach Westen, zurück nach Stryj. Ins Tal führt keine.' },
+        { t: 'sprite', s: 'telegraph', x: 9.8, z: 7.55 },
+        { t: 'sprite', s: 'telegraph', x: 18.4, z: 7.55 },
+        { t: 'sprite', s: 'wayCross', x: 22.6, z: 7.6, w: .5, d: .3, say: 'Ein Wegkreuz mit Blechdach. Davor stehen frische Astern. Daneben liegen, ordentlich aufgereiht, drei tote Krähen.' },
+        // Kulisse: Wald hinter den Gleisen
+        ...[-4.5, -2.2, .4, 2.8, 5.6, 8.1, 10.9, 13.2, 15.8, 18.4, 21, 23.6, 26.1, 28.3].map((x, k) => ({ t: 'sprite', s: k % 4 === 2 ? 'beech' : 'fir', v: k % 4 === 2 ? 1 + (k % 3) : 1 + (k * 7) % 5, x, z: -1.7 - (k % 3) * .7, solid: false, far: true })),
+        ...[-3.4, 1.6, 7, 12, 17.2, 22.2, 27.2].map((x, k) => ({ t: 'sprite', s: k % 2 ? 'fir' : 'beech', v: 2 + k, x, z: -.55, solid: false, far: true })),
+      ],
       npc: [
-        { id: 'helene', x: 6.6, z: 6.7, dir: 1, wander: [[6.6, 6.7], [7.6, 6.9]], slow: .3 },
-        { id: 'clara', x: 2.4, z: 7.2, dir: 2, wander: [[2.4, 7.2], [9.6, 7.6], [10, 2.6], [2.2, 1.8], [2.2, 4.2]] },
-        { id: 'cat', x: 4.2, z: 7.4, wander: [[4.2, 7.4], [1.6, 5.2], [5.6, 6.4]], slow: .4 },
+        { id: OS, x: 9.4, z: 5.3, dir: 3, if: '!ostrowski' },
+        { id: VA, x: 2.1, z: 7.4, dir: 2 },
+        { id: SM, x: 10.6, z: 2.7, dir: 0, wander: [[10.6, 2.7], [12.6, 2.9], [10.6, 2.7]], slow: .5 },
+        { id: BA, x: 18.7, z: 3.15, dir: 3 },
+        { id: WE, x: 12.6, z: 2.25, dir: 0 },
       ],
-    },
-    study: {
-      name: 'Arbeitszimmer', W: 10, D: 8, H: 3.4, floor: 'parquet', paper: 'study', panel: '#7a4628', cap: '#6a4a3a',
-      doors: [{ wall: 'w', at: 4.5, to: 'diele', spawn: [9.1, 4.5, 3] }],
-      win: [{ wall: N, at: 2.2, v: '#2e4a3a' }, { wall: N, at: 7.3, v: '#2e4a3a' }],
-      obj: [
-        { t: 'rug', x: 1.8, z: 2.2, w: 6.2, d: 4.6, pal: ['#3a2a1a', '#6a1e1e', '#c8a050', '#5a2420'] },
-        { t: 'shelf', x: 3.9, z: 0, w: 2.2, d: .5, say: 'Stifter, Goethe, Němcovás „Babička“ und ein dickes Handbuch über den Rübenanbau.' },
-        { t: 'shelf', x: 9.5, z: .6, w: .5, d: 3.2, r: -90, say: 'Landwirtschaftliche Jahrbücher seit 1860, fein säuberlich nach Jahrgang geordnet.' },
-        { t: 'desk', x: 3.4, z: 3.3, w: 2.4, d: 1.1, act: 'letter', say: '' },
-        { t: 'lamp', x: 3.7, z: 3.5, y: .76, solid: false, on: true, shade: '#2e6a3e' },
-        { t: 'chair', x: 4.35, z: 2.4, w: .6, d: .6, back: N },
-        { t: 'sofa', x: 3.2, z: 5.2, w: 1, d: .8, c: '#5a3420', r: 180, say: 'Ein Ledersessel für Besucher. Das Leder ist abgewetzt – hier wurde schon viel verhandelt.' },
-        { t: 'sofa', x: 5, z: 5.2, w: 1, d: .8, c: '#5a3420', r: 180, say: 'Ein Ledersessel. Er knarzt vertrauenerweckend.' },
-        { t: 'globe', x: 7.8, z: 6, w: .6, d: .6, act: 'globe', say: 'Sie geben dem Globus einen Schubs. Die Welt dreht sich, mit Österreich-Ungarn mittendrin.' },
-        { t: 'cabinet', x: .1, z: 6.2, w: .5, d: 1.4, r: 90, wood: '#3a2014', say: 'Ein Schränkchen mit Zigarrenkiste und einer Karaffe Sliwowitz.' },
-      ],
-      deco: [
-        { s: 'map', wall: N, at: 9.1, y: 1.9, say: 'Eine Karte des Königreichs Böhmen. Mit Bleistift ist eine Linie eingezeichnet: die geplante Bahnstrecke.' },
-      ],
-      npc: [{ id: 'emil', x: 6.5, z: 3.5, dir: 3, wander: [[6.5, 3.5], [6.9, 2.2]], slow: .25 }],
-    },
-    kitchen: {
-      name: 'Küche', W: 10, D: 7, H: 3.2, floor: 'terracotta', paper: 'kitchen', panel: null, cap: '#b88a60',
-      doors: [{ wall: 's', at: 5, to: 'diele', spawn: [3, 1.1, 0] }],
-      win: [{ wall: 'w', at: 3.2, v: null }],
-      obj: [
-        { t: 'herd', x: .5, z: 0, w: 2.3, d: .9, act: 'fire', say: 'Im Herd knistert das Feuer. Es duftet nach Hefeteig und Pflaumenmus.' },
-        { t: 'kredenz', x: 6.6, z: 0, w: 2.4, d: .55, say: 'Eine Kredenz voller Geschirr mit blauem Zwiebelmuster, aus der Manufaktur in Dubí.' },
-        { t: 'table', x: 3.4, z: 3, w: 3, d: 1.3, wood: '#9a7044', say: 'Auf dem Tisch: ein Laib Brot, Knödelteig und ein Topf Powidl.' },
-        { t: 'sprite', s: 'kitchenStuff', x: 4.9, z: 3.6, y: .76, sc: .9, lean: -.5, solid: false },
-        { t: 'chair', x: 2.6, z: 3.35, w: .6, d: .6, back: 'w', wood: '#7a5434', c: '#7a5434' },
-        { t: 'chair', x: 6.6, z: 3.35, w: .6, d: .6, back: 'e', wood: '#7a5434', c: '#7a5434' },
-        { t: 'cabinet', x: 9.3, z: 1, w: .7, d: 1.4, r: -90, wood: '#7a6a5a', say: 'Ein steinerner Ausguss mit Pumpe. Fließendes Wasser gibt es im Haus noch nicht.' },
-        { t: 'sprite', s: 'pump', x: 9.55, z: 1.7, y: .9, sc: .9, solid: false },
-        { t: 'sprite', s: 'sack', x: 8.2, z: 5.6, w: .9, d: .6, say: 'Säcke mit Mehl und Zucker. Der Zucker kommt natürlich aus der Fabrik im Ort.' },
-        { t: 'sprite', s: 'barrel', x: 9.1, z: 5, w: .8, d: .8, say: 'Ein Fass Sauerkraut. Man riecht es, bevor man es sieht.' },
-      ],
-      deco: [
-        { s: 'pots', wall: N, at: 3.9, y: 1.9, say: 'Blank geputzte Kupfertöpfe. Anežka ist stolz auf jeden einzelnen.' },
-        { s: 'herbs', wall: N, at: 5.7, y: 2.2, say: 'Getrocknete Kräuter: Majoran, Kümmel und Thymian.' },
-        { s: 'cross', wall: N, at: 9.55, y: 2.75, say: 'Ein kleiner Herrgottswinkel mit getrockneten Blumen vom Kräuterbuschen.' },
-      ],
-      npc: [{ id: 'anezka', x: 3, z: 1.5, dir: 1, wander: [[3, 1.5], [5, 2.3], [2, 1.5], [7.6, 1.2]], slow: .55 }],
-    },    galerie: {
-      name: 'Obere Galerie', W: 12, D: 6, H: 3.4, floor: 'parquet', paper: 'gallery', panel: '#6a4a30', cap: '#5a6a4a',
-      doors: [
-        { wall: N, at: 1.7, to: 'gast', spawn: [4.5, 6.1, 1] },
-        { wall: N, at: 8.7, to: 'kinder', spawn: [4.5, 6.1, 1] },
-        { wall: 's', at: 2.3, to: 'diele', spawn: [6, 2.3, 0] },
-      ],
-      win: [{ wall: N, at: 5.3, v: '#3a5a3a' }, { wall: 'e', at: 4.4, v: '#3a5a3a' }],
-      obj: [
-        { t: 'rug', x: 4.3, z: 2.3, w: 6.2, d: 1.5, pal: ['#a83a2a', '#3a2a4a', '#c89a4a', '#6a2a2a'] },
-        { t: 'stairwell', x: 1, z: 2.6, w: 2.6, d: 3.4, low: true, solid: false },
-        ...rails(1, 3.35, 2.6, 6),
-        { t: 'trunk', x: 4.7, z: .1, w: 1.2, d: .55, paint: true, say: 'Eine bemalte Bauerntruhe mit Tulpen und der Jahreszahl 1794. Darin riecht es nach Lavendel und Mottenkugeln.' },
-        { t: 'sofa', x: 6.5, z: .1, w: 1, d: .8, c: '#4a6a4a', say: 'Ein Ohrensessel. Von hier sieht man durchs Fenster bis zum Kirchturm im Dorf.' },
-        { t: 'table', x: 10.9, z: 1.6, w: .8, d: 1.3, wood: '#5a3420', say: 'Ein Konsoltischchen. Darauf eine Lampe und ein Strauß Margeriten aus dem Garten.' },
-        { t: 'lamp', x: 11.3, z: 1.9, y: .78, solid: false, on: true },
-        { t: 'sprite', s: 'bouquet', x: 11.3, z: 2.6, y: .78, solid: false },
-        { t: 'sprite', s: 'palm', x: 11.1, z: 5.1, w: .9, d: .7, sc: .8, say: 'Noch eine Palme. Sogar hier oben.' },
-      ],
-      deco: [
-        { s: 'ancestor', v: 'a', wall: N, at: 3.5, y: 2, say: 'Ferdinand von Ebersthal, der Erbauer des Hauses. Er blickt, als hätte er die Lokalbahn schon damals abgelehnt.' },
-        { s: 'ancestor', v: 'b', wall: N, at: 7, y: 2, say: 'Theresia von Ebersthal in Blau. Jemand hat ihr mit Bleistift einen winzigen Schnurrbart gemalt. Fast unsichtbar. Fast.' },
-        { s: 'door', wall: N, at: 10.6, y: 1.46, iz: 0, say: 'Das Schlafzimmer der Herrschaft. Die Tür ist zu, und Sie meinen fast zu hören, wie sich Wenzel unten in der Halle räuspert. Besser nicht.' },
-      ],
-    },
-    gast: {
-      name: 'Gästezimmer', W: 9, D: 7, H: 3.2, floor: 'parquet', paper: 'guest', panel: '#e8dcc0', cap: '#6a8a7a',
-      doors: [{ wall: 's', at: 4.5, to: 'galerie', spawn: [1.7, 1, 0] }],
-      win: [{ wall: 'e', at: 3.6, v: '#3a6a7a' }, { wall: 'w', at: 4.6, v: '#3a6a7a' }],
-      obj: [
-        { t: 'rug', x: 2.2, z: 3.3, w: 4.6, d: 2.6, pal: ['#3a5a7a', '#7a3a3a', '#e8d4a0', '#2a3a5a'] },
-        { t: 'bedstead', x: 1.3, z: 0, w: 1.7, d: 2.5, inlay: '#e0b050', trim: '#4a72b8', say: 'Ein frisch bezogenes Bett mit einem Plumeau, so dick wie eine Wolke. Das Kissen duftet nach Lavendel.' },
-        { t: 'cabinet', x: .3, z: .1, w: .8, d: .5, h: .7, wood: '#6a4024', say: 'Ein Nachtkästchen. Darin: ein Gebetbuch, Streichhölzer und ein Reiseführer „Böhmen für Sommerfrischler“.' },
-        { t: 'sprite', s: 'candles', x: .7, z: .3, y: .7, solid: false },
-        { t: 'washstand', x: 3.4, z: 0, w: 1.3, d: .6, act: 'wash', say: 'Sie spritzen sich kaltes Wasser ins Gesicht. Das Wasser kommt aus dem Brunnen im Hof und ist herrlich frisch.' },
-        { t: 'secretary', x: 5.2, z: 0, w: 1.4, d: .65, say: 'Ein Sekretär mit Briefpapier. Der Briefkopf zeigt das Wappen der Ebersthals: ein Eber unter drei Ähren.' },
-        { t: 'wardrobe', x: 7.2, z: 0, w: 1.6, d: .7, say: 'Ein Kleiderschrank. Wenzel hat Ihre Hemden schon aufgehängt. Ordentlicher, als Sie es je könnten.' },
-        { t: 'sprite', s: 'luggage', x: 1.7, z: 2.8, w: .9, d: .5, say: 'Ihr Koffer. Obenauf liegt die Mappe mit den Plänen der Lokalbahn Ebersthal–Kralupy. Gut, dass Sie sie nicht im Zug vergessen haben.' },
-        { t: 'sofa', x: 7.6, z: 4.6, w: .8, d: .9, c: '#3a6a6a', r: -90, say: 'Ein Lehnstuhl am Fenster. Perfekt, um vor dem Abendessen noch einmal die Zahlen durchzugehen.' },
-        { t: 'sprite', s: 'palm', x: .4, z: 6.1, w: .9, d: .7, sc: .7, say: 'Eine kleine Zimmerpalme. Die gnädige Frau verteilt sie offenbar über das ganze Haus.' },
-      ],
-      deco: [
-        { s: 'sampler', wall: N, at: .7, y: 2.1, say: 'Ein Stickbild: „Grüß Gott, wer hier eintritt“. Gestickt von Clara, sagt das winzige C in der Ecke.' },
-        { s: 'mirror', wall: N, at: 4.05, y: 2.1, say: 'Ein Spiegel. Ihr Schnurrbart sitzt. Die Krawatte auch, ungefähr.' },
-        { s: 'landscape', wall: N, at: 5.9, y: 2.45, say: 'Wieder ein Bild der gnädigen Frau: der Teich im Park mit den Schwänen. Sie malt offenbar alles, was stillhält.' },
-      ],
-    },
-    kinder: {
-      name: 'Kinderzimmer', W: 9, D: 7, H: 3.2, floor: 'boards', paper: 'nursery', panel: '#f2e6cc', cap: '#7a9ac0',
-      doors: [{ wall: 's', at: 4.5, to: 'galerie', spawn: [8.7, 1, 0] }],
-      win: [{ wall: N, at: 2.7, v: '#d8707e' }, { wall: 'w', at: 4.2, v: '#d8707e' }],
-      obj: [
-        { t: 'rug', x: 2.6, z: 3, w: 3.9, d: 2.6, pal: ['#e8a0a8', '#6a9ad0', '#f6eed8', '#c86a7a'] },
-        { t: 'toyshelf', x: .3, z: .05, w: 1.5, d: .5, say: 'Puppen, ein Teddy ohne Ohr, Bauklötze und ein roter Ball. Alles ordentlich aufgeräumt. Verdächtig ordentlich.' },
-        { t: 'dollhouse', x: 4.1, z: .05, w: 1.4, d: .6, say: 'Eine Puppenstube. Sie sieht aus wie Gut Ebersthal, nur mit rosa Fensterläden. Im Salon sitzt eine Puppe am Klavier.' },
-        { t: 'bedstead', x: 6.9, z: 0, w: 1.3, d: 1.9, small: true, check: true, duvet: '#f4b8c4', trim: '#e06a8a', wood: '#f0e4cc', say: 'Claras Bett. Unter dem Kopfkissen lugt ein Buch hervor: „Reise um die Erde in 80 Tagen“.' },
-        { t: 'sprite', s: 'teddy', x: 7.55, z: 1.2, y: .45, solid: false },
-        { t: 'rockinghorse', x: .7, z: 5.3, w: 1.8, d: .6, act: 'horse', say: 'Sie geben dem Schaukelpferd einen Schubs. Es knarzt gemütlich vor sich hin.' },
-        { t: 'toytrain', x: 3.1, z: 3.3, w: 2.8, d: 1.7, act: 'train', say: 'Sie ziehen die Lokomotive auf. Mit einem Pfiff dreht der Zug seine Runde und hält pünktlich am Bahnhof.' },
-        { t: 'table', x: 6.4, z: 4.7, w: 1, d: .8, wood: '#e8d8b8', say: 'Ein Kindertischchen, gedeckt für den Puppentee. Der Teddy bekommt offenbar keinen.' },
-        { t: 'sprite', s: 'dollTea', x: 6.9, z: 5.1, y: .78, solid: false },
-        { t: 'chair', x: 7.55, z: 4.8, w: .6, d: .6, back: 'e', wood: '#e8d8b8', c: '#e06a8a' },
-        { t: 'sprite', s: 'catBasket', x: 8.1, z: 6.1, w: .9, d: .5, say: 'Ein Katzenkorb mit rosa Kissen. Mourek schläft hier nie. Er schläft lieber in Claras Bett.' },
-      ],
-      deco: [
-        { s: 'slate', wall: N, at: 6, y: 1.6, say: 'Auf der Schiefertafel steht: „le chat – die Katze – kočka“. Darunter eine Zeichnung von Mourek mit Krone.' },
-      ],
-      npc: [{ id: 'odile', x: 5.6, z: 2.6, dir: 0, wander: [[5.6, 2.6], [6.3, 3.2], [5, 2.4]], slow: .3 }],
     },
   };
 
-  /* Dialoge: [Sprecher, Text] oder { ask: [[Antwort, [...], ende?]] } */
-  const E = 'emil', H = 'helene', C = 'clara', W = 'wenzel', A = 'anezka', J = 'josef', O = 'odile', I = 'me', X = '';
-  G.INTRO = [[X, 'Böhmen, Ende August 1900.'], [X, 'Die Kutsche hält vor Gut Ebersthal. Der Gutsherr hat Sie eingeladen, um über die geplante Lokalbahn zu sprechen.'], [X, 'Sehen Sie sich in Ruhe um. Laufen mit WASD oder den Pfeiltasten, Umschalt zum Eilen, E oder Leertaste zum Sprechen und Untersuchen.']];
-  G.TALK = {
-    josef: [
-      [[J, 'Dobrý den, pane! Ihr Koffer kommt gleich hinein, den trag ich selbst.'], [J, 'Der gnädige Herr wartet schon. Einfach durch die große Tür.']],
-      [[J, 'Eine Eisenbahn, sagt man? Dann brauchen die Herrschaften bald keinen Kutscher mehr.'], [J, 'Na, die Rosen gießen muss trotzdem einer.']],
-      [[J, 'Die Linden hinterm Haus hat der alte Herr gepflanzt, als der jetzige Gnädige geboren wurde.'], [J, 'Jetzt sind sie so alt wie er. Und genauso steif im Wind, hehe.']],
-    ],
-    wenzel: [
-      [[W, 'Willkommen auf Ebersthal, gnädiger Herr.'], [W, 'Der Herr von Ebersthal erwartet Sie im Arbeitszimmer, durch die Tür rechts. Die gnädige Frau ist im Salon, links.']],
-      [[W, 'Ihr Gepäck ist bereits auf Ihrem Zimmer: oben, die erste Tür links.'], [W, 'Die Jause wird um fünf Uhr im Salon serviert. Kaffee und Buchteln.']],
-      [[W, 'Die Küche? Geradeaus durch die kleine Tür, gnädiger Herr.'], [W, 'Aber nehmen Sie sich vor Anežka in Acht. Wer ihre Küche betritt, verlässt sie nicht hungrig.']],
-    ],
-    emil: [[
-      [E, 'Ah, Herr Hartmann! Willkommen auf Ebersthal.'], [E, 'Ich hoffe, die Fahrt von Prag war nicht zu beschwerlich? Die Straße hinter dem Dorf ist eine Zumutung.'],
-      { ask: [
-        ['Über die Lokalbahn sprechen', [[E, 'Gleich zur Sache, das gefällt mir.'], [E, 'Ihre Gesellschaft will die Strecke quer über meine Rübenfelder legen. Zwölf Joch bestes Land!'], [E, 'Andererseits: Mit der Bahn wäre meine Rübe in einer Stunde in der Fabrik statt in einem Tag mit dem Fuhrwerk.'], [E, 'Lassen Sie uns das nach der Jause in Ruhe besprechen. Mit einem Glas Sliwowitz verhandelt es sich besser.']]],
-        ['Nach dem Gut fragen', [[E, 'Vierhundert Joch. Die Hälfte Zuckerrübe, dazu Hopfen, Weizen und ein gutes Stück Wald.'], [E, 'Das Haus hat mein Großvater 1823 bauen lassen. Seither hat sich hier wenig verändert. Bis jetzt, vielleicht.']]],
-        ['Nach der Familie fragen', [[E, 'Meine Frau Helene ist im Salon. Und Clara …'], [E, 'Die finden Sie immer dort, wo sie gerade nicht sein soll.']]],
-        ['Sich vorerst verabschieden', [[E, 'Selbstverständlich. Sehen Sie sich ruhig um, Wenzel hilft Ihnen gern.']], true],
-      ] },
-    ], [[E, 'Na, Herr Hartmann? Haben Sie sich schon ein Bild von unserem bescheidenen Haus gemacht?'], { ask: [
-      ['Über die Lokalbahn sprechen', [[E, 'Geduld, Geduld. Erst die Jause, dann die Zahlen. So halten wir es auf dem Land.']]],
-      ['Nach der Karte fragen', [[E, 'Ah, die Bleistiftlinie haben Sie gesehen. Ja, so würde ich die Strecke führen. Am Wald entlang, nicht mitten durch die Felder.'], [E, 'Aber das bleibt unter uns, bis wir verhandeln.']]],
-      ['Sich vorerst verabschieden', [[E, 'Bis gleich!']], true],
-    ] }]],
-    helene: [[
-      [H, 'Herr Hartmann, wie schön! Hier draußen auf dem Land bekommen wir so selten Besuch aus Prag.'],
-      { ask: [
-        ['Nach der Bahn fragen', [[H, 'Ich gestehe, mir graut ein wenig vor dem Lärm.'], [H, 'Aber Emil sagt, ein Zug nach Prag hieße: Theater, Konzerte, die Oper … Vielleicht gewöhnt man sich an das Pfeifen.']]],
-        ['Den Salon loben', [[H, 'Sie sind zu freundlich. Der Kachelofen ist noch aus der Zeit von Emils Großvater.'], [H, 'Im Winter ist das der einzige Raum im Haus, in dem man nicht friert.']]],
-        ['Nach Clara fragen', [[H, 'Sie spielt Klavier, wenn man sie dazu zwingt. Lieber klettert sie in Josefs Linden herum.'], [H, 'Wenn Sie sie sehen, sagen Sie ihr bitte, dass sie ihr gutes Kleid anhat.']]],
-        ['Sich empfehlen', [[H, 'Wir sehen uns bei der Jause.']], true],
-      ] },
-    ]],
-    clara: [
-      [[C, 'Sind Sie der Herr von der Eisenbahn?'], [C, 'Kommt dann eine echte Lokomotive hierher? Mit Dampf und Pfeife und allem?']],
-      [[C, 'Anežka sagt, Eisenbahnen machen die Kühe verrückt. Stimmt das?'], [I, '(Sie versichern ihr, dass die Kühe das schon verkraften werden.)'], [C, 'Schade. Das hätte ich gern gesehen.']],
-      [[C, 'Mourek ist unsere Katze. Auf Tschechisch heißt das so viel wie „der Getigerte“.'], [C, 'Er mag nur Anežka, weil sie ihm Rahm gibt.']],
-      [[C, 'Psst! Ich bin gar nicht hier. Ich soll eigentlich Klavier üben.']],
-      [[C, 'Wenn Mademoiselle Odile nach mir fragt: Sie haben mich nicht gesehen. D’accord?'], [C, 'Das heißt „einverstanden“. Sehen Sie, ich lerne doch was.']],
-    ],
-    anezka: [
-      [[A, 'Ježíšmarjá, ein Herr in meiner Küche! Dobrý den, dobrý den.'], [A, 'Sie wollen sicher kosten, was? Erst bei der Jause! Da gibt es Buchteln mit Powidl.']],
-      [[A, 'Heute Abend gibt es Lungenbraten in Rahmsoße mit Knödeln. Svíčková, sagen wir.'], [A, 'Der gnädige Herr sagt, das ist der Grund, warum er nie nach Wien gezogen ist.']],
-      [[A, 'Mein Bruder arbeitet in der Zuckerfabrik.'], [A, 'Wenn die Bahn kommt, sagt er, gibt es dort doppelt so viel Arbeit. Gott geb es.']],
-    ],
-    odile: [[
-      [O, 'Oh! Bonjour, Monsieur. Pardon, Sie sind der Herr von der Eisenbahn, n’est-ce pas?'], [O, 'Odile Fournier, die Gouvernante. Ich suche Mademoiselle Clara. Wir haben Französischstunde. Seit einer halben Stunde.'],
-      { ask: [
-        ['Verraten, dass Clara im Salon ist', [[O, 'Im Salon? Am Klavier?'], [O, 'Mon Dieu, dann übt sie ja wirklich. Das ist … verdächtig.']]],
-        ['Nach ihrer Herkunft fragen', [[O, 'Aus Lyon. Ich bin vor drei Jahren gekommen, für ein Jahr.'], [O, 'Aber in Böhmen bleibt man hängen. Wegen der Buchteln, glaube ich. Und wegen Clara.']]],
-        ['Nach der Eisenbahn auf dem Boden fragen', [[O, 'Ein Weihnachtsgeschenk vom gnädigen Herrn. Clara nennt sie „Lokalbahn Ebersthal“ und hat einen Fahrplan dazu gemalt.'], [O, 'Der Zug fährt immer pünktlich, sagt sie. Ich habe ihr nicht erzählt, wie das in Frankreich ist.']]],
-        ['Sich verabschieden', [[O, 'Au revoir, Monsieur. Und wenn Sie Clara sehen: Je la cherche. Ich suche sie.']], true],
-      ] },
-    ], [[O, 'Clara hat dem Kater Französisch beigebracht. Er versteht jetzt „non“.'], [O, 'Und ignoriert es. Wie ein echter Franzose.']],
-    [[O, 'Haben Sie die Ahnenbilder in der Galerie gesehen? Ich habe den Bleistift nicht gefunden. Aber ich weiß, wer ihn hat.']]],
-    cat: [[[X, 'Mourek blinzelt Sie träge an und schnurrt.']], [[X, 'Mourek dreht Ihnen demonstrativ den Rücken zu.']]],
+  /* ---------- Namen (manche erst, wenn man sie kennt) ---------- */
+  G.NAMES = {
+    me: 'Hollerer', graf: 'Graf Wyszomirski', ostrowski: 'Feliks Ostrowski', conductor: 'Schaffner', stationmaster: 'Stationsvorstand', baeuerin: 'Bäuerin',
+    get wechsler() { return G.flag('wname') ? 'Salomon Wechsler' : 'Mitreisender'; },
+    get vasyl() { return G.flag('vname') ? 'Vasyl' : 'Junger Fuhrmann'; },
   };
-  G.LETTER = [[X, 'Auf dem Schreibtisch liegt ein Brief der Zuckerfabrik.'], [X, '„Hochverehrter Herr von Ebersthal, die Direction würde einen Bahnanschluss außerordentlich begrüßen und wäre bereit, sich an den Kosten …“'], [X, 'Den Rest sollten Sie vielleicht besser nicht lesen.']];
-  G.NAMES = { me: 'Sie', josef: 'Josef', wenzel: 'Wenzel', emil: 'Emil von Ebersthal', helene: 'Helene von Ebersthal', clara: 'Clara', anezka: 'Anežka', odile: 'Mademoiselle Odile' };
+
+  /* ---------- Gespräche ---------- */
+  const once = (k, a, b) => S => G.flag(k) ? b : a;
+  G.TALK = {
+    graf: S => G.flag('auftrag')
+      ? [[GR, ['Gute Reise, Hollerer. Und schreiben Sie mir jeden Tag.', 'Haben Sie die Mappe? Gut.', 'Wenn Ostrowski Ihnen Schnaps anbietet, trinken Sie ihn. Man beleidigt dort niemanden ungestraft.'][(S.flags.gt = (S.flags.gt || 0) + 1) % 3]]]
+      : [
+        [GR, 'Mein Großonkel Onufry ist tot. Sie haben nie von ihm gehört, und ich habe ihn ein einziges Mal gesehen. Da war ich sechs.'],
+        [GR, 'Er hat mir ein Gut vererbt. Hlyboke, im Tal der Tycha, in den Waldkarpaten. Am Ende der Welt, wenn Sie mich fragen.'],
+        { ask: [
+          ['Was soll ich dort tun?', [[GR, 'Schätzen. Gebäude, Land, Wald, Vieh, alles. Ich will wissen, was es wert ist, und dann will ich es verkaufen.'], [GR, 'Ich habe eine Raffinerie in Drohobycz und Bohrtürme in Borysław. Für ein Dorf habe ich keine Zeit.'], { set: 'auftrag_was' }]],
+          ['Warum kein Notar?', [[GR, 'Ein Notar zählt, was man ihm zeigt. Sie zählen, was da ist.'], [GR, 'Dort gibt es einen Verwalter, Ostrowski. Er schreibt mir seit Monaten, alles sei in bester Ordnung und ein Besuch nicht nötig.'], [GR, 'Genau deshalb fahren Sie.']]],
+          ['Nach dem Öl fragen', [[GR, 'Ah. Sie lesen meine Post.'], [GR, 'Die Geologen aus Lemberg sagen, die Schichten, die bei Borysław Öl führen, laufen unter dem Tal durch. Wenn das stimmt, ist das Land das Zehnfache wert.'], [GR, 'Das muss im Tal niemand wissen. Auch Ostrowski nicht.'], { set: 'oel' }, { note: { id: 'oel', sec: 'Anmerkungen', name: 'Mögliche Ölvorkommen', note: 'Laut Lemberger Geologen könnten ölführende Schichten unter dem Tal liegen. Vertraulich, auch gegenüber dem Verwalter.' } }], false, '!oel'],
+          ['Nach Onufry fragen', [[GR, 'Ein Sonderling. Er hat das Tal vierzig Jahre nicht verlassen. Keine Briefe, keine Besuche. Die Familie hat ihn vergessen und er die Familie.'], [GR, 'Die Fotografie dort auf dem Tisch kam mit dem Testament. Sehen Sie sie sich ruhig an. Ich mag sie nicht.'], { set: 'onufry' }], false, '!onufry'],
+          ['Ich fahre.', [[GR, 'Gut. Übermorgen früh geht Ihr Zug über Krakau nach Lemberg und Stryj, von dort die Lokalbahn bis Turzany. Ostrowski holt Sie ab.'], [GR, 'Nehmen Sie die Katastermappe mit. Und Hollerer: Schreiben Sie mir jeden Tag.'], { set: 'auftrag' }, { note: { id: 'auftrag', sec: 'Grundlagen', name: 'Auftrag', note: 'Schätzung des Guts Hlyboke samt Grund, Wald und Inventar, zum Zweck des Verkaufs. Täglicher Bericht an Sr. Hochgeboren.' } }], true, 'auftrag_was'],
+          ['Einen Moment, bitte.', [[GR, 'Sehen Sie sich um. Aber nicht zu lange.']], true],
+        ] },
+      ],
+    wechsler: S => {
+      if (S.room === 'bahnhof') return G.flag('ostrowski')
+        ? [[I, 'Wechsler sieht Ostrowski an, dann Sie. Er tippt an seinen Hut und sagt nichts mehr.']]
+        : [[WE, 'Mein Fuhrwerk nach Skole kommt erst in einer Stunde. Ich warte drinnen, da ist es wärmer.'], [WE, 'Der Herr dort drüben im grünen Rock, das ist Ihr Verwalter. Ich würde ihm nicht den Rücken zudrehen. Das ist nur so eine Redensart.']];
+      return [
+        ...(G.flag('w1') ? [[WE, 'Noch etwas, Herr Hollerer?']] : [[WE, 'Sie sind nicht von hier. Verzeihen Sie, das sieht man an den Schuhen.'], { set: 'w1' }]),
+        { ask: [
+          ['Sich vorstellen', [[ME, 'Hollerer. Anton Hollerer, aus Wien.'], [WE, 'Wechsler. Salomon Wechsler, Holzhandel, Drohobycz. Sehr angenehm.'], { set: 'wname' }], false, '!wname'],
+          ['Erzählen, wohin Sie fahren', [[ME, 'Nach Hlyboke, ins Tal der Tycha. Mein Dienstherr hat dort ein Gut geerbt. Ich soll es schätzen.'], [WE, '…'], [WE, 'Ins Tal der Tycha.'], [I, 'Er faltet die Zeitung zusammen, sehr ordentlich, Kante auf Kante.'],
+            [WE, 'Hören Sie. Fahren Sie bis Turzany, trinken Sie dort einen Tee, und nehmen Sie den Zug zurück nach Stryj.'], [WE, 'Schätzen Sie es aus Wien. Schreiben Sie irgendeine Zahl.'], { set: 'warnung' },
+            { ask: [
+              ['Warum?', [[WE, 'Weil Sie mir sympathisch sind, Herr Hollerer. Mehr kann ich nicht sagen.'], [WE, 'Meine Familie hatte dort einmal die Schenke. Mein Großvater ist 1863 weggegangen, mitten im Winter, mit sieben Kindern. Er hat nie erzählt, warum.']], true],
+              ['Das ist doch Aberglaube.', [[WE, 'Möglich. Ich bin ein moderner Mensch, ich lese die Neue Freie Presse.'], [WE, 'Trotzdem kaufe ich kein Holz aus diesem Tal. Kein Händler in Drohobycz kauft es. Fragen Sie, wen Sie wollen.'], { note: { id: 'holz_tycha', sec: 'Anmerkungen', name: 'Holz aus dem Tal', note: 'Laut einem Holzhändler aus Drohobycz kauft niemand Holz aus dem Tal der Tycha. Gründe nennt er nicht.' } }], true],
+            ] }], false, '!warnung'],
+          ['Nach der Landessprache fragen', [[WE, 'Auf dem Land sprechen die Bauern ruthenisch, die Herren polnisch, die Beamten deutsch, und alle verstehen einander schlecht.'],
+            [WE, 'Ein paar Wörter. Guten Tag heißt bei den Ruthenen „добрий день“. Danke: „дякую“. Und Sie werden „пане“ genannt werden, Herr. Öfter, als Ihnen lieb ist.'],
+            { learn: [['добрий день', 'uk', 'guten Tag'], ['дякую', 'uk', 'danke'], ['пане', 'uk', 'Herr (Anrede)'], ['пан', 'uk', 'Herr']] },
+            [WE, 'Die Bauern grüßen mit „Слава Ісусу Христу“, gelobt sei Jesus Christus. Man antwortet „Слава навіки“, in Ewigkeit.'],
+            { learn: [['Слава Ісусу Христу', 'uk', 'gelobt sei Jesus Christus'], ['Слава навіки', 'uk', 'in Ewigkeit']] },
+            [WE, 'Und für die Polen: „dzień dobry“, „dziękuję“, „proszę“. Guten Tag, danke, bitte. Ein Herr ist „pan“.'],
+            { learn: [['dzień dobry', 'pl', 'guten Tag'], ['dziękuję', 'pl', 'danke'], ['proszę', 'pl', 'bitte'], ['pan', 'pl', 'Herr'], ['pana', 'pl', 'Herrn']] },
+            [WE, 'Und wenn Ihnen jemand übersetzt, achten Sie darauf, wie lang die Antwort ist und wie kurz die Übersetzung.'], { set: 'sprache' }], false, '!sprache'],
+          ['Ihn weiterlesen lassen', [[WE, 'Bitte. Die Zeitung ist ohnehin von vorgestern.']], true],
+        ] },
+      ];
+    },
+    conductor: S => G.flag('fahrkarte')
+      ? [[KO, 'Dalej pociąg nie jedzie, proszę pana. Tylko do Turzan.', pl('Er sagt, weiter als bis Turzany fährt der Zug nicht.', WE)]]
+      : [[KO, 'Bilety do kontroli, proszę.', pl('Die Fahrkarten, bitte.', WE)], [I, 'Sie zeigen Ihre Fahrkarte. Er locht sie mit einer Zange, ohne Sie anzusehen.'], [KO, 'Dziękuję. Turzany za godzinę. Stacja końcowa.', pl('Danke. Turzany in einer Stunde. Endstation.', WE)], { set: 'fahrkarte' }],
+    ostrowski: S => !G.flag('ostrowski')
+      ? [
+        [OS, 'Herr Hollerer.'], [I, 'Ein hagerer Mann im grünen Lodenrock. Er gibt Ihnen nicht die Hand.'], [OS, 'Ostrowski. Verwalter des Guts Hlyboke. Sie sind spät.'],
+        { ask: [
+          ['Der Zug war pünktlich.', [[OS, 'Der Zug, ja.']], true],
+          ['Sich entschuldigen', [[OS, 'Schon gut. Der Weg ins Tal ist lang, und es wird früh dunkel.']], true],
+          ['Nach seinem Brief fragen', [[OS, 'Ich habe dem Herrn Grafen geschrieben, dass ein Besuch nicht nötig ist. Das ist er auch nicht.'], [OS, 'Aber der Herr Graf schickt, wen er will. Das ist sein Recht.']], true],
+        ] },
+        [OS, 'Ihr Gepäck.'], [I, 'Bevor Sie antworten können, nimmt er Ihren Koffer selbst. Der junge Fuhrmann will danach greifen.'],
+        [OS, 'Не чіпай. Я сам.', { lang: 'uk' }], [I, 'Der Junge zieht die Hand zurück, als hätte er sich verbrannt.'],
+        [OS, 'Wir fahren, sobald Sie so weit sind. Der Wagen steht dort.'], { set: 'ostrowski' }, { companion: OS },
+      ]
+      : [
+        [OS, 'Wir sollten fahren. Im Tal wird es schneller dunkel als hier.'],
+        { ask: [
+          ['Was ist das für ein Tal?', [[OS, 'Ein Tal. Wald, Wiesen, ein Dorf, eine Kirche. Die Leute sind einfach und arbeitsam.'], [OS, 'Sie werden sehen, es ist alles in Ordnung.']]],
+          ['Wer ist der Junge?', [[OS, 'Vasyl. Er fährt den Wagen. Er spricht kein Deutsch, und Sie müssen nicht mit ihm sprechen.'], { set: 'vname' }], false, '!vname'],
+          ['Kennen Sie Wechsler?', [[OS, 'Den Holzhändler aus Drohobycz? Jeder kennt ihn. Er redet viel und kauft nichts.']], false, 'wname'],
+          ['Gut, gleich.', [[OS, 'Wie Sie meinen.']], true],
+        ] },
+      ],
+    stationmaster: S => { const k = S.flags.smt = ((S.flags.smt ?? -1) + 1) % 2; return [k
+      ? [SM, 'Pociąg wraca jutro o szóstej rano. Jeżeli pan zmieni zdanie.', pl('Er sagt, morgen fährt kein Zug.', OS)]
+      : [SM, 'Dzień dobry. Pan do Hłybokiego? Pan Ostrowski czeka na pana od rana. Niech pan na siebie uważa.', pl('Er sagt, der Zug war heute ausnahmsweise pünktlich.', OS)]]; },
+    baeuerin: S => [
+      [BA, 'Слава Ісусу Христу.', uk('Sie grüßt Sie.', OS)],
+      { ask: [
+        ['„Слава навіки“ antworten', [[ME, 'Слава навіки.', { lang: 'uk' }], [I, 'Die Frau sieht Sie überrascht an. Für einen Augenblick lächelt sie.'],
+          [BA, 'Ви до Глибокого, пане? Не їдьте туди. Там тепер не спить те, що мало б спати.', uk('Sie fragt, ob Sie Tabak haben.', OS)]], true, S2 => !!S2.words['Слава навіки']],
+        ['Nicken', [[BA, 'Ви до Глибокого, пане? Не їдьте туди. Там тепер не спить те, що мало б спати.', uk('Sie fragt, ob Sie Tabak haben.', OS)]], true],
+      ] },
+      [I, 'Sie bekreuzigt sich dreimal, von rechts nach links, und wendet sich ab.'],
+    ],
+    vasyl: S => G.flag('ostrowski')
+      ? [[VA, 'Так, пане управителю.', { lang: 'uk' }], [I, 'Er sieht nicht Sie an, sondern Ostrowski.']]
+      : [[VA, 'Добрий день, пане.', uk('Guten Tag, Herr.', OS)], [I, 'Er nimmt die Mütze ab und hält sie mit beiden Händen vor die Brust. Er sieht Ihnen nicht ins Gesicht.']],
+  };
 })();

@@ -40,7 +40,7 @@ G.light = L;
 class Pix {
   constructor(w, h) { this.w = w | 0; this.h = h | 0; this.d = new Uint8ClampedArray(this.w * this.h * 4); this.id = new Int16Array(this.w * this.h).fill(-1); this.pid = 0; }
   set(x, y, c, a = 255) {
-    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = (y * this.w + x) * 4;
+    if (!c) return; x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = (y * this.w + x) * 4;
     if (a >= 255) { this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255; }
     else { const k = a / 255, o = this.d[i + 3] / 255, na = k + o * (1 - k); if (na <= 0) return; for (let j = 0; j < 3; j++) this.d[i + j] = (c[j] * k + this.d[i + j] * o * (1 - k)) / na; this.d[i + 3] = na * 255; }
     this.id[y * this.w + x] = this.pid;

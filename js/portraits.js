@@ -92,6 +92,7 @@
       for (const s of [-1, 1]) p.ell(cx + s * 11.5, 43, 5, 8, b, { rim: .12, spec: .2 });
       p.poly([[cx - 11, 39], [cx - 3, 39.5], [cx, 40.5], [cx + 3, 39.5], [cx + 11, 39], [cx + 9, 42], [cx + 3, 41.5], [cx, 41.5], [cx - 3, 41.5], [cx - 9, 42]], b, { sh: 'cyl', rim: .12 });
     }
+    if (o.beard === 'full') { const b = R(o.beardColor || o.hair, 6); p.ell(cx, 47, rx + .5, 11, b, { rim: .14, spec: .15, clip: (x, y) => y > 39 + Math.abs(x - cx) * -.25 || Math.abs(x - cx) > rx - 3 }); for (const s of [-1, 1]) p.ell(cx + s * 4.2, 40.5, 5, 2.6, b, { rim: .15 }); p.rect(cx - 2, 43, 5, 1, G.shade(o.lip || '#a85a50', .85)); }
     if (o.beard === 'mustache') { const b = R(o.beardColor || o.hair, 6); for (const s of [-1, 1]) p.ell(cx + s * 4.2, 41, 5, 2.6, b, { rim: .15, spec: .2 }); }
     // Monokel
     if (o.monocle) { const m = R('#e8c060', 5); for (let a = 0; a < 6.28; a += .25) p.set(Math.round(cx + 6.5 + Math.cos(a) * 4.5), Math.round(ey + Math.sin(a) * 4.2), m[3]); for (let i = 0; i < 14; i++) p.set(cx + 10 + (i >> 2), ey + 4 + i, m[3]); }
@@ -103,6 +104,11 @@
       p.ell(cx, 12, rx - .5, 10, h, { rim: .15, spec: .8, clip: top(18) });
       p.rect(cx - rx + 1, 15, rx * 2 - 2, 3, G.shade(o.band || '#6a3a2a', 1));
       p.ell(cx, 19, rx + 6, 3.6, h, { flat: true, rim: .15 });
+    }
+    if (o.hat === 'kepi') {
+      const h = R(o.hatColor || '#2a3050', 7);
+      p.ell(cx, 15, rx, 8, h, { rim: .15, clip: (x, y) => y < 21 }); p.rect(cx - rx + 1, 16, rx * 2 - 2, 3, G.shade(o.band || '#b83030', 1));
+      p.ell(cx, 21.5, rx - 1, 2.6, R('#1a1a22', 5), { flat: true, spec: .6 });
     }
     if (o.hat === 'cap') {
       const h = R(o.hatColor || '#5a5040', 7);

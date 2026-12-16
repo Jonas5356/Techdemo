@@ -124,7 +124,8 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
   - Manche Dinge lassen sich nicht bewerten. Dort steht „Wert: —“, mit einer Notiz in zunehmend unsicherer Handschrift.
   - Am Ende jedes Tages fasst ein Brief an den Grafen den Stand zusammen.
 - **Sprache und Übersetzung:**
-  - Bauern sprechen ruthenisch in kyrillischer Schrift, der Adel polnisch. Der Originaltext ist immer sichtbar, darunter steht Ostrowskis Übersetzung.
+  - Bauern sprechen ruthenisch in kyrillischer Schrift, der Adel polnisch. Der Originaltext ist immer sichtbar.
+  - Eine Übersetzung steht nur darunter, wenn ein Übersetzer dabei ist: Ostrowski, Wechsler, später vielleicht der Einsiedler. Ohne Übersetzer bleibt nur der polnische oder kyrillische Text, den Hollerer nicht versteht. Jede Übersetzung trägt den Namen dessen, der übersetzt.
   - Auffällige Längenunterschiede sind der erste Hinweis.
   - Ein Wörterbuch für Beamte, gefunden im Gutshaus, und die Gespräche mit Wechsler und dem Einsiedler schalten Wörter frei. Gelernte Wörter werden im Original markiert, und so lassen sich Ostrowskis Lügen nach und nach erkennen.
 - **Die Rolle des Herrn.** Immer wieder kann Hollerer das Missverständnis aufklären oder mitspielen. Mitspielen öffnet Türen, Gespräche und Orte, zieht ihn aber tiefer in die Rolle. Ein verborgener Zähler hält fest, wie sehr das Tal ihn als Herrn ansieht. Ob ein Aufklären überhaupt richtig übersetzt wird, ist eine andere Frage.

@@ -63,6 +63,7 @@
       if (kind === 'out' && Math.random() < .35) { const f = 2600 + Math.random() * 1400, n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t + i * .12); o.frequency.exponentialRampToValueAtTime(f * (Math.random() < .5 ? 1.4 : .7), t + i * .12 + .08); env(g, t + i * .12, .01, .07, .025); o.connect(g); g.connect(ambGain); o.start(t + i * .12); o.stop(t + i * .12 + .12); } }
       if (kind === 'out' && Math.random() < .2) noise(t, 1.5, 500, .3, .03, ambGain, 'lowpass');
       if (kind === 'fire') for (let i = 0; i < 4; i++) noise(t + Math.random() * .5, .012, 1800 + Math.random() * 3000, 2, .06 + Math.random() * .08, ambGain);
+      if (kind === 'train') { noise(t, .035, 700, 3, .14, ambGain); noise(t + .16, .035, 620, 3, .11, ambGain); noise(t, .9, 120, .6, .05, ambGain, 'lowpass'); }
       if (kind === 'clock') { noise(t, .02, 3500, 6, .08, ambGain); noise(t + .5, .02, 2800, 6, .06, ambGain); }
       if (kind === 'in' && Math.random() < .08) { const f = 3000 + Math.random() * 800; tone(t, f, .06, .006, 'sine', ambGain); tone(t + .12, f * 1.1, .06, .005, 'sine', ambGain); }
     }, kind === 'clock' ? 1000 : 500);

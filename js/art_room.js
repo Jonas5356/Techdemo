@@ -74,6 +74,7 @@
     guest: { base: '#a8ccbc', mot: '#f6eed8', pat: 'sprig' },
     nursery: { base: '#f4dca4', mot: '#5a8ad0', pat: 'nursery' },
   };
+  A.PAPER = PAPER;
   A.wall = (paper, panel, W, H) => {
     const w = W * T, h = Math.round(H * VH), p = new G.Pix(w, h), P = PAPER[paper], br = R(P.base, 8), mr = R(P.mot, 6), g = rng(5);
     const wain = panel ? 28 : 0, top = 7;
@@ -99,8 +100,9 @@
       for (let x = 6; x < w - 10; x += 22) { p.ell(x + 4, top + 11, 4, 2.6, du, { amb: .6 }); p.ell(x + 8, top + 7, 2, 2, du, { amb: .6 }); p.set(x + 9, top + 6, [40, 30, 30]); p.rect(x + 10, top + 7, 2, 1, bk[2]); for (let k = 0; k < 4; k++) p.set(x + k * 3, top + 15, R('#6aa0d8', 4)[2]); }
     }
     if (P.pat === 'lime') { p.noise(.06, 3, 0, top, w, h - top); const b = R('#3e7ac8', 7); p.rect(0, h - 30, w, 26, (i, j) => p.rv(b, .5 + (j === h - 30 ? .25 : 0), i, j, .4)); p.rect(0, h - 31, w, 1, b[2]); for (let x = 3; x < w; x += 9) { p.set(x, h - 22 + (x % 4), b[5]); p.set(x + 1, h - 22 + (x % 4), b[6]); } }
+    if (P.fn) P.fn(p, w, h, top, br, mr, wain);
     // Gesims
-    const cr = R('#efe4cc', 7);
+    const cr = R(P.cornice || '#efe4cc', 7);
     p.rect(0, 0, w, top, (i, j) => p.rv(cr, [.9, .75, .5, .85, .65, .4, .25][j], i, j, .1));
     // Lambris
     if (panel) {
@@ -109,7 +111,7 @@
       wood(p, 0, y0, w, wain, pr, 9, false, .42);
       for (let x = 3; x < w - 10; x += 30) { const pw = Math.min(26, w - x - 3); p.rect(x, y0 + 4, pw, 1, pr[2]); p.rect(x, y0 + 4, 1, wain - 10, pr[2]); p.rect(x, y0 + wain - 6, pw, 1, pr[6]); p.rect(x + pw - 1, y0 + 4, 1, wain - 10, pr[6]); wood(p, x + 3, y0 + 7, pw - 6, wain - 15, pr, x, false, .5); }
       p.rect(0, h - 4, w, 4, (i, j) => p.rv(pr, [.7, .3, .2, .15][j - h + 4], i, j));
-    } else p.rect(0, h - 4, w, 4, (i, j) => p.rv(R('#6a5a48', 5), [.7, .4, .3, .2][j - h + 4], i, j));
+    } else if (!P.noBase) p.rect(0, h - 4, w, 4, (i, j) => p.rv(R('#6a5a48', 5), [.7, .4, .3, .2][j - h + 4], i, j));
     // Umgebungsverdunklung oben und an den Ecken
     for (let y = top; y < h; y++) for (let x = 0; x < w; x++) { const k = Math.max(0, 1 - (y - top) / 16) * .25 + Math.max(0, 1 - Math.min(x, w - x) / 14) * .3; if (k > .01) { const i = (y * w + x) * 4; p.d[i] *= 1 - k; p.d[i + 1] *= 1 - k; p.d[i + 2] *= 1 - k; } }
     return p.canvas();
@@ -191,7 +193,7 @@
       const w = 40, h = 56; return G.pix(w, h, p => {
         const fr = R('#f0ebe0', 6), x0 = 7, x1 = w - 7, y0 = 5, y1 = h - 9;
         p.rect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, (i, j) => p.rv(fr, .7, i, j));
-        p.rect(x0, y0, x1 - x0, y1 - y0, (i, j) => { const t = (j - y0) / (y1 - y0); if (outside === 'garden') { const hill = y0 + 18 + Math.sin(i * .3) * 3; if (j > hill) return p.rv(R('#8aa858', 6), .75 - (j - hill) * .02, i, j); if (Math.abs(i - x0 - 9) < 2 && j > y0 + 8) return p.rv(R('#e8e4da', 4), .9, i, j); } return p.rv(R('#ffe6b0', 6), .98 - t * .15, i, j, .9); });
+        p.rect(x0, y0, x1 - x0, y1 - y0, (i, j) => { const t = (j - y0) / (y1 - y0); if (outside === 'city') { const bx = Math.floor((i - x0 + 3) / 10), roof = y0 + 8 + (bx % 2) * 4; if (j > roof) { const lx = (i - x0 + 3) % 10, ly = (j - roof) % 9; return p.rv(R(bx % 2 ? '#d8c8a4' : '#c8b8a0', 6), .72 - (lx === 0 ? .18 : 0) - (ly > 2 && ly < 7 && lx > 2 && lx < 7 ? .4 : 0), i, j); } if (j > roof - 3) return p.rv(R('#8a5a4a', 5), .5, i, j); } if (outside === 'garden') { const hill = y0 + 18 + Math.sin(i * .3) * 3; if (j > hill) return p.rv(R('#8aa858', 6), .75 - (j - hill) * .02, i, j); if (Math.abs(i - x0 - 9) < 2 && j > y0 + 8) return p.rv(R('#e8e4da', 4), .9, i, j); } return p.rv(R('#ffe6b0', 6), .98 - t * .15, i, j, .9); });
         p.rect((x0 + x1) / 2 - 1 | 0, y0, 2, y1 - y0, fr[5]); p.rect(x0, y0 + 18, x1 - x0, 2, fr[5]);
         p.rect(x0 - 4, y1 + 1, x1 - x0 + 8, 4, (i, j) => p.rv(fr, j === y1 + 1 ? .95 : .55, i, j));
         if (curtain) { const cr = R(curtain, 8); for (const s of [0, 1]) { const cx = s ? w - 5 : 0; p.poly(s ? [[w - 9, 2], [w, 2], [w, h - 4], [w - 6, h - 4]] : [[0, 2], [9, 2], [6, h - 4], [0, h - 4]], cr, { sh: (x, y) => .5 + Math.sin((x - cx) * 1.3) * .16, rim: .12 }); } p.rect(0, 0, w, 4, (i, j) => p.rv(cr, .7 - j * .1 + Math.sin(i * .7) * .08, i, j)); p.rect(0, 0, w, 1, gold[5]); }
