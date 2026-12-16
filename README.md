@@ -2,7 +2,7 @@
 
 Erzählspiel in Pixel-Art im Stil klassischer Rollenspiele, Galizien im Herbst 1900. Der Wiener Verwalter Anton Hollerer soll für seinen Dienstherrn, Graf Teodor Wyszomirski, ein ererbtes Gut in einem abgelegenen Karpatental schätzen. Er spricht weder Polnisch noch Ruthenisch und ist auf Übersetzer angewiesen, denen nicht immer zu trauen ist. Story, Figuren und Planung stehen in [`docs/EXPOSE.md`](docs/EXPOSE.md).
 
-Spielbar ist bisher der Prolog: die Kanzlei des Grafen in Wien, die Fahrt mit der Lokalbahn und die Ankunft am Bahnhof Turzany. Die frühere Techdemo „Ein Nachmittag auf Gut Ebersthal“ liegt auf dem Branch `ebersthal-demo`.
+Spielbar ist bisher der Prolog: das Gespräch mit dem Grafen in seiner Wiener Kanzlei, die Fahrt mit der Lokalbahn samt Fahrkartenkontrolle und Ankunft, der Bahnhof Turzany mit begehbarem Wartesaal und die Abfahrt ins Tal. Die frühere Techdemo „Ein Nachmittag auf Gut Ebersthal“ liegt auf dem Branch `ebersthal-demo`.
 
 ## Starten
 
@@ -12,13 +12,18 @@ Keine Abhängigkeiten, kein Build. `index.html` im Browser öffnen, oder einen b
 python3 -m http.server 8000
 ```
 
-Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprechen und untersuchen, N Notizbuch (Gutachten und Wörterbuch), Tab Effekte und Testschalter, M Ton. Der Spielstand wird im Browser gespeichert.
+Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprechen, untersuchen und sich setzen (jeder Schritt lässt einen wieder aufstehen), N Notizbuch (Gutachten und Wörterbuch), Tab Effekte und Testschalter, M Ton. Der Spielstand wird im Browser gespeichert.
 
 ## Spielsysteme
 
 - **Übersetzung:** Polnische und ruthenische Sätze erscheinen im Original. Eine Übersetzung steht nur darunter, wenn ein Übersetzer in der Szene ist, und sie muss nicht stimmen. Gelernte Wörter werden im Original markiert.
 - **Gutachten:** Untersuchte Dinge landen mit Schätzwert im Notizbuch, gegliedert nach Grundlagen, Gebäuden, Grund und Boden, Beweglichem, Vergleichspreisen und Anmerkungen.
-- **Nahansichten:** Dokumente und Bilder (Fotografie, Katastermappe) werden realistisch und ohne Pixelpalette gezeigt.
+- **Mehrere Übersetzer:** Sind zwei Übersetzer anwesend, stehen ihre Fassungen untereinander, der Begleiter zuerst. So fällt auf, wer was weglässt.
+- **Gesprächsfluss:** Hollerer spricht seine Fragen selbst aus. Bereits gestellte Fragen verschwinden aus der Auswahl, Abschlussantworten bleiben.
+- **Szenen:** Figuren können gehen, sich umdrehen, setzen, aufstehen und verschwinden; Requisiten wie der Leiterwagen können fahren. Auslöser starten Szenen, wenn man einen Bereich betritt oder eine Weile untätig ist (Wechsler spricht einen an, der Schaffner kommt, der Zug bremst, Ostrowski kommt auf einen zu).
+- **Sitzen:** Stühle und Bänke sind Sitzplätze; im Sitzen reicht man weiter. Manche Plätze starten ein Gespräch (der Besucherstuhl beim Grafen).
+- **Bemerkungen des Begleiters:** Gegenstände können einen eigenen Kommentar des Begleiters haben, einmalig.
+- **Nahansichten:** Dokumente und Bilder (Fotografie, Katastermappe) im Pixelstil, ganzzahlig vergrößert.
 - **Tageszeiten und Laterne:** Morgen bis Nacht mit eigener Licht- und Farbstimmung; nachts trägt man eine Laterne.
 - **Begleiter:** Eine Figur kann mitgehen, folgt dem Spieler und übersetzt.
 - **Karten-Baukasten:** Außenorte werden aus Zeichenrastern gebaut (Gras, Weg, Pflaster, Bahnsteig, Schotter, Feld, Wasser) mit ausgefransten Übergängen und Gleisen.
@@ -36,12 +41,12 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_upstairs.js` | Aus der Ebersthal-Demo, als Bibliothek erhalten: Möbel und Spielzeug im Obergeschoss, Treppenschacht, Betten, Waschtisch, Schaukelpferd, Spielzeugeisenbahn |
 | `js/art_garden.js` | Aus der Ebersthal-Demo: Barockgarten, Fassade, Bäume, Gartenschmuck |
 | `js/art_map.js` | Karten-Baukasten für Außenorte, Bahnhof, Lokomotive, Waggon, Leiterwagen, Karpatenwald |
-| `js/art_travel.js` | Kanzlei in Wien und Abteil mit vorbeiziehender Landschaft |
-| `js/views.js` | Nahansichten: Fotografie des Onufry, Katastermappe von 1852 |
+| `js/art_travel.js` | Kanzlei in Wien, Abteil mit vorbeiziehender Landschaft, Wartesaal (Schalter, Ofen, Frachtbuch, Morseapparat, Fahrplan) |
+| `js/views.js` | Nahansichten im Pixelstil: Fotografie des Onufry, Katastermappe von 1852 |
 | `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild |
 | `js/rooms.js` | Orte, Figuren und alle Texte des Prologs |
 | `js/render.js` | Raumaufbau, Tiefensortierung, Lichtkarte, Tageszeit, Laterne, Lichtstrahlen, Staub |
-| `js/game.js` | Steuerung, Kollision, Begleiter, Dialoge mit Übersetzung, Notizbuch, Nahansicht, Spielschleife |
+| `js/game.js` | Steuerung, Kollision, Sitzen, Begleiter, Dialoge mit Übersetzung, gespielte Szenen und Auslöser, Notizbuch, Nahansicht, Spielschleife |
 | `js/audio.js` | Synthetisierter Klang über Web Audio |
 | `tools/preview.html` | Vorschau aller Figuren-Sprites |
 | `tools/portraits.html` | Vorschau aller Porträts |

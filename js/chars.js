@@ -191,6 +191,7 @@
     stationmaster: { skin: '#e8a888', hair: '#8a6a4a', eyes: '#4a5a6a', beard: 'mustache', beardColor: '#9a7a52', hat: 'kepi', hatColor: '#2a3050', band: '#b83030', coat: '#2e3656', legs: '#2a2e40', shirt: '#f0ece2', tie: '#1a1a22', chain: true, shoes: '#18141a', wide: true },
     conductor: { skin: '#eab094', hair: '#3a2a20', eyes: '#4a4a3a', beard: 'mustache', hat: 'kepi', hatColor: '#3a3a44', band: '#c8a040', coat: '#3a3a48', legs: '#30303a', shirt: '#ece6da', tie: '#1a1a22', shoes: '#18141a' },
     baeuerin: { skin: '#d89c7c', hair: '#8a8278', eyes: '#4a3a2a', hairStyle: 'scarf', scarf: '#2a2228', dress: '#5a2a2a', bodice: '#3a3036', apron: '#e8dcc0', sleeve: '#ece4d2', shoes: '#2a1e18', lip: '#9a5a50' },
+    dido: { skin: '#d49a7a', hair: '#ece8e0', eyes: '#5a6a6a', beard: 'full', beardColor: '#f0ece4', hat: 'bowler', hatColor: '#2a2420', band: '#7a2a2a', coat: '#8a6a44', sleeve: '#e8e0cc', rolled: true, legs: '#d8d0bc', vest: '#8a6a44', shirt: '#ece4d0', shoes: '#5a4030' },
     vasyl: { skin: '#e2a47e', hair: '#c8a060', eyes: '#5a6a8a', hat: 'cap', hatColor: '#4a4234', coat: '#3a3228', sleeve: '#ece6d4', rolled: true, legs: '#cfc6b0', vest: '#3a3228', shirt: '#ece6d4', shoes: '#3a2a1e', small: true },
   };
 

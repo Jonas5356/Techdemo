@@ -108,8 +108,8 @@
     r.oy = 2 - Math.round(.85 * VH);
     const o2 = { gx: 2 + gx, gy: 2 + gy, gw, gh };
     // Ebenen: Himmel, ferne Berge, Waldhügel mit Bohrtürmen, Wiesen mit Bäumen, Telegrafenmasten
-    r.under = (ctx, t, x, y) => {
-      const x0 = x + o2.gx, y0 = y + o2.gy, W = o2.gw, H = o2.gh;
+    r.under = (ctx, t0, x, y) => {
+      const t = G.trainPos ?? t0, x0 = x + o2.gx, y0 = y + o2.gy, W = o2.gw, H = o2.gh;
       const tm = G.TIMES[G.S.time] || G.TIMES.mittag, warm = G.S.time === 'nachmittag' || G.S.time === 'abend';
       for (let j = 0; j < H; j++) { const u = j / H; ctx.fillStyle = warm ? `rgb(${236 - u * 10 | 0},${206 + u * 14 | 0},${170 + u * 20 | 0})` : `rgb(${168 + u * 60 | 0},${196 + u * 34 | 0},${222 + u * 10 | 0})`; ctx.fillRect(x0, y0 + j, W, 1); }
       for (let i = 0; i < W; i++) {
@@ -128,10 +128,79 @@
       ctx.fillStyle = '#3a2e2a'; for (let px = -off; px < W + sp; px += sp) { if (px >= 0 && px < W) ctx.fillRect(x0 + px | 0, y0 + 3, 2, H - 3); }
       ctx.fillStyle = 'rgba(40,34,40,.7)'; for (let i = 0; i < W; i++) { const ph = ((i + off) % sp) / sp, sag = Math.sin(ph * Math.PI) * 3; ctx.fillRect(x0 + i, y0 + 5 + sag | 0, 1, 1); ctx.fillRect(x0 + i, y0 + 8 + sag | 0, 1, 1); }
       // Dampffetzen der Lok
-      for (let k = 0; k < 4; k++) { const ph = (t * .5 + k / 4) % 1, px = W - ph * (W + 20); ctx.fillStyle = `rgba(250,248,244,${.5 * (1 - ph)})`; ctx.fillRect(x0 + Math.max(0, px) | 0, y0 + 2 + k, Math.min(10, W - Math.max(0, px)), 3); }
+      if ((G.trainV ?? 1) > .05) for (let k = 0; k < 4; k++) { const ph = (t * .5 + k / 4) % 1, px = W - ph * (W + 20); ctx.fillStyle = `rgba(250,248,244,${.5 * (1 - ph)})`; ctx.fillRect(x0 + Math.max(0, px) | 0, y0 + 2 + k, Math.min(10, W - Math.max(0, px)), 3); }
     };
     return r;
   };
   S.suitcase = () => sprite(26, 20, p => { const le = R('#7a4a2a', 8); blk(p, 1, 4, 24, 5, 10, le); p.rect(1, 11, 24, 1, le[2]); for (const x of [6, 19]) p.rect(x, 4, 2, 15, R('#4a2a18', 5)[2]); p.rect(11, 1, 4, 4, brass[4]); p.rect(12, 2, 2, 1, [40, 30, 20]); p.rect(2, 13, 6, 3, R('#ece2c8', 4)[3]); }, 13);
   S.hat = () => sprite(16, 10, p => { const h = R('#1a1618', 6); p.ell(8, 7, 7, 2, h, { v: .6 }); p.ell(8, 4.5, 4.4, 3.4, h, { spec: .8, clip: (x, y) => y < 7 }); });
+
+  /* ---------- Kanzlei: Briefbündel ---------- */
+  S.letters = () => sprite(18, 10, p => { // Ostrowskis Briefe, verschnürt, mit Tintenfleck
+    for (let k = 0; k < 4; k++) p.poly([[1 + k, 2 + k * .6], [15 + k * .4, 1 + k * .6], [16 + k * .4, 7 + k * .5], [2 + k, 8 + k * .5]], R('#ece2c8', 5), { v: .62 + k * .07 });
+    p.line(2, 5, 17, 4, R('#b08a5a', 4)[2]); p.line(9, 2, 10, 9, R('#b08a5a', 4)[2]); p.set(6, 7, [40, 34, 60]); p.set(7, 7, [40, 34, 60]);
+  }, 9);
+
+  /* ---------- Bahnhof Turzany: Wartesaal ---------- */
+  // Tapete: kaisergelber Kalkanstrich mit Wasserflecken über dunkelgrünem Lambris
+  A.PAPER.station = { base: '#cfae62', mot: '#a88a4a', pat: 'none', cornice: '#e6dcc0', fn: (p, w, h, top, br) => {
+    const g = rng(23); p.noise(.05, 7, 0, top, w, h - top);
+    for (let k = 0; k < 7; k++) { const x0 = g() * w | 0, len = 14 + g() * 30 | 0; for (let y = top; y < top + len; y++) for (let x = x0 - 2; x < x0 + 3 + (y - top) / 6; x++) { const c = p.get(x, y); if (c && g() < .8) p.set(x, y, G.shade(c, .9)); } }
+    p.rect(0, top + 22, w, 1, br[2]); // Malerstrich
+  } };
+  Object.assign(A.deco, {
+    fahrplan() { // Fahrplan der Lokalbahn, ein Zug am Tag
+      const w = 38, h = 30; return G.pix(w, h, p => {
+        p.rect(0, 0, w, h, (i, j) => p.rv(R('#3a2a20', 5), Math.min(i, j, w - 1 - i, h - 1 - j) === 0 ? .2 : .5, i, j));
+        p.rect(2, 2, w - 4, h - 4, (i, j) => p.rv(R('#efe6c8', 5), .82 - (j - 2) * .005, i, j));
+        G.PX.text(p, 'FAHRPLAN', 4, 4, [40, 34, 50], 1); p.rect(3, 10, w - 6, 1, [120, 100, 90]);
+        for (let y = 12; y < 22; y += 2) { p.rect(4, y, 9, 1, [90, 80, 80]); p.rect(17, y, 6, 1, [110, 96, 90]); p.rect(26, y, 8, 1, [110, 96, 90]); }
+        p.rect(3, 23, w - 6, 4, (i, j) => p.rv(R('#c84a3a', 4), .55, i, j)); p.rect(5, 24, w - 10, 1, [250, 230, 210]); // „Weiterfahrt: keine“
+      });
+    },
+    notice() { // Kundmachung, zweisprachig, mit Kohle beschmiert
+      const w = 22, h = 28; return G.pix(w, h, p => {
+        p.poly([[0, 1], [21, 0], [21, 27], [1, 27]], R('#e8dcb4', 5), { v: .75 });
+        p.rect(4, 2, 14, 3, [60, 50, 60]); p.ell(11, 7, 2, 2, R('#3a3a3a', 4), { v: .5 });
+        for (let y = 11; y < 18; y += 2) p.rect(3, y, 15 - (y % 3), 1, [120, 104, 96]);
+        p.line(3, 21, 17, 20, [30, 26, 30]); p.line(4, 23, 12, 24, [30, 26, 30]); p.line(13, 24, 18, 22, [30, 26, 30]); // Kohleschrift
+        p.set(1, 1, [150, 150, 150]); p.set(20, 1, [150, 150, 150]);
+      });
+    },
+    wallClock() { // runde Wanduhr, steht auf Viertel vor zwölf, Zeiger mit rotem Faden
+      const w = 18, h = 18; return G.pix(w, h, p => {
+        p.ell(9, 9, 8.5, 8.5, R('#4a3424', 6), { spec: .5 }); p.ell(9, 9, 6.5, 6.5, R('#f2ead4', 5), { v: .85 });
+        for (let k = 0; k < 12; k++) p.set(9 + Math.cos(k / 12 * 6.283) * 5.2, 9 + Math.sin(k / 12 * 6.283) * 5.2, [60, 50, 50]);
+        p.line(9, 9, 9, 4, [30, 26, 30]); p.line(9, 9, 5, 9, [30, 26, 30]); p.set(7, 6, [200, 40, 40]); p.set(8, 7, [200, 40, 40]); p.set(9, 9, [200, 160, 60]);
+      });
+    },
+  });
+  // Schalter: Holztresen mit Messinggitter
+  P.counter = o => {
+    const w = o.w * T, d = o.d * T, h = Math.round(1.05 * VH), wd = R('#5a3a26', 8);
+    return mk(w, d + h + 14, (p, X, Y) => {
+      shadow(p, X, Y + 14 + d + h - 8, w, 10, 70);
+      woodBlk(p, X, Y + 14, w, d, h, '#5a3a26', 3);
+      for (let x = X + 4; x < X + w - 12; x += 16) { p.rect(x, Y + 14 + d + 4, 12, h - 8, wd[2]); p.rect(x + 1, Y + 14 + d + 5, 10, h - 10, (i, j) => p.rv(wd, .5, i, j)); }
+      const gx = X + w - 30; p.rect(gx, Y + 2, 24, 14, null);
+      for (let i = 0; i < 24; i += 3) p.rect(gx + i, Y + 2, 1, 13, brass[3]); p.rect(gx, Y + 1, 24, 2, brass[5]); p.rect(gx + 7, Y + 9, 10, 6, R('#1a1418', 4)[1]); // Kassenfenster
+    });
+  };
+  // gusseiserner Ofen mit Rohr
+  S.stove = () => sprite(30, 54, p => { // Kanonenofen: Füße, bauchiger Körper mit Feuertür, Krone, Rohr
+    const ir = R('#3e383a', 8), br = R('#b07a3a', 5); p.ell(15, 51, 13, 3, [[20, 12, 10], [20, 12, 10]], { v: 0, alpha: 80 });
+    for (const x of [6, 24]) p.cap(x, 44, x + (x < 15 ? -1 : 1), 51, 1.4, 1.2, ir);
+    p.cap(15, 44, 15, 20, 11, 10, ir, { spec: .6, rim: .2 }); p.ell(15, 44, 11, 3, ir, { v: .3 });
+    p.rect(4, 26, 22, 2, br[3]); p.rect(4, 40, 22, 2, br[2]); // Messingringe
+    p.rect(10, 30, 10, 8, ir[1]); p.rect(11, 31, 8, 6, (i, j) => p.rv(R('#e8662a', 6), .55 + (j - 31) * .06 + ((i + j) % 3 === 0 ? .15 : 0), i, j)); p.rect(11, 31, 8, 1, ir[2]); for (let x = 12; x < 19; x += 2) p.rect(x, 31, 1, 6, ir[1]);
+    p.ell(15, 19, 9, 3, ir, { spec: .5 }); p.ell(15, 17, 6, 2.4, br, { spec: .8 }); p.rect(12, 0, 6, 16, (i, j) => p.rv(ir, i === 12 ? .62 : i === 17 ? .2 : .42, i, j)); p.rect(11, 6, 8, 2, ir[5]);
+  }, 15);
+  S.ledger = () => sprite(22, 10, p => { // aufgeschlagenes Frachtbuch
+    p.poly([[1, 3], [11, 2], [11, 9], [2, 9]], R('#f2ead4', 5), { v: .85 }); p.poly([[11, 2], [21, 3], [20, 9], [11, 9]], R('#ece2c8', 5), { v: .78 });
+    for (let y = 4; y < 9; y++) { p.line(3, y, 9, y - .2, [140, 124, 120]); p.line(13, y, 19, y + .1, [140, 124, 120]); } p.rect(10, 2, 2, 8, R('#6a2a24', 4)[2]);
+  }, 11);
+  S.morse = () => sprite(18, 12, p => { // Morseapparat mit Papierstreifen
+    blk(p, 2, 4, 12, 4, 4, R('#5a3a26', 6)); p.ell(6, 4, 2.4, 2, brass, { spec: 1 }); p.rect(9, 2, 4, 1, brass[4]); p.cap(12, 2, 14, 0, .6, .6, R('#2a2a2a', 4));
+    p.rect(13, 7, 5, 1, [240, 234, 214]); p.rect(15, 8, 3, 1, [240, 234, 214]);
+  }, 9);
 })();

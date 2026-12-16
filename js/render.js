@@ -26,7 +26,7 @@
   const glows = {}; const glowOf = col => glows[col] || (glows[col] = tint(glowC, col));
   const cache = {}; const C = (k, f) => cache[k] || (cache[k] = f());
 
-  const ip = o => ({ say: o.say, act: o.act, steps: o.steps, view: o.view, note: o.note, if: o.if, prio: o.prio });
+  const ip = o => ({ say: o.say, act: o.act, steps: o.steps, view: o.view, note: o.note, if: o.if, prio: o.prio, comp: o.comp });
   G.build = id => {
     const d = G.ROOMS[id], ext = !!d.ext, wallPx = ext ? 0 : Math.round((d.H || 3.2) * VH), FY = ext ? (d.top || 150) : wallPx, OX = ext ? (d.margin || SIDE) : SIDE;
     const W = d.W * T + OX * 2, H = FY + d.D * T + (ext ? (d.bottom || SOUTH) : SOUTH);
@@ -121,7 +121,7 @@
         if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
       }
-      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under), noGrass: !!o.noGrass, castH: o.castH });
+      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, castH: o.castH, tag: o.tag, show: o.show });
       room.items.push(it);
       if (o.say !== undefined || o.act || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], item: it }));
     }
@@ -155,7 +155,7 @@
     // Lichtflecken der Fenster auf dem Boden
     if (f.beams) for (const sh of room.shafts) { s.globalCompositeOperation = 'lighter'; s.fillStyle = 'rgba(255,200,130,.22)'; poly(s, sh.patch); s.fill(); s.globalCompositeOperation = 'source-over'; }
     // Tiefensortierte Liste
-    const list = room.items.concat(actors.map(a => ({ key: a.z + (a.keyOff || 0), actor: a })));
+    const list = room.items.filter(it => it.show === undefined || G.cond(it.show)).concat(actors.map(a => ({ key: a.z + (a.keyOff || 0), actor: a })));
     list.sort((a, b) => a.key - b.key);
     // Schatten
     if (f.shadows) {
@@ -206,7 +206,7 @@
     // Ausschnitt in die Ansicht
     vctx.fillStyle = BG; vctx.fillRect(0, 0, VW, VHT);
     // Schaukeln im fahrenden Zug
-    const rk = room.d.rock ? [Math.round(Math.sin(t * 7.3) * .5 + (Math.sin(t * 1.7) > .97 ? 1 : 0)), Math.round(Math.sin(t * 11.1) * .55 + Math.sin(t * 2.3) * .3)] : [0, 0];
+    const rv = G.trainV ?? 1, rk = room.d.rock && rv > .05 ? [Math.round((Math.sin(t * 7.3) * .5 + (Math.sin(t * 1.7) > .97 ? 1 : 0)) * Math.min(1, rv * 1.3)), Math.round((Math.sin(t * 11.1) * .55 + Math.sin(t * 2.3) * .3) * Math.min(1, rv * 1.3))] : [0, 0];
     vctx.drawImage(sc, -Math.round(cam.x) + rk[0], -Math.round(cam.y) + rk[1]);
     if (f.grade) { vctx.globalCompositeOperation = 'soft-light'; vctx.fillStyle = TM.grade; vctx.fillRect(0, 0, VW, VHT); vctx.globalCompositeOperation = 'source-over'; }
     // weicher Schein: verkleinerte Kopie weich vergrößert und aufgehellt

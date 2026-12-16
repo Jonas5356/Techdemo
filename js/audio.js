@@ -49,6 +49,7 @@
     for (let i = 0; i < 80; i++) noise(t + Math.random() * 8, .01, 4000, 1, .05 + Math.random() * .05);
   };
   A.whistle = () => { if (!ac) return; const t = t0(); for (const [s, d] of [[0, .35], [.45, .8]]) for (const f of [880, 1109, 1318]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f * .97, t + s); o.frequency.linearRampToValueAtTime(f, t + s + .08); env(g, t + s, .04, d, .035); o.connect(g); g.connect(out); o.start(t + s); o.stop(t + s + d + .1); } for (let i = 0; i < 10; i++) noise(t + 1.3 + i * .16, .07, 1800, 1, .08); };
+  A.brake = () => { if (!ac) return; const t = t0(); for (let i = 0; i < 3; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(2300 + i * 310, t); o.frequency.linearRampToValueAtTime(1500 + i * 200, t + 3.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.012, t + .4); g.gain.linearRampToValueAtTime(.008, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 3.4); o.connect(g); g.connect(out); o.start(t); o.stop(t + 3.5); } noise(t, 3.2, 900, .5, .05, out, 'lowpass'); };
   A.creak = () => { if (!ac) return; for (let i = 0; i < 4; i++) { const t = t0() + i * .42, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(180, t); o.frequency.linearRampToValueAtTime(140 + (i % 2) * 40, t + .2); env(g, t, .03, .2, .02); o.connect(g); g.connect(out); o.start(t); o.stop(t + .3); } };
   A.splash = () => { if (!ac) return; for (let i = 0; i < 8; i++) noise(t0() + i * .05 + Math.random() * .04, .12, 1500 + Math.random() * 2500, 1.2, .07); };
   A.purr = () => { if (!ac) return; for (let i = 0; i < 10; i++) noise(t0() + i * .16, .12, 90, 3, .4, out, 'lowpass'); };
@@ -63,7 +64,7 @@
       if (kind === 'out' && Math.random() < .35) { const f = 2600 + Math.random() * 1400, n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t + i * .12); o.frequency.exponentialRampToValueAtTime(f * (Math.random() < .5 ? 1.4 : .7), t + i * .12 + .08); env(g, t + i * .12, .01, .07, .025); o.connect(g); g.connect(ambGain); o.start(t + i * .12); o.stop(t + i * .12 + .12); } }
       if (kind === 'out' && Math.random() < .2) noise(t, 1.5, 500, .3, .03, ambGain, 'lowpass');
       if (kind === 'fire') for (let i = 0; i < 4; i++) noise(t + Math.random() * .5, .012, 1800 + Math.random() * 3000, 2, .06 + Math.random() * .08, ambGain);
-      if (kind === 'train') { noise(t, .035, 700, 3, .14, ambGain); noise(t + .16, .035, 620, 3, .11, ambGain); noise(t, .9, 120, .6, .05, ambGain, 'lowpass'); }
+      if (kind === 'train') { const v = G.trainV ?? 1; if (v < .05 || Math.random() > v + .15) return; noise(t, .035, 700, 3, .14, ambGain); noise(t + .16, .035, 620, 3, .11, ambGain); noise(t, .9, 120, .6, .05, ambGain, 'lowpass'); }
       if (kind === 'clock') { noise(t, .02, 3500, 6, .08, ambGain); noise(t + .5, .02, 2800, 6, .06, ambGain); }
       if (kind === 'in' && Math.random() < .08) { const f = 3000 + Math.random() * 800; tone(t, f, .06, .006, 'sine', ambGain); tone(t + .12, f * 1.1, .06, .005, 'sine', ambGain); }
     }, kind === 'clock' ? 1000 : 500);
