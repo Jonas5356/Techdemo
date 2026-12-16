@@ -129,5 +129,5 @@ class Pix {
 G.Pix = Pix;
 G.pix = (w, h, fn) => { const p = new Pix(w, h); fn(p); return p.canvas(); };
 // Schatten-Silhouette eines Sprites
-G.silhouette = c => { const [s, x] = G.cv(c.width, c.height); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); return s; };
+G.silhouette = c => { const [s, x] = G.cv(c.width, c.height); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#281c3c'; x.fillRect(0, 0, c.width, c.height); return s; };
 G.flipX = c => { const [s, x] = G.cv(c.width, c.height); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); return s; };

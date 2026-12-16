@@ -107,16 +107,23 @@
         it = { key: o.t === 'house' ? -1 : fz, c: pr.c, x, y, pr };
         if (o.t === 'stairs' || o.t === 'herd') it.shadow = o.t === 'stairs';
         if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y]); it.over = (ctx, t) => { for (const [px, py] of pts) for (let k = 0; k < 9; k++) { const ph = (t * .09 + k / 9) % 1, r = 2 + ph * 7; ctx.fillStyle = `rgba(246,242,240,${.55 * (1 - ph) * Math.min(1, ph * 6)})`; ctx.beginPath(); ctx.arc(Math.round(px + ph * 34 + Math.sin(t * .8 + k) * 2), Math.round(py - ph * 70), r, 0, 6.3); ctx.fill(); } }; }
+        if (pr.jet) { const j = pr.jet, jx = x + j.x, jy = y + j.y, by = y + j.bowl, wy = y + j.cy; it.over = (ctx, t) => {
+          ctx.fillStyle = 'rgba(232,246,255,.8)'; ctx.fillRect(Math.round(jx), Math.round(jy) - 7, 1, 7);
+          for (let k = 0; k < 12; k++) { const ph = (t * 1.5 + k / 12) % 1, dx = (k % 2 ? 1 : -1) * ph * 7, h = Math.sin(ph * Math.PI) * 6; ctx.fillStyle = `rgba(220,240,252,${.9 - ph * .5})`; ctx.fillRect(Math.round(jx + dx), Math.round(jy - 7 - h + ph * 14), 1, 1); }
+          for (let k = 0; k < 6; k++) { const ph = (t * 1.1 + k / 6) % 1; ctx.fillStyle = `rgba(206,232,246,${.75 * (1 - ph)})`; ctx.fillRect(Math.round(jx + (k - 2.5) * 4), Math.round(by + 2 + ph * 12), 1, 2); }
+          const rp = (t * .5) % 1; ctx.strokeStyle = `rgba(236,248,255,${.45 * (1 - rp)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(Math.round(jx) + .5, wy + 3.5, 8 + rp * j.rw * .75, 3 + rp * j.rd * .75, 0, 0, 6.3); ctx.stroke(); }; }
         if (pr.steam) { const px = x + pr.steam.x, py = y + pr.steam.y; it.over = (ctx, t) => { for (let k = 0; k < 5; k++) { const ph = (t * .45 + k / 5) % 1, yy = py - ph * 26, xx = px + Math.sin(t * 1.7 + k * 2.1 + ph * 5) * (1 + ph * 3); ctx.fillStyle = `rgba(255,252,246,${.42 * Math.sin(ph * Math.PI)})`; const r = 1 + ph * 2.5 | 0; ctx.fillRect(Math.round(xx - r / 2), Math.round(yy), r + 1, r); } }; }
         if (pr.pend) { const px = x + pr.pend.x, py = y + pr.pend.y, len = pr.pend.len; it.over = (ctx, t) => { const a = Math.sin(t * Math.PI) * .22, ex = px + Math.sin(a) * len, ey = py + Math.cos(a) * len; ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + .5, py); ctx.lineTo(ex + .5, ey); ctx.stroke(); ctx.fillStyle = '#e8c050'; ctx.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4); ctx.fillStyle = '#fff0b0'; ctx.fillRect(Math.round(ex) - 1, Math.round(ey) - 2, 1, 1); }; }
         if (pr.frames) { it.spin = 0; it.fi = 0; it.over = null; room.upd.push((t, dt) => { it.fi = (it.fi + dt * (1.2 + it.spin * 2)) % 12; it.spin *= Math.pow(.35, dt); it.c = pr.frames[it.fi | 0].c; }); }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
       }
+      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!o.drift, noGrass: !!o.noGrass, castH: o.castH });
       room.items.push(it);
       if (o.say !== undefined || o.act) room.inter.push({ rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], say: o.say, act: o.act, item: it });
     }
     for (const [x, y, z, c, i, dist] of d.lights || []) room.lights.push({ x: sx(x), y: sy(z) - y * VH, r: dist * 16, col: `rgba(${c >> 16},${c >> 8 & 255},${c & 255},`, on: true, k: i * .7, fire: true });
     room.wallFg = ext ? null : wallLayer(room);
+    if (d.compose) G.compose(room, b);
     for (const it of room.items) if (it.c && it.shadow !== false && (it.shadow || it.c.height > 44)) it.sil = G.silhouette(it.c);
     // Staub in Lichtstrahlen, Pollen draußen
     room.dust = [];

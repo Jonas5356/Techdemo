@@ -4,59 +4,76 @@
 (() => {
   const { T, VH, ramp: R, rng } = G, P = G.PROP, S = G.SPRITES, A = G.ART;
   const gold = R('#d0a040', 7), SH = [[30, 20, 40], [30, 20, 40]];
-  const sprite = (w, h, fn, ox, oy = 2) => { const p = new G.Pix(w, h); fn(p); p.inner(.9).outline(.3); return { c: p.canvas(), ox: ox ?? w / 2, oy, center: true }; };
-  const mk = (w, h, fn, pad = 2, top = 0) => { const p = new G.Pix(w + pad * 2, h + pad * 2 + top); fn(p, pad, pad + top); p.inner(.9).outline(.3); return { c: p.canvas(), ox: pad, oy: pad }; };
-  // Blattwerk: Büschel von dunkel innen nach hell oben links
+  const sprite = (w, h, fn, ox, oy = 2) => { const p = new G.Pix(w, h); fn(p); p.inner(.9).outline(.42, [26, 16, 34]); return { c: p.canvas(), ox: ox ?? w / 2, oy, center: true }; };
+  const mk = (w, h, fn, pad = 2, top = 0) => { const p = new G.Pix(w + pad * 2, h + pad * 2 + top); fn(p, pad, pad + top); p.inner(.9).outline(.42, [26, 16, 34]); return { c: p.canvas(), ox: pad, oy: pad }; };
+  // Ein Grün für alles Laub; Pflanzenarten unterscheiden sich nur in Helligkeit und Büschelgröße
+  const GR = G.GREEN = R('#56823c', 10, .82);
   const foliage = (p, cx, cy, rx, ry, base, n, seed, o = {}) => {
-    const g = rng(seed), r = R(base, 9);
+    const g = rng(seed), tone = o.tone || 0;
     for (let pass = 0; pass < 3; pass++) for (let k = 0; k < n; k++) {
-      const a = g() * Math.PI * 2, d = Math.sqrt(g()) * (1 - pass * .18), x = cx + Math.cos(a) * d * rx, y = cy + Math.sin(a) * d * ry;
-      const lit = -((x - cx) / rx) * .25 - ((y - cy) / ry) * .3;
-      p.ell(x, y, (o.blob || 3.2) * (1 - pass * .15) + g() * 1.4, (o.blob || 3.2) * .8 + g(), r, { amb: .3, bias: -.22 + pass * .17 + lit + (g() - .5) * .08, dith: .5 });
+      const a = g() * Math.PI * 2, d = Math.sqrt(g()) * (1 - pass * .2), x = cx + Math.cos(a) * d * rx, y = cy + Math.sin(a) * d * ry;
+      const lit = -((x - cx) / rx) * .22 - ((y - cy) / ry) * .34;
+      if (o.clip && !o.clip(x, y)) continue;
+      p.ell(x, y, (o.blob || 3.2) * (1 - pass * .15) + g() * 1.2, (o.blob || 3.2) * .78 + g() * .8, GR, { amb: .3, bias: -.24 + pass * .16 + lit + tone + (g() - .5) * .06, dith: .5, clip: o.clip });
     }
+    for (let k = 0; k < n / 5; k++) { const a = 3.6 + (g() - .5) * 1.6, d = .35 + g() * .5, x = cx + Math.cos(a) * d * rx, y = cy + Math.sin(a) * d * ry; if (p.a(x | 0, y | 0) && (!o.clip || o.clip(x, y))) { p.set(x, y, GR[8]); p.set(x + 1, y, GR[7]); } }
   };
+  const flower = (p, x, y, c) => { const r = R(c, 5); p.set(x, y, r[3]); p.set(x + 1, y, r[2]); p.set(x, y - 1, r[4]); };
 
   /* ---------- Boden der ganzen Szene ---------- */
   A.hofGround = (room) => {
     const { W, H } = room, ox = room.sx(0), fy = room.sy(0), p = new G.Pix(W, H), g = rng(11);
-    const lawn = R('#76ac3e', 9), mead = R('#8aae44', 9), dirt = R('#c09a66', 8), soil = R('#86583a', 8), water = R('#58a6d0', 8), sand = R('#c8b080', 7);
+    const lawn = R('#6e9e40', 9), mead = R('#84a648', 9), dirt = R('#b8946a', 8), soil = R('#7e5640', 8), water = R('#4e94b8', 8), sand = R('#bca880', 7), grv = R('#d0bea0', 8);
     const TX = x => (x - ox) / T, TZ = y => (y - fy) / T;
     const pond = (X, Z) => ((X - 21.3) / 2.5) ** 2 + ((Z - 6.7) / 2.05) ** 2 + Math.sin(X * 2.1 + Z) * .05;
+    const plaza = (X, Z) => ((X - 9) / 2.1) ** 2 + ((Z - 7.95) / 1.55) ** 2;
+    const gravel = (X, Z) => (X >= .7 && X <= 17.3 && Z >= 3 && Z <= 5.95) || (X >= 1.1 && X <= 16.9 && Z >= 5.9 && Z <= 10.15) || (X >= 8 && X <= 10 && Z >= 5.9 && Z <= 11.6) || plaza(X, Z) < 1;
     const region = (X, Z) => {
       if (pond(X, Z) < 1) return 'water'; if (pond(X, Z) < 1.18) return 'shore';
+      if (gravel(X, Z)) return 'gravel';
       if (Z > 11.45 && Z < 13.1) return 'road'; if (Z >= 13.1) return 'field';
-      if (X >= -.2 && X <= 18.2 && Z <= 11.2) return 'lawn'; return 'meadow';
+      if (X >= -.2 && X <= 18.2 && Z <= 11.2 && Z >= -.3) return 'lawn'; return 'meadow';
     };
     const reg = new Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const X = TX(x), Z = TZ(y), rg = reg[y * W + x] = region(X, Z); let c;
-      if (rg === 'lawn') c = p.rv(lawn, .5 + ((Math.floor((X + 100) / 1.5) % 2) ? .05 : -.03) + Math.sin(x * .05 + Math.sin(y * .07) * 2) * .035, x, y, .7);
+      if (rg === 'lawn') c = p.rv(lawn, .5 + Math.sin(x * .05 + Math.sin(y * .07) * 2) * .04, x, y, .7);
       else if (rg === 'meadow') c = p.rv(mead, .47 + Math.sin(x * .03 + Math.sin(y * .05) * 2) * .07 + Math.sin(y * .13 + x * .02) * .04, x, y, .8);
+      else if (rg === 'gravel') c = p.rv(grv, .55 + Math.sin(x * 1.3 + y * .7) * .03, x, y, .9);
       else if (rg === 'road') { const v = (Z - 11.45) / 1.65 + Math.sin(x * .05) * .02, rut = Math.min(Math.abs(v - .3), Math.abs(v - .72)), mid = Math.abs(v - .51) < .06 + Math.sin(x * .31) * .025; c = mid ? p.rv(mead, .4 + Math.sin(x * .9) * .05, x, y, .8) : p.rv(dirt, .58 - Math.max(0, .1 - rut) * 1.4 + Math.sin(x * .13 + Math.sin(y * .4)) * .03, x, y, .9); }
       else if (rg === 'field') { const row = (y - fy - 13.1 * T) % 12; c = p.rv(soil, .45 + (row < 3 ? -.12 : row < 5 ? .08 : 0) + Math.sin(x * .9 + y * .3) * .04, x, y, .7); }
       else if (rg === 'water') { const d = pond(X, Z); c = p.rv(water, .62 - d * .35 + (Z < 6.2 ? .1 : 0) + (Math.sin(x * .4 + y * 1.3) > .93 ? .25 : 0), x, y, .6); }
       else c = p.rv(sand, .55 + Math.sin(x * .8) * .05, x, y);
       p.set(x, y, c);
     }
-    const at = (x, y) => reg[(y | 0) * W + (x | 0)];
+    const at = (x, y) => reg[Math.max(0, Math.min(H - 1, y | 0)) * W + Math.max(0, Math.min(W - 1, x | 0))];
+    // Kiesel im Kies
+    for (let k = 0; k < W * H / 14; k++) { const x = g() * W, y = g() * H; if (at(x, y) !== 'gravel') continue; p.ell(x, y, .9 + g() * .7, .7 + g() * .4, grv, { amb: .5, bias: (g() - .5) * .35, dith: .2 }); }
+    // Randsteine zwischen Kies und Rasen
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { if (at(x, y) !== 'gravel') continue; const n = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)]; if (n.includes('lawn') || n.includes('meadow')) p.set(x, y, (x + y) % 3 ? grv[7] : grv[5]); }
     // Halme
-    for (let k = 0; k < W * H / 7; k++) { const x = g() * W | 0, y = g() * H | 0, rg = at(x, y); if (rg !== 'lawn' && rg !== 'meadow') continue; const r = rg === 'lawn' ? lawn : mead, v = .32 + g() * .5, len = rg === 'lawn' ? 3 : 4 + (g() * 3 | 0); for (let i = 0; i < len; i++) p.set(x + (rg === 'meadow' && i > 2 ? (g() < .5 ? -1 : 1) : 0), y - i, p.rv(r, v + i * .07, x, y)); }
-    // Kleeblätter und Gänseblümchen auf dem Rasen, Wildblumen auf der Wiese
+    for (let k = 0; k < W * H / 7; k++) { const x = g() * W | 0, y = g() * H | 0, rg = at(x, y); if (rg !== 'lawn' && rg !== 'meadow') continue; const r = rg === 'lawn' ? lawn : mead, v = .32 + g() * .5, len = rg === 'lawn' ? 3 : 4 + (g() * 3 | 0); for (let i = 0; i < len; i++) { if (at(x, y - i) === 'gravel') break; p.set(x + (rg === 'meadow' && i > 2 ? (g() < .5 ? -1 : 1) : 0), y - i, p.rv(r, v + i * .07, x, y)); } }
+    // Klee, Gänseblümchen, Wildblumen
     for (let k = 0; k < W * H / 160; k++) {
       const x = g() * W | 0, y = g() * H | 0, rg = at(x, y);
-      if (rg === 'lawn') { if (g() < .55) { for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 1]]) p.set(x + dx, y + dy, lawn[g() < .5 ? 3 : 4]); } else { p.set(x, y, [255, 255, 250]); p.set(x + 1, y, [255, 255, 250]); p.set(x - 1, y, [246, 236, 236]); p.set(x, y + 1, [246, 236, 236]); p.set(x, y - 1, [255, 255, 250]); p.set(x, y, g() < .3 ? [250, 210, 60] : [255, 255, 250]); } }
-      else if (rg === 'meadow') { const c = [[226, 50, 50], [80, 120, 230], [255, 255, 245], [250, 214, 50], [210, 110, 220]][g() * 5 | 0]; p.set(x, y + 1, mead[2]); p.set(x, y + 2, mead[2]); p.set(x, y, c); p.set(x + 1, y, G.shade(c, .8)); p.set(x, y - 1, G.shade(c, 1.15)); }
+      if (rg === 'lawn') { if (g() < .6) { for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 1]]) p.set(x + dx, y + dy, lawn[g() < .5 ? 3 : 4]); } else flower(p, x, y, '#f6f2ea'); }
+      else if (rg === 'meadow') { p.set(x, y + 1, mead[2]); p.set(x, y + 2, mead[2]); flower(p, x, y, ['#d0483e', '#4a66b8', '#f6f2ea', '#f0b83e', '#b080d0'][g() * 5 | 0]); }
     }
+    // Stauden am Fuß der Hecken (innen)
+    const border = (X0, Z0, X1, Z1) => { for (let k = 0; k < (X1 - X0) * (Z1 - Z0) * 30; k++) { const X = X0 + g() * (X1 - X0), Z = Z0 + g() * (Z1 - Z0), x = ox + X * T, y = fy + Z * T; if (at(x, y) !== 'lawn') continue; p.ell(x, y, 1.8, 1.4, GR, { amb: .4, bias: (g() - .5) * .2 }); if (g() < .35) flower(p, x | 0, (y | 0) - 1, ['#e47a94', '#f2b4c0', '#7a9ae0', '#fbf8f0', '#b080d0'][g() * 5 | 0]); } };
+    border(.7, 3.8, 1.1, 10.5); border(16.9, 3.8, 17.3, 10.5); border(.7, 10.15, 7.8, 10.5); border(10.2, 10.15, 17.3, 10.5);
     // Rüben in Reihen
     for (let y = Math.round(fy + 13.1 * T) + 4; y < H; y += 12) for (let x = 2 + (y % 5); x < W; x += 9 + (g() * 3 | 0)) {
-      const lf = R('#5aa83a', 7); for (const [dx, dy, rx2] of [[-3, -1, 2.6], [3, -1, 2.6], [0, -3, 2.8], [0, 0, 2.2]]) p.ell(x + dx, y + dy, rx2, 1.8, lf, { amb: .4, bias: (g() - .5) * .1 }); p.set(x, y + 1, [170, 50, 70]);
+      for (const [dx, dy, rx2] of [[-3, -1, 2.6], [3, -1, 2.6], [0, -3, 2.8], [0, 0, 2.2]]) p.ell(x + dx, y + dy, rx2, 1.8, GR, { amb: .4, bias: .05 + (g() - .5) * .1 }); p.set(x, y + 1, [170, 50, 70]);
     }
     // Randgras an Weg und Feld, Steine
-    for (let x = 0; x < W; x++) for (const zb of [11.45, 13.1]) { const y = Math.round(fy + zb * T); for (let i = 0; i < 2 + (Math.sin(x * 1.7) > .3 ? 2 : 0); i++) p.set(x, y + i * (zb > 12 ? -1 : 1) - (zb > 12 ? 0 : 1), mead[3 + (i % 2)]); }
+    for (let x = 0; x < W; x++) for (const zb of [11.45, 13.1]) { const y = Math.round(fy + zb * T); if (at(x, y + 2) === 'gravel' || at(x, y - 2) === 'gravel') continue; for (let i = 0; i < 2 + (Math.sin(x * 1.7) > .3 ? 2 : 0); i++) p.set(x, y + i * (zb > 12 ? -1 : 1) - (zb > 12 ? 0 : 1), mead[3 + (i % 2)]); }
     for (let k = 0; k < 60; k++) { const x = g() * W, y = g() * H, rg = at(x | 0, y | 0); if (rg === 'road' || rg === 'meadow') p.ell(x, y, 1.6 + g(), 1.2, R('#a8a090', 5), { spec: .4 }); }
+    // Fallobst unter den Apfelbäumen
+    for (const [X, Z] of [[-3.2, 5.2], [-5.1, 8.4], [-2.2, 10.1]]) for (let k = 0; k < 6; k++) p.ell(ox + (X + (g() - .5) * 2) * T, fy + (Z + .1 + g() * .5) * T, 1.5, 1.3, R('#d0483e', 5), { spec: 1 });
     // Seerosen und Schilfrand
-    for (const [X, Z] of [[20.2, 6.1], [22.6, 7.4], [21.1, 7.9], [22.1, 5.7]]) { const x = ox + X * T, y = fy + Z * T; p.ell(x, y, 4.2, 2.6, R('#4e9a3e', 6), { flat: true, rim: .1 }); p.set(x + 1, y - 1, [255, 230, 240]); p.set(x + 2, y - 1, [250, 160, 190]); p.set(x + 1, y - 2, [255, 245, 250]); }
-    for (let a = 0; a < 6.28; a += .04) { const x = ox + (21.3 + Math.cos(a) * 2.75) * T, y = fy + (6.7 + Math.sin(a) * 2.3) * T; if (Math.sin(a * 7) > .2) for (let i = 0; i < 6; i++) p.set(x + (i % 2), y - i, R('#6a9a3a', 6)[2 + (i % 3)]); }
+    for (const [X, Z] of [[20.2, 6.1], [22.6, 7.4], [21.1, 7.9], [22.1, 5.7]]) { const x = ox + X * T, y = fy + Z * T; p.ell(x, y, 4.2, 2.6, GR, { flat: true, rim: .1 }); flower(p, x + 1 | 0, y - 1 | 0, '#f2b4c0'); }
+    for (let a = 0; a < 6.28; a += .04) { const x = ox + (21.3 + Math.cos(a) * 2.75) * T, y = fy + (6.7 + Math.sin(a) * 2.3) * T; if (Math.sin(a * 7) > .2) for (let i = 0; i < 6; i++) p.set(x + (i % 2), y - i, GR[3 + (i % 3)]); }
     return p.canvas();
   };
   // Kiesweg mit Randsteinen und Radspuren
@@ -75,26 +92,24 @@
     p.ell(66, 165, 34, 7, SH, { v: 0, alpha: 70 });
     p.poly([[58, 166], [74, 166], [71, 110], [61, 110]], bark, { sh: (x, y, u) => .45 - u * .2 + (Math.sin(y * .6 + x) > .7 ? -.12 : 0), rim: .15 });
     for (const [x2, y2] of [[34, 70], [98, 66], [66, 50]]) p.cap(66, 118, x2, y2, 4, 2, bark);
-    foliage(p, 66, 66, 60, 52, seed % 2 ? '#4e8a3a' : '#5a9440', 260, seed, { blob: 4.2 });
-    for (let k = 0; k < 24; k++) { const a = g() * 6.28, d = .3 + g() * .55; p.ell(66 + Math.cos(a) * d * 50, 56 + Math.sin(a) * d * 40, 1.6, 1.2, R('#b8d860', 5), { v: .75 }); }
-  }, 66);
+    for (const [dx, dy, r1, r2, t] of [[-22, 6, 36, 34, -.04], [24, 4, 36, 34, -.02], [0, -18, 42, 34, .04], [0, 22, 46, 28, -.08]]) foliage(p, 66 + dx, 66 + dy, r1, r2, '', 70, seed * 7 + dx, { blob: 4, tone: t + (seed % 2 ? -.03 : 0) });
+      }, 66);
   S.appleTree = (seed = 1) => sprite(86, 104, p => {
     const g = rng(seed), bark = R('#7a5a44', 7);
     p.ell(43, 100, 24, 5, SH, { v: 0, alpha: 70 });
     p.cap(43, 100, 42, 58, 4, 3, bark); p.cap(42, 66, 28, 48, 2, 1.4, bark); p.cap(42, 62, 60, 46, 2, 1.4, bark);
-    foliage(p, 43, 42, 38, 32, '#64a040', 130, seed + 3, { blob: 3.6 });
-    for (let k = 0; k < 22; k++) { const a = g() * 6.28, d = Math.sqrt(g()) * .9, x = 43 + Math.cos(a) * d * 34, y = 44 + Math.sin(a) * d * 28; p.ell(x, y, 1.8, 1.8, R(g() < .7 ? '#d83a30' : '#e8c040', 5), { spec: 1.2 }); }
-    for (let k = 0; k < 4; k++) p.ell(30 + g() * 26, 96 + g() * 4, 1.6, 1.4, R('#d83a30', 5), { spec: 1 });
+    foliage(p, 43, 42, 38, 32, '', 130, seed + 3, { blob: 3.4, tone: .04 });
+    for (let k = 0; k < 22; k++) { const a = g() * 6.28, d = Math.sqrt(g()) * .9, x = 43 + Math.cos(a) * d * 34, y = 44 + Math.sin(a) * d * 28; p.ell(x, y, 1.6, 1.6, R(g() < .7 ? '#d0483e' : '#f0b83e', 5), { spec: 1.2 }); }
   }, 43);
   S.willow = () => sprite(120, 140, p => {
-    const g = rng(4), bark = R('#6a5848', 7), lf = R('#8ab84a', 8);
+    const g = rng(4), bark = R('#6a5848', 7), lf = GR;
     p.ell(60, 135, 34, 6, SH, { v: 0, alpha: 60 });
     p.cap(60, 136, 58, 70, 5, 3, bark); p.cap(58, 80, 40, 52, 2, 1.5, bark); p.cap(58, 76, 80, 50, 2, 1.5, bark);
-    foliage(p, 60, 50, 46, 30, '#7aae48', 110, 9);
+    foliage(p, 60, 50, 46, 30, '', 110, 9, { tone: .08 });
     for (let k = 0; k < 70; k++) { const x = 14 + g() * 92, y0 = 30 + g() * 30, len = 50 + g() * 50 - Math.abs(x - 60) * .3; for (let i = 0; i < len; i++) { const y = y0 + i; if (y > 132) break; p.set(x + Math.sin(i * .08 + k) * 1.5, y, p.rv(lf, .65 - i / len * .35 + (k % 3) * .05, x | 0, y | 0)); } }
   }, 60);
   S.reeds = (seed = 1) => sprite(26, 34, p => {
-    const g = rng(seed), r = R('#6a9a3a', 7);
+    const g = rng(seed), r = GR;
     for (let k = 0; k < 14; k++) { const x = 4 + g() * 18, h = 14 + g() * 16, lean = (g() - .5) * 6; p.line(x, 32, x + lean, 32 - h, r[2 + (k % 4)]); if (k % 4 === 0) p.cap(x + lean, 32 - h + 2, x + lean, 32 - h + 7, 1.4, 1.4, R('#7a4a2a', 5)); }
   }, 13);
   S.swan = () => sprite(26, 22, p => {
@@ -107,7 +122,7 @@
     const pot = R('#c8663a', 7);
     p.ell(11, 41, 10, 3, SH, { v: 0, alpha: 80 });
     p.poly([[3, 30], [19, 30], [17, 42], [5, 42]], pot, { sh: 'cyl', rim: .12 }); p.rect(2, 29, 18, 3, (i, j) => p.rv(pot, .8 - (j - 29) * .2, i, j));
-    p.poly([[11, 2], [19, 28], [3, 28]], R('#3e7a34', 8), { sh: (x, y, u, t) => .35 + (1 - t) * .2 - u * .2 + (Math.sin(x * 2.3 + y * 1.7) > .6 ? .12 : 0), rim: .12 });
+    const cone = (x, y) => y > 2 && y < 29 && Math.abs(x - 11) < (y - 2) * .32 + .5; foliage(p, 11, 16, 8, 14, '', 40, 3, { blob: 2, tone: -.04, clip: cone });
     p.ell(11, 2, 2, 2, gold, { spec: 1 });
   }, 11);
   S.gatepost = () => sprite(26, 74, p => {
@@ -116,8 +131,8 @@
     p.rect(4, 30, 18, 42, (i, j) => p.rv(st, .55 + (i === 4 ? .25 : i === 21 ? -.25 : 0) + ((j - 30) % 10 === 0 ? -.15 : 0), i, j));
     p.rect(2, 26, 22, 5, (i, j) => p.rv(st, .85 - (j - 26) * .12, i, j));
     p.poly([[6, 25], [20, 25], [17, 14], [9, 14]], urn, { sh: 'cyl', rim: .12 }); p.rect(7, 12, 12, 2, urn[5]);
-    const g = rng(5); for (let k = 0; k < 14; k++) p.ell(5 + g() * 16, 4 + g() * 10, 1.8, 1.6, g() < .55 ? fl : R('#4e8a3a', 5), { spec: .5 });
-    for (let k = 0; k < 4; k++) p.line(6 + k * 4, 14, 4 + k * 5, 20 + k, R('#4e8a3a', 5)[2]);
+    foliage(p, 13, 9, 9, 6, '', 14, 5, { blob: 2 }); const g = rng(5); for (let k = 0; k < 10; k++) p.ell(5 + g() * 16, 4 + g() * 9, 1.5, 1.4, fl, { spec: .5 });
+    for (let k = 0; k < 4; k++) p.line(6 + k * 4, 14, 4 + k * 5, 20 + k, GR[3]);
   }, 13);
   S.gateWing = (flip) => sprite(30, 40, p => {
     const ir = R('#2e3436', 6);
@@ -135,7 +150,7 @@
     p.poly([[13, 11], [18, 6], [18, 11]], br, { v: .85 });
   }, 13);
   S.trellis = () => sprite(70, 72, p => {
-    const wd = R('#f4ecdc', 6), lf = R('#4e8a3a', 7), g = rng(21);
+    const wd = R('#f4ecdc', 6), lf = GR, g = rng(21);
     p.poly([[4, 70], [4, 24], [10, 12], [35, 4], [60, 12], [66, 24], [66, 70], [60, 70], [60, 26], [55, 17], [35, 11], [15, 17], [10, 26], [10, 70]], wd, { sh: (x, y) => .7 + Math.sin(x * .2) * .05, rim: .15 });
     for (let x = 14; x < 58; x += 7) p.line(x, 18 - Math.abs(x - 35) * -.0, x, 56, wd[2]);
     for (let y = 26; y < 58; y += 7) p.line(11, y, 59, y, wd[2]);
@@ -180,14 +195,74 @@
   };
   const oldHedge = P.hedge;
   P.hedge = o => {
-    const w = o.w * T, d = o.d * T, h = Math.round((o.h || 1.1) * VH), g = rng(w * 3 + d), r = R('#3e7a30', 9);
+    const w = o.w * T, d = o.d * T, h = Math.round((o.h || 1.1) * VH), g = rng(w * 3 + d);
     return mk(w, d + h, (p, X, Y) => {
-      p.rect(X, Y + d, w, h, (i, j) => p.rv(r, .3 + Math.sin(i * .5) * .04 - (j - Y - d) / h * .12, i, j));
-      p.rect(X, Y, w, d, (i, j) => p.rv(r, .62 + Math.sin(i * .3 + j * .5) * .04, i, j));
-      for (let k = 0; k < w * (d + h) / 6; k++) { const x = X + g() * w, y = Y + g() * (d + h), top = y < Y + d; p.ell(x, y + (top ? 0 : 1), 1.7 + g(), 1.3 + g() * .6, r, { amb: .35, bias: (top ? .12 : -.14) + (g() - .5) * .1, dith: .5 }); }
-      for (let x = X; x < X + w; x++) { p.set(x, Y - 1 + (Math.sin(x * 1.3) > .5 ? 1 : 0), r[7]); p.set(x, Y + d, r[6]); }
+      p.rect(X, Y + d, w, h, (i, j) => p.rv(GR, .28 + Math.sin(i * .5) * .03 - (j - Y - d) / h * .14, i, j));
+      p.rect(X, Y, w, d, (i, j) => p.rv(GR, .56 + Math.sin(i * .3 + j * .5) * .03 - (i - X) / Math.max(w, 1) * .06, i, j));
+      for (let k = 0; k < w * (d + h) / 5; k++) { const x = X + g() * w, y = Y + g() * (d + h), top = y < Y + d; p.ell(x, y + (top ? 0 : 1), 1.5 + g() * .8, 1.2 + g() * .5, GR, { amb: .35, bias: (top ? .08 - (y - Y) / Math.max(d, 1) * .06 : -.2) + (g() - .5) * .08, dith: .5 }); }
+      for (let x = X; x < X + w; x++) { p.set(x, Y + (Math.sin(x * 1.3) > .5 ? 1 : 0), GR[8]); p.set(x, Y + d, GR[6]); }
     });
   };
+  // Beet vor der Fassade
+  P.bed = o => { const w = o.w * T, d = o.d * T, h = 6, g = rng(w), st = R('#c8c0b0', 7); return mk(w, d + h, (p, X, Y) => { blk(p, X, Y, w, d, h, st); p.rect(X + 2, Y + 1, w - 4, d - 2, (i, j) => p.rv(R('#7e5640', 6), .4, i, j)); for (let k = 0; k < w * d / 7; k++) p.ell(X + 3 + g() * (w - 6), Y + 1 + g() * (d - 3), 2, 1.6, GR, { amb: .4, bias: (g() - .5) * .2 }); for (let k = 0; k < w * d / 20; k++) { const x = X + 3 + g() * (w - 6), y = Y + g() * (d - 4); p.ell(x, y, 1.6, 1.5, R(['#d0483e', '#f0b83e', '#fbf8f0', '#b080d0', '#e47a94'][g() * 5 | 0], 5), { spec: .5 }); } }); };
+  const blk = (p, x, y, w, td, fh, r) => { p.rect(x, y, w, td, (i, j) => p.rv(r, .78 + (j === y ? .1 : 0), i, j)); p.rect(x, y + td, w, fh, (i, j) => p.rv(r, .45 - (j - y - td) / fh * .12, i, j)); };
+
+  /* ---------- Barockgarten ---------- */
+  // Broderieparterre: Buchsranken auf farbigem Splitt, Einfassung aus niedrigem Buchs
+  P.parterre = o => {
+    const w = Math.round(o.w * T), d = Math.round(o.d * T), g = rng(o.v === 'r' ? 5 : 3), fill = R(o.v === 'r' ? '#d0c4a6' : '#b47e5c', 6);
+    return mk(w, d + 3, (p, X, Y) => {
+      p.rect(X, Y, w, d + 3, (i, j) => p.rv(fill, .5 + Math.sin(i * 1.7 + j * 1.1) * .06 + (g() - .5) * .08, i, j, .9));
+      const box = (x, y) => { p.ell(x, y, 2, 1.6, GR, { amb: .4, bias: -.06 + (g() - .5) * .08, dith: .5 }); };
+      const cx = X + w / 2, cy = Y + d / 2;
+      // Einfassung
+      for (let x = X; x <= X + w; x += 1.5) { box(x, Y + 1); box(x, Y + d); }
+      for (let y = Y; y <= Y + d; y += 1.5) { box(X + 1, y); box(X + w - 1, y); }
+      // Ranken, spiegelsymmetrisch in allen vier Vierteln
+      const curl = (sx, sy) => { for (let t = 0; t < 1; t += .012) { const a = t * Math.PI * 2.6, r2 = (1 - t * .75) * Math.min(w, d) * .24; const x = cx + sx * (w * .22 + Math.cos(a) * r2 * 1.3), y = cy + sy * (d * .2 + Math.sin(a) * r2 * .9); box(x, y); } };
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) curl(sx, sy);
+      for (let t = -1; t <= 1; t += .02) { box(cx + t * w * .4, cy); }
+      // Blumen in den Ranken
+      for (let k = 0; k < w * d / 40; k++) { const x = X + 6 + g() * (w - 12), y = Y + 6 + g() * (d - 12); if (Math.abs(x - cx) < 10 && Math.abs(y - cy) < 10) continue; p.ell(x, y, 1.3, 1.2, R(o.v === 'r' ? ['#e47a94', '#b080d0'][k % 2] : ['#f6e0a0', '#fbf8f0'][k % 2], 5), { spec: .5 }); }
+      // Mittelrund für die Figur
+      p.ell(cx, cy, 11, 7, fill, { flat: true, v: .75 }); for (let a = 0; a < 6.28; a += .2) box(cx + Math.cos(a) * 11, cy + Math.sin(a) * 7);
+    });
+  };
+  // Springbrunnen: Steinbecken mit Schale, Wasserstrahl wird zur Laufzeit gezeichnet
+  P.fountain = o => {
+    const w = Math.round(o.w * T), d = Math.round(o.d * T), st = R('#d8d0c0', 7), wt = R('#4e94b8', 7), top = 30;
+    const r = mk(w, d + top + 6, (p, X, Y) => {
+      const cx = X + w / 2, cy = Y + top + d / 2;
+      p.ell(cx, cy + 4, w / 2, d / 2, st, { flat: true, v: .4 });
+      p.pid++; for (let x = X; x < X + w; x++) { const u = (x + .5 - cx) / (w / 2); if (Math.abs(u) >= 1) continue; const yb = cy + Math.sqrt(1 - u * u) * d / 2; for (let y = Math.floor(cy); y < yb + 5; y++) p.set(x, y, p.rv(st, .5 - u * .15 - Math.max(0, y - yb) * .05, x, y)); }
+      p.ell(cx, cy, w / 2, d / 2, st, { flat: true, rim: .2, v: .78 });
+      p.ell(cx, cy, w / 2 - 4, d / 2 - 3, wt, { flat: true, v: .55 });
+      for (let k = 0; k < 18; k++) { const a = k / 18 * 6.28, x = cx + Math.cos(a) * (w / 2 - 9), y = cy + Math.sin(a) * (d / 2 - 6); p.set(x, y, wt[6]); }
+      for (const [dx, dy] of [[-14, 2], [12, -3], [6, 6]]) p.ell(cx + dx, cy + dy, 2.6, 1.4, GR, { flat: true });
+      // Säule, Schale, Fisch
+      p.poly([[cx - 4, cy + 2], [cx + 4, cy + 2], [cx + 3, cy - 14], [cx - 3, cy - 14]], st, { sh: 'cyl', rim: .12 });
+      p.ell(cx, cy - 16, 12, 4, st, { v: .62, rim: .2 }); p.ell(cx, cy - 17, 10, 3, wt, { flat: true, v: .65 });
+      p.ell(cx, cy - 15, 11, 2.4, st, { v: .4, clip: (x, y) => y > cy - 16 });
+      p.ell(cx, cy - 22, 3, 4, R('#8aa0a0', 6), { spec: .8, rim: .15 }); p.poly([[cx - 2, cy - 26], [cx + 2, cy - 26], [cx, cy - 29]], R('#8aa0a0', 6), { v: .6 });
+    });
+    r.jet = { x: 2 + w / 2, y: 2 + top + d / 2 - 29, bowl: 2 + top + d / 2 - 17, cy: 2 + top + d / 2, rw: w / 2 - 6, rd: d / 2 - 4 };
+    return r;
+  };
+  S.kugelbaum = (seed = 1) => sprite(40, 70, p => {
+    const bark = R('#7a5a44', 7);
+    p.ell(20, 67, 10, 2.6, SH, { v: 0, alpha: 80 });
+    p.cap(20, 68, 20, 34, 2.4, 2, bark);
+    foliage(p, 20, 20, 17, 17, '', 70, seed * 13, { blob: 2.8 });
+  }, 20);
+  S.putto = () => sprite(28, 54, p => {
+    const st = R('#ddd6c8', 7);
+    p.ell(14, 51, 12, 3, SH, { v: 0, alpha: 80 });
+    p.rect(5, 34, 18, 18, (i, j) => p.rv(st, .55 + (i === 5 ? .25 : i === 22 ? -.25 : 0) + ((j - 34) % 9 === 0 ? -.12 : 0), i, j)); p.rect(3, 32, 22, 3, (i, j) => p.rv(st, .85 - (j - 32) * .15, i, j));
+    for (const s of [-1, 1]) p.ell(14 + s * 7, 15, 5, 3, st, { rim: .12, bias: -.05 });
+    p.ell(14, 24, 5.5, 7, st, { rim: .1 }); p.ell(14, 12, 4.6, 4.4, st, { rim: .1, spec: .3 }); p.ell(13, 8.6, 4, 2, st, { v: .8 });
+    for (const s of [-1, 1]) p.cap(14 + s * 3, 29, 14 + s * 4, 32, 2, 1.8, st);
+    p.cap(18, 21, 22, 18, 1.4, 1.2, st); p.ell(23, 17, 2.4, 2, R('#a8a090', 6), { spec: .6 }); for (let i = 0; i < 4; i++) p.set(24 + i, 16 + i * 2, [150, 200, 220]);
+  }, 14);
 
   /* ---------- Herrenhaus ---------- */
   P.house = o => {

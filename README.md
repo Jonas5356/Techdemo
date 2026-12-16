@@ -22,6 +22,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_room.js` | Böden, Wände, Teppiche, Wandschmuck |
 | `js/art_props.js` | Möbel und Requisiten in 3/4-Sicht |
 | `js/art_garden.js` | Garten und Kulisse vor dem Haus, Fassade, Bäume, Gartenschmuck |
+| `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild |
 | `js/rooms.js` | Räume, Bewohner und alle Texte |
 | `js/render.js` | Raumaufbau, Tiefensortierung, Lichtkarte, Lichtstrahlen, Staub |
 | `js/game.js` | Steuerung, Kollision, Bewohner, Dialoge, Spielschleife |
