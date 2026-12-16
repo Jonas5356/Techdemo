@@ -45,7 +45,7 @@
     }
     for (const [x, z, w, dd] of d.paths || []) { if (d.ground) b.drawImage(G.ART.gravelEdge(w * T, dd * T, x * 7 + z, w > dd), sx(x) - 2, sy(z) - 2); else b.drawImage(G.ART.gravel(w * T, dd * T, x * 7 + z), sx(x), sy(z)); }
     // Teppiche
-    for (const o of d.obj) if (o.t === 'rug') { b.drawImage(C('rug' + id + o.x, () => G.ART.rug(o.w, o.d, o.pal, o.w * 3)), sx(o.x), sy(o.z)); }
+    for (const o of d.obj) if (o.t === 'rug') { b.fillStyle = 'rgba(40,24,40,.32)'; b.fillRect(sx(o.x) + 1, sy(o.z + o.d), o.w * T, 2); b.fillRect(sx(o.x + o.w), sy(o.z) + 1, 1, o.d * T + 1); b.drawImage(C('rug' + id + o.x, () => G.ART.rug(o.w, o.d, o.pal, o.w * 3)), sx(o.x), sy(o.z)); }
     // Wandschmuck (Nordwand bzw. Fassade)
     for (const o of d.deco || []) {
       const c = C('deco' + o.s + (o.v || ''), () => G.ART.deco[o.s](o.v)), wz = o.wz || 0;
@@ -117,13 +117,13 @@
         if (pr.frames) { it.spin = 0; it.fi = 0; it.over = null; room.upd.push((t, dt) => { it.fi = (it.fi + dt * (1.2 + it.spin * 2)) % 12; it.spin *= Math.pow(.35, dt); it.c = pr.frames[it.fi | 0].c; }); }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
       }
-      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!o.drift, noGrass: !!o.noGrass, castH: o.castH });
+      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames), noGrass: !!o.noGrass, castH: o.castH });
       room.items.push(it);
       if (o.say !== undefined || o.act) room.inter.push({ rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], say: o.say, act: o.act, item: it });
     }
     for (const [x, y, z, c, i, dist] of d.lights || []) room.lights.push({ x: sx(x), y: sy(z) - y * VH, r: dist * 16, col: `rgba(${c >> 16},${c >> 8 & 255},${c & 255},`, on: true, k: i * .7, fire: true });
     room.wallFg = ext ? null : wallLayer(room);
-    if (d.compose) G.compose(room, b);
+    if (d.compose ?? !ext) { G.compose(room, b); if (room.wallFg) G.palCanvas(room.wallFg); }
     for (const it of room.items) if (it.c && it.shadow !== false && (it.shadow || it.c.height > 44)) it.sil = G.silhouette(it.c);
     // Staub in Lichtstrahlen, Pollen draußen
     room.dust = [];

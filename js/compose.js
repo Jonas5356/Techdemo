@@ -3,7 +3,7 @@
    1. gemeinsame Schlagschatten aus einer Sonnenrichtung, ohne doppelte Verdunklung
    2. Kontaktschatten, wo Objekte den Boden berühren
    3. Grashalme, die über Sockel und Stämme wachsen
-   4. Dunst über der Kulisse außerhalb des Spielbereichs
+   4. Dunst über der Kulisse außerhalb des Spielbereichs (nur außen), innen stattdessen Halbschatten und Wandverdunklung
    5. eine gemeinsame Palette für alles, mit geordnetem Dithering
    Danach werden aus dem fertigen Bild wieder Ausschnitte für die Tiefensortierung geschnitten. */
 (() => {
@@ -17,7 +17,11 @@
     '22324a 2c4a66 3a6684 528aa4 7cb0c0 b4d8dc ' +
     'a02a36 d0483e e8824a f0b83e f6e0a0 e47a94 f2b4c0 8a4aa0 b080d0 4a66b8 7a9ae0 fbf8f0 ' +
     '2a4a3c 3c6a50 5a8c66 ' +
-    '42302a 5e3e28 845830').split(' ').map(h => G.hex('#' + h));
+    '42302a 5e3e28 845830 ' +
+    // Innenräume: Parkett, Teppichrot, Rosé, Fliesenblau, Kachelgrün
+    '36150e 511414 6d2410 7b3f1a 87341b 9c3418 ac4a23 d04820 c8782b d69f7b edc891 ' +
+    '611017 700f1c 7f1923 9b1e16 5f1b28 bc495d 8f5859 c27e82 ' +
+    '314a83 3275cc 5d7daf a9bbaa 479357 a56135 a06b6f c49766 322f62 6c85a5 df8117').split(' ').map(h => G.hex('#' + h));
   G.PAL = PAL;
   const cache = new Map();
   const nearest = (r, g, b) => {
@@ -47,7 +51,7 @@
     const ground = o => o < 0 || items[o].low;
     const mul = (p, f) => { D[p] *= f[0]; D[p + 1] *= f[1]; D[p + 2] *= f[2]; };
     // 2. Schlagschatten: eine Sonne, ein Schattenton, keine Überlagerung
-    const k = room.d.ext ? -.75 : -.45, q = room.d.ext ? -.32 : -.22, SHC = [.64, .62, .76];
+    const ext = !!room.d.ext, k = ext ? -.75 : -.45, q = ext ? -.32 : -.22, SHC = ext ? [.64, .62, .76] : [.7, .66, .78];
     const [tc, tx] = G.cv(8, 8);
     items.forEach((it, idx) => {
       if (it.low || it.shadow === false || it.c.height < 24) return;
@@ -61,6 +65,21 @@
         shd[pi] = 1; mul(pi * 4, SHC);
       }
     });
+    if (!ext) {
+      // Innen: weicher Halbschatten am Rand, im Schachbrett gerastert
+      const half = SHC.map(f => (1 + f) / 2);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const pi = y * W + x; if (shd[pi] || !ground(own[pi]) || (x + y) & 1) continue;
+        if (shd[pi - 1] === 1 || shd[pi + 1] === 1 || shd[pi - W] === 1 || shd[pi + W] === 1) { shd[pi] = 2; mul(pi * 4, half); }
+      }
+      // Möbel an der Rückwand verdunkeln die Tapete rundum ein wenig
+      const FY = room.FY;
+      for (let y = 0; y < FY; y++) for (let x = 1; x < W - 1; x++) {
+        const pi = y * W + x; if (!ground(own[pi])) continue; let dmin = 9;
+        for (let r = 1; r <= 5 && dmin > r; r++) if (!ground(own[pi - r] ?? -1) || !ground(own[pi + r] ?? -1) || (y + r < FY && !ground(own[pi + r * W]))) dmin = r;
+        if (dmin < 9) { const f = 1 - .2 * (1 - (dmin - 1) / 5); mul(pi * 4, [f, f * .98, f * 1.02]); }
+      }
+    }
     // 3. Kontaktschatten: Boden direkt neben und unter Objekten etwas dunkler
     const solidAt = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !ground(own[y * W + x]);
     for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) {
@@ -70,14 +89,14 @@
     }
     // 4. Grashalme vor Sockeln und Stämmen
     const g = G.rng(77);
-    for (let y = 2; y < H - 1; y++) for (let x = 0; x < W; x++) {
+    if (ext) for (let y = 2; y < H - 1; y++) for (let x = 0; x < W; x++) {
       const o = own[y * W + x]; if (ground(o) || items[o].noGrass) continue; const below = (y + 1) * W + x; if (!ground(own[below])) continue;
       const bi = below * 4; if (!(D[bi + 1] > D[bi] * 1.05 && D[bi + 1] > D[bi + 2] * 1.15)) continue; if (g() > .55) continue;
       const len = 1 + (g() * 3 | 0); for (let i = 0; i < len; i++) { const p = ((y - i) * W + x) * 4, f = .95 + i * .1; D[p] = Math.min(255, D[bi] * f); D[p + 1] = Math.min(255, D[bi + 1] * f); D[p + 2] = Math.min(255, D[bi + 2] * f); }
     }
     // 5. Dunst über der Kulisse
     const HZ = [236, 230, 214], ox = room.sx(0), fy0 = room.sy(0), bnd = room.d.play || [0, 0, room.d.W, room.d.D];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (room.d.play) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const pi = y * W + x, o = own[pi]; let a;
       if (o >= 0 && !items[o].low) a = items[o].far ? .1 : 0;
       else { const X = (x - ox) / T, Z = (y - fy0) / T; a = Math.max(0, Math.min(1, Math.max(bnd[0] - X, X - bnd[2], Z - bnd[3], bnd[1] - Z) / 1.2)) * .13; }
@@ -88,7 +107,7 @@
     G.palMap(D, W, H);
     b.putImageData(img, 0, 0);
     // 7. Ausschnitte für die Tiefensortierung; flache und hintere Objekte brauchen keinen
-    const minZ = (room.d.play || [0, 3])[1] + .2, keep = [];
+    const minZ = room.d.play ? room.d.play[1] + .2 : -1e9, keep = [];
     items.forEach((it, idx) => {
       const cut = !it.low && it.key > minZ;
       if (cut) {
@@ -97,7 +116,7 @@
         cx.putImageData(im, 0, 0); keep.push(Object.assign(it, { c, shadow: false, sil: null }));
       } else if (it.over) keep.push(Object.assign(it, { c: null, sil: null }));
     });
-    for (const it of all) if (it.dyn) { if (it.c) G.palCanvas(it.c); keep.push(it); } else if (!it.c && it.over && !keep.includes(it)) keep.push(it);
+    for (const it of all) if (it.dyn) { for (const f of it.pr?.frames || []) if (!f.pal) { G.palCanvas(f.c); f.pal = 1; } if (it.c && !it.pr?.frames) G.palCanvas(it.c); keep.push(it); } else if (!it.c && it.over && !keep.includes(it)) keep.push(it);
     room.items = keep;
   };
 })();
