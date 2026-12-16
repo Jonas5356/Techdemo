@@ -1,0 +1,192 @@
+# Das Tal der Tycha – Exposé
+
+Arbeitstitel. Ein Erkundungsspiel mit Grusel im Pixel-Art-Stil der Techdemo. Es gibt keine Kämpfe; der Horror entsteht durch Stimmung, Andeutung und Dinge, die nicht stimmen. Stand: Entwurf zur Abstimmung, alles darf noch geändert werden.
+
+## Kurzfassung
+
+Herbst 1900. Graf Teodor Wyszomirski, ostgalizischer Adliger, mit Erdöl reich geworden und seit dreißig Jahren in Wien zu Hause, erbt von einem Großonkel, den er nie gesehen hat, ein Gut in einem abgelegenen Seitental der Gorgany, den Ostbeskiden. Er schickt seinen Verwalter Anton Hollerer hin: Das Gut soll begutachtet, geschätzt und am besten an eine Ölgesellschaft verkauft werden.
+
+Hollerer spricht weder Polnisch noch Ruthenisch und ist auf den Gutsverwalter Feliks Ostrowski angewiesen, dessen Übersetzungen nicht zu trauen ist. Im Tal herrscht noch Fronarbeit, die in Galizien seit 1848 abgeschafft ist. Die Bauern verbeugen sich vor Hollerer und halten ihn für den neuen Herrn, und Ostrowski stellt das nicht richtig.
+
+Was Hollerer schätzen soll, lässt sich nicht schätzen. Die Herrschaft über das Tal ist kein Besitz, sondern ein Amt. Unter dem Tal liegt etwas, das älter ist als die Berge, und der Herr des Tals ist seit Jahrhunderten sein Mittelsmann. Der Großonkel hat in seinen letzten Jahren nach Öl gegraben. Seitdem stimmt im Tal immer weniger.
+
+Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
+
+## Ton und Bildsprache
+
+- **Schöner Frühherbst mit Lücken.** Es gibt goldene Buchen, gelbe Lärchen, Vogelbeeren, blauen Dunst über den Kämmen und warmes Licht im Märchenstil der Techdemo. Aber auf den zweiten Blick stimmt etwas nicht:
+  - Es gibt keine Vögel, keine Schmetterlinge und keine Insekten.
+  - Einzelne Bäume verfärben sich nicht, und niemand weiß, welche Art sie sind.
+  - Ein Schatten fällt in die falsche Richtung, nur einer und nur kurz.
+  - Der Bach fließt an einer Stelle bergauf.
+  - Mittags liegt Nebel in den Mulden.
+  - Alle Schafe schauen in dieselbe Richtung, zum Berg.
+- **Steigerung.** Am ersten Tag fallen die Lücken kaum auf. Mit jedem Tag und jedem Fund werden sie deutlicher. Die Palette kippt leise, die Schatten werden länger, und Kleinigkeiten verschieben sich. Es gibt keinen Wahnsinns-Balken; die Welt selbst zeigt den Zustand.
+- **Stilbruch als Mittel.** Die Welt läuft durch den Szenen-Guss mit gemeinsamer Märchenpalette. Bestimmte Bildwerke sind davon ausgenommen und erscheinen in der **Nahansicht** realistisch, fein gemalt und mit eigener Palette: die Jüngsten Gerichte in der Holzkirche, die Jagdbilder in der Ahnengalerie und die Zeichnungen im Tagebuch des Großonkels. Im Raum sieht man nur ein kleines Märchenbild; erst die Nahansicht ist schrecklich.
+- **Kein Blut und keine Monster im Bild**, zumindest lange nicht. Grauen entsteht durch Andeutung, Licht, falsche Proportionen und Geräusche.
+- **Haltung.** Das Unheimliche ist nicht die Bevölkerung und nicht ihre Kultur. Lovecraft hat das Grauen oft an fremden Völkern festgemacht; das drehen wir um. Die Bauern leben seit Generationen mit etwas, das nicht dazugehört, und ihre Bräuche sind ihr Schutz. Der Fremde, der nichts versteht und alles bewerten will, ist der Wiener Verwalter.
+
+## Historischer Rahmen
+
+- Ostgalizien, Kronland der österreichischen Reichshälfte, um 1900.
+- **Bevölkerung:**
+  - Die Gutsbesitzer sind meist polnischer Adel.
+  - Die Bauern sind ruthenisch, heute würde man ukrainisch sagen, griechisch-katholisch und sprechen bojkische Mundart.
+  - Jüdische Familien leben in den Marktflecken als Händler, Holzhändler und Schankpächter.
+  - Amtssprache ist Deutsch.
+- **Fronarbeit (panščyna)** ist 1848 abgeschafft. Im Tal ist das offenbar nie angekommen.
+- **Ölrausch.** Um Boryslaw und Drohobytsch wurde seit den 1870ern Öl gefördert, zuerst aus handgegrabenen Schächten, später mit Bohrtürmen aus Holz. Damit ist der Graf reich geworden.
+- **Bahn.** Die Strecke Stryj–Lawotschne führt seit 1887 durch die Beskiden nach Ungarn. Eine erfundene Stichbahn zweigt ab und endet im Marktflecken Turzany.
+- **Holzwirtschaft.** Flößer bringen Stämme auf den Gebirgsflüssen ins Tal.
+- **Erfunden** sind Tal, Dorf, Gut, Marktflecken und Familie. Sie liegen in einer echten Region, damit wir keinem realen Ort etwas Unheimliches anhängen.
+
+## Figuren
+
+**Anton Hollerer** – Hauptfigur
+- Mitte dreißig, Güterverwalter im Dienst des Grafen, Wiener.
+- Ein Mann der Zahlen, der Kataster und der Kostenrechnung, höflich und rational.
+- Hat ein eigenes Porträt. Was er denkt, steht im Gutachten.
+
+**Graf Teodor Wyszomirski** – der Dienstherr
+- Um die sechzig, Ölindustrieller und Palais auf der Wieden.
+- Stammt aus einem anderen Zweig der Familie und war nie im Tal.
+- Will verkaufen, nicht verwalten.
+- *Offen:* Weiß er mehr, als er sagt?
+
+**Onufry Wyszomirski (†)** – der Großonkel
+- Starb im Sommer mit über achtzig Jahren und lebte zuletzt allein in einem viel zu großen Haus.
+- Er brach mit der Überlieferung und grub nach Öl.
+- Seine Tagebücher führen durch das Spiel. Anfangs sind sie nüchtern, später werden sie zu Zeichnungen.
+
+**Feliks Ostrowski** – der Gutsverwalter (rządca)
+- Um die fünfzig, aus verarmtem polnischem Kleinadel.
+- Spricht Deutsch aus seiner Dienstzeit beim k. u. k. Militär.
+- Wichtigste Nebenfigur und einziger Übersetzer. Er steht zwischen allen und gehört nirgends ganz dazu.
+- Seine Beweggründe bleiben lange offen: Er könnte die Bauern schützen, das alte Arrangement oder nur sich selbst. Er korrigiert nicht, dass Hollerer für den neuen Herrn gehalten wird.
+
+**Salomon Wechsler** – der Mitreisende
+- Holzhändler aus Turzany, um die sechzig, spricht Deutsch, Jiddisch, Polnisch und Ruthenisch.
+- Seine Familie hatte bis 1889 die Schenke im Dorf gepachtet und verließ das Tal über Nacht.
+- Er rät Hollerer im Zug dringend ab und sagt nicht, warum.
+- *Offen:* Taucht er später wieder auf, etwa als zweite, verlässliche Übersetzungsquelle?
+
+**Das Dorf Hlyboke**
+- **Starosta Hryts:** der Dorfälteste. Er spricht für alle und bringt die Abgaben.
+- **Paraska:** eine alte Frau, die lange und eindringlich redet. Ostrowski übersetzt: „Sie sagt, Sie sind willkommen.“
+- **Vasyl:** ein Junge, der das Fuhrwerk lenkt, Hollerer anstarrt und nie spricht.
+- **Djak Mychajlo:** der Kantor. Einen Priester hat das Dorf seit Jahren nicht mehr, der Kantor hält die Kirche offen.
+- **Weitere Figuren:** Schmied, Müller, Bäuerinnen auf den Feldern und Kinder.
+
+**Im Gutshaus**
+- **Hafia:** die alte Haushälterin, fast taub. Sie redet mit dem Haus, nicht mit Gästen.
+
+**Wald und Berge**
+- **Ein Flößermeister** und seine Leute im Holzfällerlager.
+- **Ein Köhler**, der nur nachts arbeitet.
+- **Der Einsiedler (Vater Ioann):** ein früherer Basilianermönch. Er spricht Kirchenslawisch, Latein und ein wenig Deutsch und ist die zweite Quelle für Wahrheit, schwer zu erreichen und schwer zu verstehen.
+
+## Orte
+
+1. **Wien, Kanzlei im Palais Wyszomirski.** Der Prolog mit Testament, Landkarte und Auftrag.
+2. **Im Zug** von Stryj nach Turzany: ein Abteil mit Fenstern, durch die die Landschaft zieht, und das Gespräch mit Wechsler.
+3. **Bahnhof Turzany.** Hier endet die Strecke, und Ostrowski wartet mit dem Fuhrwerk.
+4. **Der Weg ins Tal.** Hinter der Talpforte mit dem Wegkreuz gibt es keine Telegrafenmasten mehr.
+5. **Das Dorf Hlyboke:**
+   - Bojkenhäuser mit hohen Schindeldächern, Flechtzäune, Ziehbrunnen und Heuschober.
+   - Die Holzkirche mit Glockenturm und Friedhof.
+   - Die **leere Schenke**.
+   - Schmiede und Mühle am Bach.
+   - Äcker, Heuwiesen, Kartoffelfelder und Weiden.
+6. **Das Gut:**
+   - **Herrenhaus mit 12–15 Räumen:** Halle, Salon, Speisesaal, Bibliothek, Ahnengalerie mit den Jagdbildern, Arbeitszimmer, Schlafgemächer, Hauskapelle, Küche, Gesindetrakt, Dachboden und Keller.
+   - Nur zwei oder drei Räume sind bewohnt; der Rest steht unter Staublaken.
+   - **Außen:** Stallungen, Brennerei, ein verwilderter Park und die Familiengruft.
+7. **Der Wald:** Holzfällerlager und Floßplatz am Fluss, ein Köhlermeiler und Urwald, in dem die Wege nicht immer gleich verlaufen.
+8. **Die Berge:** eine Alm (polonyna), Geröllhalden auf den Kämmen und die Klause des Einsiedlers.
+9. **Die Minen:**
+   - Die handgegrabenen Ölschächte des Großonkels und ein hölzerner Bohrturm.
+   - Dahinter Stollen, die viel älter sind als jede Ölsuche, mit Werkzeugspuren, die zu keinem Werkzeug passen.
+
+## Der Hintergrund (nur für uns, nicht für den Spieler)
+
+- **Was unter dem Tal liegt.** Unter dem Tal liegt etwas Lebendiges, das älter ist als die Berge. Es ist weder böse noch gut, sondern gleichgültig und unermesslich. Die Bauern nennen es nicht beim Namen, sondern sagen „der unten“ (той, що внизу). Das Öl, das in den Schächten aufsteigt, ist kein Bodenschatz, sondern etwas, das es absondert.
+- **Der Pakt.** Im 17. Jahrhundert ging ein Wyszomirski ein Arrangement ein. Das Tal bekommt gute Ernten, keine Seuchen und keine Kriege; Cholera, Hungerjahre und 1848 sind an Hlyboke vorbeigegangen. Dafür hält der Herr das Gleichgewicht.
+- **Die Jagd.** In jeder Generation führt der Herr eine nächtliche „Jagd“ hinab, mit Laternen und den Bauern als Treibern. Was dabei gejagt wird oder wer, zeigen die Jagdbilder, immer weniger verhüllt.
+- **Die Fronarbeit** ist Teil des Pakts. Die Felder werden in Mustern gepflügt, die man nur von den Bergen aus erkennt. Der Einsiedler hat sie gezeichnet.
+- **Der Bruch.** Onufry hat in seinen letzten Jahren mit der Überlieferung gebrochen. Er grub nach Öl, aus Gier oder aus Neugier, und hat damit geöffnet, was geschlossen bleiben sollte. Seitdem stimmen Schatten, Bäche und Wege nicht mehr, und das Tal ist **innen größer als außen**: Der Kataster stimmt nicht, und je genauer Hollerer vermisst, desto mehr Land gibt es.
+- **Was jetzt gebraucht wird.** Das Tal braucht einen neuen Herrn, und ein Fremder aus Wien ist gekommen.
+- **Was der Graf vorhat.** Er will an eine Ölgesellschaft verkaufen. Die würde mit Dampfbohrern kommen.
+
+## Spielsysteme
+
+- **Das Gutachten.** Hollerers Inventarbuch:
+  - Untersuchen trägt Gegenstände, Gebäude und Flächen mit Schätzwert ein, und unten wächst die Summe.
+  - Manche Dinge lassen sich nicht bewerten. Dort steht „Wert: —“, mit einer Notiz in zunehmend unsicherer Handschrift.
+  - Am Ende jedes Tages fasst ein Brief an den Grafen den Stand zusammen.
+- **Sprache und Übersetzung:**
+  - Bauern sprechen ruthenisch in kyrillischer Schrift, der Adel polnisch. Der Originaltext ist immer sichtbar, darunter steht Ostrowskis Übersetzung.
+  - Auffällige Längenunterschiede sind der erste Hinweis.
+  - Ein Wörterbuch für Beamte, gefunden im Gutshaus, und die Gespräche mit Wechsler und dem Einsiedler schalten Wörter frei. Gelernte Wörter werden im Original markiert, und so lassen sich Ostrowskis Lügen nach und nach erkennen.
+- **Die Rolle des Herrn.** Immer wieder kann Hollerer das Missverständnis aufklären oder mitspielen. Mitspielen öffnet Türen, Gespräche und Orte, zieht ihn aber tiefer in die Rolle. Ein verborgener Zähler hält fest, wie sehr das Tal ihn als Herrn ansieht. Ob ein Aufklären überhaupt richtig übersetzt wird, ist eine andere Frage.
+- **Tage und Tageszeiten.** Es gibt Morgen, Mittag, Abend und Nacht. Manche Orte und Figuren gibt es nur zu bestimmten Zeiten. Nachts trägt man eine Laterne mit begrenztem Lichtkegel.
+- **Vermessung.** Mit Messkette und Kataster werden Flächen nachgemessen. Die Ergebnisse stimmen nicht und werden mit jedem Tag unmöglicher.
+- **Speichern** jederzeit.
+
+## Ablauf
+
+**Prolog – Wien, Ende September 1900**
+- Im Palais übergibt der Graf das Testament, eine alte Landkarte und den Auftrag: „Schätzen Sie, was es wert ist, Hollerer. Und verkaufen Sie es, wenn sich ein Käufer findet.“
+- Kurzes Erkunden der Kanzlei, dann die Abreise.
+
+**Anreise**
+- **Im Zug** hinter Stryj teilt Hollerer das Abteil mit Salomon Wechsler. Man kommt ins Gespräch, und Hollerer erzählt, wohin er fährt. Wechsler wird still und rät ihm dringend davon ab, ins Tal der Tycha zu fahren: „Schätzen Sie es aus Wien. Schreiben Sie irgendeine Zahl.“ Genauer wird er nicht. Er erwähnt nur, dass seine Familie dort einmal die Schenke hatte. Beim Aussteigen in Turzany gibt er Hollerer seine Karte: „Falls Sie einen Übersetzer brauchen. Einen, dem Sie trauen können.“
+- **Am Bahnhof Turzany** wartet Feliks Ostrowski mit einem Leiterwagen, den der stumme Vasyl lenkt. Er gibt nicht die Hand. Er sagt, man hätte schreiben sollen, und dass er bereits festgelegt hat, welche Räume Hollerer sehen kann. Hollerers Koffer lädt er selbst auf, damit Vasyl ihn nicht anfassen muss. Gleich ist spürbar: Man ist nicht willkommen.
+- **Die Fahrt ins Tal:** Die Telegrafenmasten hören auf, dann kommt die Talpforte mit dem Wegkreuz. Ab hier gibt es keine Vögel mehr. Bauern auf den Feldern halten inne, nehmen die Mützen ab und verbeugen sich tief. Hollerer fragt, was das soll, und Ostrowski übersetzt nichts.
+
+**Tag 1 – Ankunft (Nachmittag bis Nacht)**
+- Durch das Dorf zum Gut. Der Starosta überbringt Brot und Salz, und Paraska spricht lange.
+- Erster Rundgang durch das Herrenhaus. Viele Türen sind verschlossen; Ostrowski hat die Schlüssel.
+- **Nacht 1:** Geräusche im Haus. Durchs Fenster sieht man Lichter, die sich am Berg entlang bewegen, und am Morgen weiß niemand etwas davon.
+
+**Tag 2 – Das Dorf und die Felder**
+- Die Kirche mit dem Jüngsten Gericht in der Nahansicht, die leere Schenke, die Mühle und die erste Vermessung, die nicht stimmt.
+- Fund des Wörterbuchs. Die Fronarbeit auf den Feldern, und die Muster in den Furchen.
+- **Nacht 2:** die Ahnengalerie mit der Laterne und die Jagdbilder.
+
+**Tag 3 – Wald und Berge**
+- Das Holzfällerlager, der Köhler und der Weg auf die Alm zum Einsiedler. Von oben sieht man die Muster der Felder.
+- **Nacht 3:** Hafia spricht zum ersten Mal mit Hollerer.
+
+**Tag 4 – Die Minen**
+- Die Schächte des Großonkels, der Bohrturm und die älteren Stollen.
+- **Die letzte Nacht:** die Jagd.
+
+## Mögliche Enden (Entwurf)
+
+Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schreiben kann, hängt von dem ab, was er gefunden, verstanden und gespielt hat.
+
+1. **Verkaufen.** Das Gutachten nennt eine Zahl, und die Ölgesellschaft kommt. Ein Epilog in Wien zeigt einen Zeitungsbericht über ein Unglück in den Karpaten.
+2. **Wertlos.** Hollerer lügt zum Schutz des Tals und reist ab. Ostrowski wird Herr des Tals, und die Jagd geht weiter.
+3. **Bleiben.** Hollerer nimmt die Rolle an und wird nie nach Wien zurückkehren. Die Briefe an den Grafen werden kürzer und schließlich in einer anderen Schrift geschrieben.
+4. **Schließen** (nur mit Wörterbuch, Einsiedler und dem ganzen Tagebuch). Hollerer versteht, was Onufry geöffnet hat, und versucht es zu schließen. Der Preis bleibt offen.
+
+## Umsetzung in Meilensteinen
+
+1. **Exposé** (dieses Dokument).
+2. **Fundament:**
+   - Gebiete mit großen Außenkarten und Kamera.
+   - Karten-Baukasten, Spielzustand, Tageszeit, Speichern, Gutachten, Übersetzungssystem und Nahansicht.
+   - Dazu Prolog, Zug und Bahnhof als erster Test.
+3. **Die Fahrt ins Tal und das Dorf** mit Feldern und Bewohnern (Tag 1).
+4. **Das Herrenhaus** samt Nebengebäuden (Tag 1 bis Nacht 1).
+5. **Kirche, Mühle, Schenke und Tag 2.**
+6. **Wald und Berge** (Tag 3).
+7. **Die Minen, die letzte Nacht und die Enden.**
+
+## Offene Punkte
+
+- Weiß der Graf mehr, als er sagt?
+- Kommt Wechsler später wieder vor?
+- Was genau wird bei der Jagd gejagt? Ich würde es lange offen lassen und nie ganz zeigen.
+- Gibt es zwischen den Tagen freie Erkundung oder führt jeder Tag eng durch seine Ereignisse?
+- Sprachprüfung der ruthenischen und polnischen Sätze durch jemanden, der die Sprachen spricht, wäre gut.
