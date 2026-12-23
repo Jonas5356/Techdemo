@@ -69,6 +69,8 @@
     [OS, 'Das Haus liegt eine halbe Stunde das Tal hinauf, über die Brücke und nach Osten. Wir sollten vor der Dunkelheit dort sein.'], { set: 'frei' }];
 
   const GEMUESE = (x, z, n, m) => Array.from({ length: n * m }, (_, k) => deko('cabbage', x + (k % n) * .95 + (k * 7 % 3) * .06, z + (k / n | 0) * .85, 1 + (k * 5 % 7), { shadow: false }));
+  // Der Kantor sperrt bei Tag auf, wenn man ihn zweimal fragt. Abends sind alle drin
+  const kircheAuf = S => G.flag('nacht1') && day(S) && (S.time === 'abend' || G.flag('kirche_offen')), tag2 = S => day2(S) && S.time !== 'abend';
   const KERZEN = [[4.3, 11.55], [28, 11.55], [41.2, 11.05], [5, 21.55], [14.5, 21.25], [27.5, 21.55]];
   G.ROOMS.dorf = {
     name: 'Hlyboke', valley: 'dorf', W: 46, D: 30, ext: true, compose: true, leaves: 40, top: 150, margin: 60, bottom: 40, play: [-3, -.6, 49, 32], amb: 'tal',
@@ -84,6 +86,7 @@
     arrive: { pforte: [33.1, 2.7, 0], schloss: [43.8, 13.7, 3], lager: [1.6, 13.4, 2], felder: [21.3, 28.2, 1], any: [33.1, 2.7, 0] },
     solids: [[0, 0, 31.9, 1.1], [34.4, 0, 12, 1.1]],
     doors: [
+      { rect: [20.1, 5.75, 1, .4], to: 'kirche', spawn: [11, 10.3, 1], if: kircheAuf, no: S => [[I, S.time === 'nacht' ? 'Die Tür gibt nicht nach.' : 'Die Tür ist abgesperrt.']] },
       { rect: [31.5, 1, 3.4, .55], map: true, if: 'nacht1', no: [[OS, 'Dort sind wir hergekommen, Herr Hollerer.']] },
       { rect: [45.5, 11.5, .5, 5], map: true, if: 'frei', no: [[OS, 'Zuerst der Platz. Man wartet auf Sie.']] },
       { rect: [0, 11.8, .5, 3.4], map: true, if: 'nacht1', no: [[OS, 'Dort geht es nur in den Wald.']] },
@@ -97,7 +100,7 @@
       { t: 'hut', x: 9.6, z: 8.8, w: 7.6, d: 2.8, seed: 4, door: 3.9, win: [1.1, 2.5, 5.4, 6.7], roof: 'shingle', old: 1, boarded: 1, sag: 7, holes: 4, candle: false, cross: false, moss: 18, mark: 1, noGrass: true, castH: 60,
         steps: [[I, 'Das größte Haus im Dorf, und das einzige, das verfällt. Über der Tür ein leerer Haken für ein Schild. Die Fenster sind vernagelt, von außen.'], [I, 'Am rechten Türpfosten, schräg, eine helle Stelle im Holz, so lang wie ein Finger. Zwei Nagellöcher.'], { note: { id: 'schenke', sec: 'Gebäude', name: 'Schenke in Hlyboke', val: 650, note: 'Blockbau mit Schindeldach, laut Mappe zum Gut gehörig. Leer, vernagelt, Dach schadhaft. Grund und Holz: 650 Kronen.' } }],
         comp: { ostrowski: [[OS, 'Die Schenke. Der Pächter ist fortgezogen, mit der ganzen Familie.'], [ME, 'Wann?'], [OS, 'Im Winter.'], [ME, 'Im Winter? Über den Pass?'], [OS, 'Er hatte es eilig.']] } },
-      { t: 'church', x: 19.2, z: 3.2, w: 9, d: 3, noGrass: true, castH: 44, steps: S => [[I, S.time === 'nacht' ? 'Die Kirche ist dunkel. Hinter der Tür steht jemand. Sie hören, dass er aufgehört hat zu atmen.' : 'Drei Türme aus Holz, Schindeln bis fast zum Boden. Kein einziger Nagel. Die Tür ist abgesperrt.'], ...(S.time === 'nacht' ? [] : [[I, 'Durch das Schlüsselloch riecht es nach Wachs. An der Schwelle sind Kratzer im Holz, innen, soweit Sie es durch den Spalt sehen.'], { note: { id: 'kirche', sec: 'Gebäude', name: 'Kirche von Hlyboke', note: 'Holzkirche, drei Türme. Gehört der Gemeinde, nicht dem Gut. Innen noch nicht besichtigt.' } }])] },
+      { t: 'church', x: 19.2, z: 3.2, w: 9, d: 3, sol: [[19.2, 3.2, .85, 3], [21.15, 3.2, 7.05, 3], [20.05, 3.2, 1.1, 2.2]], noGrass: true, castH: 44, steps: S => kircheAuf(S) ? [[I, 'Drei Türme aus Holz, Schindeln bis fast zum Boden. Kein einziger Nagel. Die Tür ist offen.']] : [[I, S.time === 'nacht' ? 'Die Kirche ist dunkel. Hinter der Tür steht jemand. Sie hören, dass er aufgehört hat zu atmen.' : 'Drei Türme aus Holz, Schindeln bis fast zum Boden. Kein einziger Nagel. Die Tür ist abgesperrt.'], ...(S.time === 'nacht' ? [] : [[I, 'Durch das Schlüsselloch riecht es nach Wachs. An der Schwelle sind Kratzer im Holz, innen, soweit Sie es durch den Spalt sehen.'], { note: { id: 'kirche', sec: 'Gebäude', name: 'Kirche von Hlyboke', note: 'Holzkirche, drei Türme. Gehört der Gemeinde, nicht dem Gut. Innen noch nicht besichtigt.' } }])] },
       { t: 'belfry', x: 29.2, z: 4, w: 2.4, d: 1.4, noGrass: true, castH: 70, say: 'Der Glockenturm. Um die Klöppel beider Glocken ist Stoff gewickelt, dick wie ein Verband.', comp: { ostrowski: [[OS, 'Wegen der Risse. Man schont sie.']] } },
       { t: 'hut', x: 26.4, z: 9, w: 5.2, d: 2.4, seed: 6, door: 1, win: [], forge: [2.1, 2.7], chimney: 3.7, noGrass: true, castH: 60, steps: [[I, 'Die Schmiede. An der Wand hängen keine Hufeisen und keine Sensen. Nur Riegel, Haken und Bänder für Türen.']] },
       // Mühle
@@ -146,7 +149,7 @@
       // Ankunft
       { id: HR, x: 24.6, z: 13.5, dir: 2, if: '!nacht1' }, { id: PA, x: 23.2, z: 14.3, dir: 2, if: '!nacht1' }, { id: OL, x: 23.6, z: 12.4, dir: 2, if: '!nacht1' }, { id: KV, x: 25, z: 12.2, dir: 2, if: '!nacht1' }, { id: MY, x: 22, z: 13, dir: 2, if: '!nacht1' }, { id: VA, x: 33.1, z: 15.4, dir: 3, if: '!nacht1' },
       // ab dem zweiten Tag
-      { id: HR, key: 'hr2', x: 9.5, z: 12.5, dir: 0, if: day2 }, { id: PA, key: 'pa2', x: 14.6, z: 21.9, dir: 0, if: day2 }, { id: OL, key: 'ol2', x: 22.6, z: 15.6, dir: 0, if: day2, wander: [[22.6, 15.6], [19.6, 15.8], [22.6, 15.6]], slow: .5 }, { id: KV, key: 'kv2', x: 30.2, z: 11.9, dir: 0, if: day2 }, { id: MY, key: 'my2', x: 21.9, z: 7.2, dir: 0, if: day2, wander: [[21.9, 7.2], [18.6, 7.4], [16.6, 5.6], [18.6, 7.4], [21.9, 7.2]], slow: .45 }, { id: VA, key: 'va2', x: 40.3, z: 14.8, dir: 3, if: day2 },
+      { id: HR, key: 'hr2', x: 9.5, z: 12.5, dir: 0, if: tag2 }, { id: PA, key: 'pa2', x: 14.6, z: 21.9, dir: 0, if: tag2 }, { id: OL, key: 'ol2', x: 22.6, z: 15.6, dir: 0, if: day2, wander: [[22.6, 15.6], [19.6, 15.8], [22.6, 15.6]], slow: .5 }, { id: KV, key: 'kv2', x: 30.2, z: 11.9, dir: 0, if: tag2 }, { id: MY, key: 'my2', x: 21.9, z: 7.2, dir: 0, if: tag2, wander: [[21.9, 7.2], [18.6, 7.4], [16.6, 5.6], [18.6, 7.4], [21.9, 7.2]], slow: .45 }, { id: VA, key: 'va2', x: 40.3, z: 14.8, dir: 3, if: day2 },
       { id: OS, key: 'os2', x: 42.9, z: 12.7, dir: 3, if: day2 },
     ],
   };
