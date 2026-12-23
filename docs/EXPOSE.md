@@ -55,15 +55,18 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 
 **Onufry Wyszomirski (†)** – der Großonkel
 - Starb im Sommer mit über achtzig Jahren und lebte zuletzt allein in einem viel zu großen Haus.
-- Er war der achte Herr und kannte den Pakt. Das Opfer von 1851 hat er als junger Mann miterlebt, sein eigenes wäre 1900 fällig gewesen. Jedes Gesuch um Schurfrechte hat er abgelehnt, denn Graben bricht den Pakt. Als trotzdem gebohrt wurde, maß er nach, was das unter dem Tal auslöst.
+- Er war der achte Herr und kannte den Pakt. Das Opfer von 1851 hat er als junger Mann miterlebt und daraus eine Pflicht gemacht: 1900 hätte er selbst verlängert. Aufhören wollte er nicht. Jedes Gesuch um Schurfrechte hat er abgelehnt, denn Graben bricht den Pakt. Als trotzdem gebohrt wurde, maß er nach, was das unter dem Tal auslöst.
+- Er merkte, dass 1891 wieder gegraben wurde (Lichter am Osthang, die vierte Gipsmarke). Dass Ostrowski dahintersteckte, hat er nie erfahren; er hätte ihn sonst nicht behalten.
 - Seine Tagebücher führen durch das Spiel. Anfangs sind sie nüchtern, später werden sie zu Zeichnungen.
 
 **Feliks Ostrowski** – der Gutsverwalter (rządca)
 - Um die fünfzig, aus verarmtem polnischem Kleinadel.
 - Spricht Deutsch aus seiner Dienstzeit beim k. u. k. Militär.
 - Wichtigste Nebenfigur und einziger Übersetzer. Er steht zwischen allen und gehört nirgends ganz dazu.
-- Seine Beweggründe bleiben lange offen: Er könnte die Bauern schützen, den Pakt oder nur sich selbst. Er korrigiert nicht, dass Hollerer für den neuen Herrn gehalten wird.
-- Was er verschweigt: 1891 hat er die letzte Gesellschaft gegen Geld ins Tal gelassen. Das verdeckt er mit falschen Übersetzungen, und das gesteht er am Ende des zweiten Akts.
+- **Was er wusste:** Er hat keine Jagd miterlebt. Er wusste, dass der alte Herr jede Grabung ablehnte und manchmal nachts in den Keller ging, und hielt das für Aberglauben. Die Leute im Dorf versteht er, aber er hat ihr Gerede immer abgetan.
+- **1891:** Aus Gier verkauft er neun Ölsuchern, wo im Tal Öl liegt und welche Schleichwege über die Berge führen. Im Schloss waren sie nie. Als er nichts mehr von ihnen hört, sieht er bei den Schächten nach und findet, was später auch Hollerer findet. Seitdem schweigt er und betritt den Stollen nicht mehr.
+- **Was er will:** es aussitzen. Hollerer soll schätzen und abreisen, bevor er die Spuren der neun findet. Was im Herbst geschieht, weiß er nicht. Dass das Dorf Hollerer für den Herrn hält, stellt er nicht richtig, weil es die Leute beruhigt.
+- Seine falschen Übersetzungen verdecken, was ihn belastet, und glätten, was ihm unheimlich ist. Am Ende des zweiten Akts gesteht er das Geld und die neun Männer. Was er damit angerichtet hat, muss ihm Hollerer erklären.
 
 **Salomon Wechsler** – der Mitreisende
 - Holzhändler aus Turzany, spricht Deutsch, Jiddisch, Polnisch und Ruthenisch.
@@ -84,7 +87,11 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 **Wald und Berge**
 - **Ein Flößermeister** und seine Leute im Holzfällerlager.
 - **Ein Köhler**, der nur nachts arbeitet.
-- **Der Einsiedler (Vater Ioann):** ein früherer Basilianermönch. Er spricht Kirchenslawisch, Latein und ein wenig Deutsch und ist die zweite Quelle für Wahrheit, schwer zu erreichen und schwer zu verstehen.
+- **Der Einsiedler (Vater Ioann):** um die siebzig, griechisch-katholischer Priester, früher Militärgeistlicher.
+  - 1851 begleitete er als junger Mann die vierzehn bis zur Öffnung. Dort nimmt sie immer einer von Unten in Empfang. Ioann ist der einzige Lebende, der einen von ihnen gesehen hat.
+  - Danach verließ er das Tal und diente als Feldgeistlicher. Daher spricht er einigermaßen Deutsch. Er kennt den Krieg und weiß, wovor der Pakt schützt.
+  - Nach der Dienstzeit kam er zurück. Er will verhindern, dass 1900 wieder Menschen geopfert werden, weiß aber nicht wie.
+  - Er ist der vertrauenswürdige Übersetzer, sobald er Hollerer traut. Dafür muss Hollerer ohne Ostrowski kommen. Ioann ist der Erste im Tal, der den Satz „Ich bin nicht der Herr“ versteht. Danach kann er auch übersetzen, was im Notizbuch steht.
 
 ## Orte
 
@@ -112,12 +119,24 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 
 - **Die von Unten.** Unter dem Tal leben welche, die älter sind als die Berge. Sie sind weder böse noch gut, sondern gleichgültig. Die Bauern nennen sie nicht beim Namen, sondern sagen „die von Unten“ (ті, що внизу). Wie sie aussehen, zeigt das Spiel nie ganz; auf dem ältesten Bild sind es drei Finger. Wie viele es sind, weiß niemand. Der runde Gang, der dunkle fugenlose Stein und der Turm stammen von ihnen.
 - **1655: der Pakt.** Die ersten Siedler graben nach Eisenerz und stoßen auf den glatten Stein und auf die, die dahinter leben. Der Herr des Tals, Kazimierz Wyszomirski, schließt den Pakt. Ins Tal kommen keine Kriege, Seuchen oder anderen Katastrophen; Cholera, Hungerjahre und 1848 sind an Hlyboke vorbeigegangen. Dafür gilt zweierlei: Es wird nicht mehr in die Erde gegraben, und alle 49 Jahre gehen vierzehn Menschen in die Schächte und kommen nicht wieder. Das Bergwerk wird zugemauert, das Schloss von 1667 um den Turm herumgebaut.
-- **1704, 1753, 1802, 1851: „die Jagd“.** So heißt das Opfer bei den Herren, und so haben sie es malen lassen. Vierzehn gehen hinunter, keiner kehrt zurück. Gern nahm man Fremde, die niemand vermisst, etwa Gäste der Schenke.
+- **1704, 1753, 1802, 1851: „die Jagd“.** So heißt das Opfer bei den Herren, und so haben sie es malen lassen. Vierzehn gehen hinunter, keiner kehrt zurück. Gern nahm man Fremde, die niemand vermisst, etwa Gäste der Schenke. Einer von Unten holt sie an der Öffnung ab. Ein Zeuge aus dem Tal geht mit und kommt als Einziger zurück.
 - **Der Raum im Keller** dient dazu, mit denen von Unten zu sprechen, wenn es nötig ist: ein Sitz, ein Steg zur Mauer und für jeden Herrn eine Handmulde. Gebraucht wurde er selten.
 - **Die Fronarbeit** gehört zum abgeschlossenen Leben des Tals, in dem seit dem Pakt die Zeit stehen geblieben ist. Die Felder werden in Mustern gepflügt, die man nur von den Bergen aus erkennt. Der Einsiedler hat sie gezeichnet.
-- **1874 bis 1891: der Bruch.** Vier Gesellschaften von **Glücksrittern von außerhalb** graben und bohren nach Öl, gegen Onufrys Willen. **Damit ist der Pakt gebrochen, und das ist die Ursache der Krise.** Die letzte Gesellschaft durchbricht die Mauer von 1655. Neun ihrer Männer bleiben unten; ihr Gepäck steht auf dem Dachboden des Schlosses. Seitdem schwindet der Schutz: Schatten, Bäche und Wege stimmen nicht mehr, und das Tal ist **innen größer als außen**. Je genauer Hollerer vermisst, desto mehr Land gibt es. Und seitdem kommen die von Unten auch herauf.
-- **Herbst 1900: das nächste Opfer ist fällig.** Onufry ist im Sommer gestorben. Das Dorf hält Hollerer für den neunten Herrn, der den Pakt erneuern muss. Es rechnet so: Neun sind schon unten, fünf fehlen.
+- **1874 bis 1891: der Pakt wird beschädigt.** Vier Gesellschaften von **Glücksrittern von außerhalb** graben und bohren nach Öl, gegen Onufrys Willen. Die letzten neun kommen 1891 heimlich über die Berge, durchbrechen die Mauer von 1655 und bleiben unten. Seitdem verändert sich **die Natur**: Bäume verfärben sich, Tiere sehen seltsam aus, Schatten, Bäche und Wege stimmen nicht, und das Tal ist **innen größer als außen**. Je genauer Hollerer vermisst, desto mehr Land gibt es. Menschen sind dadurch nicht bedroht.
+- **Sommer 1900: Es gibt keinen Herrn mehr.** Erst seit Onufrys Tod sind auch die Menschen bedroht: Es klopft nachts, Stimmen rufen, Olenas Kinder gehen nach Osten. Das Dorf will deshalb vor allem einen neuen Herrn. Den Pakt lösen will es nicht.
+- **Herbst 1900: das nächste Opfer ist fällig.** Das Dorf hält Hollerer für den neunten Herrn, der den Pakt verlängern muss. Es rechnet so: Neun sind schon unten, fünf fehlen.
 - **Was der Graf vorhat.** Er will an eine Ölgesellschaft verkaufen und ahnt nicht, was das bedeutet. Damit würde er im Großen wiederholen, was die Glücksritter begonnen haben und was sein Großonkel verhindern wollte.
+
+### Die Regeln
+
+1. 1655 schließt der Herr des Tals einen Pakt mit denen von Unten.
+2. Das Tal bekommt Schutz vor Krieg, Seuchen und anderen Katastrophen.
+3. Dafür wird nicht gegraben, und alle 49 Jahre gehen vierzehn Menschen hinunter. Einer von Unten holt sie ab, ein Zeuge kommt zurück.
+4. Wird gegraben, verändert sich die Natur. Der Pakt ist dann beschädigt, aber nicht beendet.
+5. Gibt es keinen Herrn, sind auch die Menschen bedroht.
+6. Am Stichtag muss ein Herr verlängern. Nur dann kann man den Pakt auch beenden, weil die alte Frist abgelaufen ist und die neue noch nicht begonnen hat.
+7. Wer beendet, bringt niemanden mit und sagt nicht zu. Danach schließen die von Unten ihre Öffnung; dort ist dann glatter Stein.
+8. Den Durchbruch von 1891 haben Menschen gemacht, also müssen ihn Menschen schließen, und zwar von innen. Einer bleibt drinnen, und er muss freiwillig gehen. Der Spalt hinter der Klause, der von der anderen Seite zugemauert ist, zeigt das im Spiel schon früh.
 
 ## Spielsysteme
 
@@ -127,10 +146,10 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
   - Am Ende jedes Tages fasst ein Brief an den Grafen den Stand zusammen.
 - **Sprache und Übersetzung:**
   - Bauern sprechen ruthenisch in kyrillischer Schrift, der Adel polnisch. Der Originaltext ist immer sichtbar.
-  - Eine Übersetzung steht nur darunter, wenn ein Übersetzer dabei ist: Ostrowski, Wechsler, später vielleicht der Einsiedler. Ohne Übersetzer bleibt nur der polnische oder kyrillische Text, den Hollerer nicht versteht. Jede Übersetzung trägt den Namen dessen, der übersetzt.
+  - Eine Übersetzung steht nur darunter, wenn ein Übersetzer dabei ist: Ostrowski, Wechsler, später der Einsiedler. Ohne Übersetzer bleibt nur der polnische oder kyrillische Text, den Hollerer nicht versteht. Jede Übersetzung trägt den Namen dessen, der übersetzt.
   - Auffällige Längenunterschiede sind der erste Hinweis.
   - Ein Wörterbuch für Beamte, gefunden im Gutshaus, und die Gespräche mit Wechsler und dem Einsiedler schalten Wörter frei. Gelernte Wörter werden im Original markiert, und so lassen sich Ostrowskis Lügen nach und nach erkennen.
-- **Die Rolle des Herrn.** Immer wieder kann Hollerer das Missverständnis aufklären oder mitspielen. Mitspielen öffnet Türen, Gespräche und Orte, zieht ihn aber tiefer in die Rolle. Ein verborgener Zähler hält fest, wie sehr das Tal ihn als Herrn ansieht. Ob ein Aufklären überhaupt richtig übersetzt wird, ist eine andere Frage.
+- **Die Rolle des Herrn.** Immer wieder kann Hollerer das Missverständnis aufklären oder mitspielen. Mitspielen öffnet Türen, Gespräche und Orte, zieht ihn aber tiefer in die Rolle. Ein verborgener Zähler hält fest, wie sehr das Tal ihn als Herrn ansieht. Je höher er steht, desto ruhiger werden die Nächte im Dorf. Ob ein Aufklären überhaupt richtig übersetzt wird, ist eine andere Frage.
 - **Tage und Tageszeiten.** Es gibt Morgen, Mittag, Abend und Nacht. Manche Orte und Figuren gibt es nur zu bestimmten Zeiten. Nachts trägt man eine Laterne mit begrenztem Lichtkegel.
 - **Vermessung.** Mit Messkette und Kataster werden Flächen nachgemessen. Die Ergebnisse stimmen nicht und werden mit jedem Tag unmöglicher.
 - **Speichern** jederzeit.
@@ -166,9 +185,9 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Akt 1: Der Gutachter.** Hollerer arbeitet eine Liste ab: Haus, Felder, Wald, Alm, Mühle. Abends schreibt er dem Grafen. Die Vermessung geht nicht auf, und von der Alm aus sieht er das Muster. Dann findet er Onufrys erstes Tagebuch.
 
-**Akt 2: Der Herr.** Die Bauern bringen Hollerer Bitten und Streitfälle. Mit Wörterbuch, Wechsler und Einsiedler versteht er immer mehr und erkennt alte Übersetzungen als falsch. Die Hauptspur sind die Bohrungen: die Koffer auf dem Dachboden, die Gipsmarken im Keller, das Schichtbuch und die durchbrochene Mauer im Stollen. Nachts kommen die von Unten näher. Der Akt endet mit Ostrowskis Geständnis und der Nachricht, dass ein Käufer unterwegs ist: die fünfte Gesellschaft.
+**Akt 2: Der Herr.** Die Bauern bringen Hollerer Bitten und Streitfälle. Nimmt er die Rolle an, werden die Nächte ruhiger; lehnt er ab, leidet das Dorf. Mit Wörterbuch, Wechsler und Ioann versteht er immer mehr und erkennt alte Übersetzungen als falsch. Die Hauptspur sind die Bohrungen: das Gepäck der neun, die Gipsmarken im Keller, das Schichtbuch und die durchbrochene Mauer im Stollen. Bei dem Gepäck liegt eine Wegskizze ohne Unterschrift, in derselben Handschrift wie der Rundgang-Zettel. Der Akt endet mit Ostrowskis Geständnis und der Nachricht, dass ein Käufer unterwegs ist: die fünfte Gesellschaft.
 
-**Akt 3: Die Jagd.** Aus Angst will das Dorf das Opfer bringen. Neun sind schon unten, fünf fehlen, und Hollerer soll sie als Herr bestimmen. Der Weg führt durch Keller und Stollen unter den Einbruch.
+**Akt 3: Die Jagd.** Der Stichtag kommt. Das Dorf will, dass Hollerer als Herr verlängert und die fünf bestimmt, die noch fehlen. Ioann will, dass es aufhört. Hollerer setzt aus Onufrys Tagebuch, Ioanns Bericht und den Funden im Stollen zusammen, dass ein Herr den Pakt an diesem einen Tag auch beenden kann. Der Weg führt an die Öffnung.
 
 | Bereich | Inhalt | Stand |
 | --- | --- | --- |
@@ -229,14 +248,27 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 - In einer der Nächte spricht Hafia zum ersten Mal mit Hollerer.
 - **Die letzte Nacht:** die Jagd.
 
-## Mögliche Enden (Entwurf)
+## Das Ende in zwei Teilen
 
-Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schreiben kann, hängt von dem ab, was er gefunden, verstanden und gespielt hat.
+Das Ende besteht aus zwei getrennten Entscheidungen. Zuerst entscheidet sich am Stichtag, **was im Tal geschieht**. Danach schreibt Hollerer sein Gutachten, und davon hängt ab, **was der Graf tut**. Jede Verbindung hat einen eigenen kurzen Epilog: ein Bild und wenige Sätze.
 
-1. **Verkaufen.** Das Gutachten nennt eine Zahl, und die fünfte Gesellschaft kommt. Es wird weitergegraben, der Pakt ist endgültig gebrochen. Ein Epilog in Wien zeigt einen Zeitungsbericht über ein Unglück in den Karpaten.
-2. **Wertlos.** Hollerer lügt zum Schutz des Tals und reist ab. Das Dorf schickt die fünf selbst.
-3. **Bleiben.** Hollerer erneuert den Pakt als neunter Herr und opfert Menschen. Er kehrt nie nach Wien zurück; die Briefe an den Grafen werden kürzer und schließlich in einer anderen Schrift geschrieben.
-4. **Schließen** (nur mit Wörterbuch, Einsiedler und dem ganzen Tagebuch). Hollerer verriegelt mit den drei Riegeln des Schmieds, was die Glücksritter geöffnet haben, und beendet den Pakt. Niemand wird mehr geopfert. Der Preis: Das Tal ist nicht länger geschützt vor dem, was nach 1900 kommt.
+**Teil 1: Was im Tal geschieht**
+- **Verlängern.** Hollerer wird der neunte Herr. Fünf Menschen gehen hinunter, das Dorf ist sicher und dankbar.
+- **Gehen.** Hollerer reist vor dem Stichtag ab. Es gibt keinen Herrn, das Dorf schickt die fünf selbst, und die Bedrohung bleibt.
+- **Beenden.** Hollerer steht als Herr mit Ioann an der Öffnung und hat niemanden mitgebracht. Der von Unten kommt und wartet; man sieht ihn nie ganz. Hollerer sagt nicht zu. Dann muss der Durchbruch von innen zugemauert werden. Wer drinnen bleibt, hängt davon ab, wie Hollerer mit den Leuten umgegangen ist: Ostrowski („Das ist meine Mauer“), Ioann oder Hollerer selbst. Schicken darf er niemanden. Am Morgen singt der erste Vogel, und die Vermessung geht auf. Möglich nur mit Wörterbuch, Ioanns Vertrauen, dem ganzen Tagebuch und wenn das Tal Hollerer als Herrn anerkennt.
+
+**Teil 2: Was Hollerer schreibt**
+- **Eine Zahl.** Das Gut ist verkäuflich. Die fünfte Gesellschaft kommt.
+- **„Wertlos.“** Er lügt. Der Graf verliert das Interesse. Er glaubt es aber nur, wenn es zu den Abendbriefen passt: Wer schon von den Bohrungen berichtet hat, dem schickt er einen Prüfer nach.
+- **Die Wahrheit.** Der Graf hält ihn für krank.
+
+| | Eine Zahl | Wertlos | Die Wahrheit |
+| --- | --- | --- | --- |
+| **Verlängern** | Der neue Pakt ist sofort wieder gebrochen. Die fünf sind umsonst gegangen. | Hollerer bleibt für immer. Seine Briefe werden kürzer, die Schrift ist zuletzt nicht mehr seine. | Ein neuer Gutachter fährt im Zug nach Turzany. Ihm gegenüber sitzt Wechsler. |
+| **Gehen** | In Wien liest Hollerer in der Zeitung von einem Unglück in den Karpaten. | Aus dem Tal kommt ein Brief von Ostrowski: Es ist alles gleich geblieben. | Das Gutachten wird ungelesen abgelegt. Die nächste Frist endet 1949. |
+| **Beenden** | Bohrtürme stehen im Tal. Vor einer zugemauerten Wand halten die Arbeiter an. | Das Tal gehört den Bauern. Im Winter 1914 hängt ein Stellungsbefehl an der Kirche. | Der Graf kommt zum ersten Mal selbst und sieht ein schönes, gewöhnliches Tal. |
+
+Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an seiner Stelle. Der Mann, der alles falsch übersetzt hat, hat dann das letzte Wort.
 
 ## Umsetzung in Meilensteinen
 
@@ -250,14 +282,23 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
 5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), das ganze Dorf (fertig), die Stollen (fertig). Danach an den Pakt angepasst: alter Bau von 1655, Schenke, Jahreszahlen (fertig).
 6. **Die Geschichte in das fertige Tal einfügen,** in Schritten, die jeder für sich spielbar sind:
    1. Tag 2 im Schloss, Auftragsliste und Abendbrief (fertig).
-   2. Vermessung, Alm, erstes Tagebuch.
+   2. Spiel an die beschlossene Geschichte anpassen (siehe unten), dann Vermessung, Alm, erstes Tagebuch.
    3. Wörterbuch, Wechsler an der Talpforte, Einsiedler.
    4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis.
-   5. Die Jagd und die vier Enden.
+   5. Die Jagd und das Ende in zwei Teilen.
    6. Gesamttest.
+
+## Im Spiel noch anzupassen
+
+Die Ortsbeschreibungen oben zeigen den gebauten Stand. Nach den Beschlüssen zur Geschichte ändert sich:
+
+- **Dachboden:** Koffer und Stiefel der neun kommen in den Stollen, dazu die Wegskizze. Der Dachboden wird Onufrys Ausguck zum Osthang; die nassen Spuren fallen weg. Das Briefthema zum Gepäck zieht mit um.
+- **Schmiede und Schächte:** Der große Riegel, seine Seite im Auftragsbuch, der Satz „Drei braucht es“ und die Haken im runden Gang fallen weg. Die Riegel an den Haustüren bleiben; es gibt sie seit dem Sommer.
+- **Natur:** mehr verfärbte Bäume und Tiere, die seltsam aussehen.
 
 ## Offene Punkte
 
-- Wer sind die fünf, die Hollerer bestimmen soll, und darf er sich weigern, ohne dass der Akt stehen bleibt?
-- Wer verriegelt im vierten Ende die Schächte von innen, falls das nötig ist?
+- Wer sind die fünf, die Hollerer bestimmen soll?
+- Sagt Hollerer dem Dorf vorher, dass er den Pakt beenden will? Vorschlag: Der Spieler entscheidet.
+- Welche Aufgabe behält Wechsler, wenn Ioann ehrlich übersetzt? Vorschlag: Er bringt das Wörterbuch und weiß, was außerhalb bekannt ist.
 - Sprachprüfung der ruthenischen und polnischen Sätze durch jemanden, der die Sprachen spricht, wäre gut.
