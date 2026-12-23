@@ -33,7 +33,7 @@
       { t: 'loeschtrog', x: 8.4, z: 3.9, w: 2.4, d: .5 }, { t: 'schreibpult', x: 8.2, z: .5, w: 1.4, d: .5, view: 'auftragsbuch' },
       { t: 'hutriegel', x: 12.86, z: .05, w: .5, d: .05, y: 1.97, solid: false, shadow: false, noShade: true, show: () => !G.flag('riegel'), if: () => false },
       { t: 'alteisen', x: 11.5, z: .7, w: 2.1, d: .6, say: 'Hufeisen, eine Sichel, eine Pflugschar. Alles, was nicht für Türen ist, liegt beim Alteisen.' },
-      { t: 'grossriegel', x: .5, z: 6.1, w: 9, d: .5, say: 'Ein Riegel, so lang wie ein Fuhrwerk mit Pferd. Das Zeichen darauf gehört zu keinem der Häuser.' }, spr('barrel', 13.2, 5.9, { w: .8, d: .5 }), spr('hocker', 3.6, 4.4, { w: .7, d: .4 }), spr('hocker', 12, 4, { w: .7, d: .4 }),
+      { t: 'riegelbank', x: 1, z: 6, w: 6.6, d: .7, say: 'Neue Riegel, noch blank. In jeden ist ein anderes Hauszeichen geschlagen.' }, spr('barrel', 13.2, 5.9, { w: .8, d: .5 }), spr('hocker', 3.6, 4.4, { w: .7, d: .4 }), spr('hocker', 12, 4, { w: .7, d: .4 }),
     ],
     seats: [{ id: 'schmiedhocker', x: 12, z: 4.12, dir: 3, keyOff: .3, reach: .4, stand: [12, 4.9], standDir: 1, onSit: warten('Eine Stunde lang ist nichts geschmiedet worden.', 'Die Glut wird dunkler. Der Schmied ist nicht da.', 'Der Schmied ist zurückgekommen und hat sich vor den Amboss gesetzt.', 'Es ist hell. Der Hocker vor dem Amboss ist leer.') }],
     lights: [[6.1, 1.8, 1.2, 0xff9040, 1.2, 8, undefined], [11.6, 1, 7.6, 0xe0dcd0, .7, 7, 'tag', 1]],
@@ -42,5 +42,5 @@
 
   const TK = G.TALK, uk = os => os ? { lang: 'uk', trs: { ostrowski: os } } : { lang: 'uk' }, mit = S => S.companion === OS, drin = (id, raum, st) => { const alt = TK[id]; TK[id] = S => S.room === raum ? st(S) : alt(S); };
   drin(OL, 'muehle', S => [[OL, 'До ранку змелеться.', uk('Sie sagt, der Müller kommt morgen.')], ...(mit(S) ? [[ME, 'Welcher Müller?'], [OS, 'Der Müller, Herr Hollerer.']] : satz('Sie zeigt auf den Stein. Dann legt sie die Wange auf die Hand und schließt die Augen.')), { set: 'name:' + OL }]);
-  drin(KV, 'schmiede', S => nacht(S) ? [[KV, 'Не відповідайте.', uk('Er bittet um Ruhe.')], [I, 'Er lässt den Amboss nicht aus den Augen.']] : [[KV, 'Один є. Треба три.', uk('Er sagt, die Arbeit geht gut voran.')], [I, 'Er legt die Hand auf den großen Riegel. Dann zeigt er durch die Wand, nach Osten.']]);
+  drin(KV, 'schmiede', S => nacht(S) ? [[KV, 'Не відповідайте.', uk('Er bittet um Ruhe.')], [I, 'Er lässt den Amboss nicht aus den Augen.']] : [[KV, 'Самі двері не втримають. Треба пана.', uk('Er sagt, die Arbeit geht gut voran.')], [I, 'Er legt die Hand auf die neuen Riegel und schüttelt den Kopf. Dann zeigt er auf Sie.']]);
 })();

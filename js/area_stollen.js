@@ -3,7 +3,7 @@
    der nach Osten immer wieder in sich selbst führt (st_gang → st_gang2 → st_gang3), zuletzt der Steinring unter dem Einbruch.
    Zurück geht es immer. Nachts gehen neun Lichter voraus, und im Turm, der auch hier steht, ist eine Öffnung. */
 (() => {
-  const { spr, warten } = G.VAL, I = '', nacht = S => S.time === 'nacht', tag = S => S.time !== 'nacht', satz = (...s) => s.map(q => [I, q]);
+  const { spr, warten } = G.VAL, I = '', nacht = S => S.time === 'nacht', tag = S => S.time !== 'nacht', satz = (...s) => s.map(q => [I, q]), bild = (v, ...s) => [{ view: v }, ...satz(...s)], kx = k => 16.2 + k * .72;
   const boden = { low: true, solid: false, shadow: false, noShade: true }, wand = { solid: false, shadow: false, noShade: true }, r1 = v => Math.round(v * 100) / 100;
   const unten = o => ({ valley: 'minen', zu: 'Hier unten nützt Ihnen die Karte nichts.', zuWenn: () => true, laterne: true, amb: 'keller', cap: '#17141c', ...o });
   const z = (P, a, b) => r1(Math.max(a, Math.min(b, P.z))), rand = (v, w, W, H, D) => ({ t: 'dunkel', v, x: v === 'w' ? 0 : W - w, z: 0, w, d: D, H, keyZ: 90, ...wand });
@@ -12,7 +12,7 @@
   const HO = 5.5, STEMPEL = [[2.3, 0, 31], [7, 0, 58], [12, 0, 84], [17, 1, 112], [22, 2, 112], [26, 3, 112]];
   G.ROOMS.st_holz = unten({
     name: 'Der Stollen', W: 36, D: 7.5, H: HO, floor: 'stollenboden', paper: 'stollen', schwelle: '#6a5242', puls: [36, 4, 22], klopf: [36, 4, 30, 'haue'], amb2: { hell: [86, 78, 88], abend: [76, 64, 82], nacht: [42, 42, 68] },
-    deco: [{ s: 'firma', v: 1, at: 9.5, y: 3.5, say: 'Eine Tafel. „Gebr. Hartwig, Wien 1874.“' }, { s: 'firma', v: 2, at: 14.5, y: 3.6, say: 'Eine Tafel. „Delorme et Fils, Genf 1879.“' }, { s: 'firma', v: 3, at: 19.5, y: 3.65, say: 'Eine Tafel. „Blackwood, London 1885.“' }, { s: 'firma', v: 4, at: 24, y: 3.7, say: 'Eine Tafel. „Tycha-Naphta 1891.“' }, { s: 'siegelmauer', at: 31.55, y: 2.75 }],
+    deco: [{ s: 'firma', v: 1, at: 9.5, y: 3.5, say: 'Eine Tafel. „Gebr. Hartwig, Wien 1874.“' }, { s: 'firma', v: 2, at: 14.5, y: 3.6, say: 'Eine Tafel. „Delorme et Fils, Genf 1879.“' }, { s: 'firma', v: 3, at: 19.5, y: 3.65, say: 'Eine Tafel. „Blackwood, London 1885.“' }, { s: 'firma', v: 4, at: 24, y: 3.7, say: 'Eine Tafel. „Tycha-Naphta 1891.“' }, { s: 'siegelmauer', at: 31.55, y: 2.75 }, { s: 'wegblatt', at: 28.1, y: 2.5, steps: bild('wegskizze', 'Eine Wegskizze. Jemand hat sie an das Holz genagelt.') }],
     doors: [{ wall: 's', at: 2.6, breit: 1.2, to: 'minen', spawn: [8.4, 9.8, 0] }, { rect: [30.8, 0, 1.8, .55], to: 'st_alt', spawn: [3, 6.3, 1] }],
     obj: [
       { t: 'mundlicht', x: .9, z: 3.9, w: 3.4, d: 3.6, ...boden, keyZ: .01 },
@@ -21,13 +21,15 @@
       { t: 'wandseil', x: 4.6, z: .05, w: 23.9, d: .2, y: 1.15, ...wand, keyZ: .5 },
       { t: 'schichtpult', x: 4.3, z: .5, w: 1.5, d: .4, steps: S => nacht(S) ? [{ view: 'schichtn' }, ...satz('Das Schichtbuch. Die letzte Zeile ist noch feucht.')] : [{ view: 'schicht' }, ...satz('Das Schichtbuch. Links steht, wie viele hineingegangen sind, rechts, wie viele wieder herausgekommen sind.')] },
       ...[0, 1].map(k => ({ t: 'napftisch', leer: k, x: 10.6, z: 1.4, w: 4.6, d: .6, show: k ? nacht : tag, if: k ? nacht : tag, say: k ? 'Neun Näpfe aus Blech. Sie sind leer und noch warm.' : 'Neun Näpfe aus Blech, für neun Leute gedeckt. In jedem steht Öl.' })),
+      // Das Gepäck der neun. Bei Tag stehen die Stiefel davor
+      ...Array.from({ length: 9 }, (_, k) => [spr('fremdkoffer', kx(k), 1, { v: k + 1, w: .7, d: .4, show: tag, ...(k === 4 ? { if: tag, view: 'schilder' } : {}) }), spr('fremdkoffer', kx(k), 1, { v: k + 10, w: .7, d: .4, show: nacht, solid: false, ...(k === 4 ? { if: nacht, say: 'Alle neun Koffer sind offen. Die Stiefel sind fort.' } : {}) }), spr('stiefel', kx(k), 1.9, { v: k + 1, w: .6, d: .2, solid: false, show: tag })]).flat(),
       { t: 'balkenbank', x: 11.6, z: 2.6, w: 2.6, d: .4 },
       spr('hunt', 20.4, 5.1, { v: 1, x: 19.5, w: 1.8, d: .6, say: 'Ein Grubenhund mit dunklem Stein. Jedes Stück hat gerade Kanten.' }), spr('kiste', 17.4, 6.5, { v: 1, x: 16.6, w: 1.7, d: .5 }), spr('kiste', 23.6, 1.3, { v: 2, x: 22.8, w: 1.7, d: .5 }),
       spr('schutt', 8.4, 6.7, { v: 1, x: 7.4, w: 2, d: .4 }), spr('schutt', 28.4, 6.6, { v: 7, x: 27.4, w: 2, d: .4 }), spr('schutt', 34.8, 6.8, { v: 3, x: 34, w: 1.6, d: .4 }),
       { t: 'ringrand', x: 28.9, z: .1, w: 1.5, d: .4, ...wand, say: 'Eine Mauer. „Anno 1655“, darunter Schlägel und Eisen, die Köpfe nach unten. Jemand hat ein Loch hineingebrochen.' }, spr('kiste', 34.2, 1.5, { v: 2, x: 33.4, w: 1.7, d: .5 }), spr('schutt', 33.9, 5.6, { v: 9, x: 32.9, w: 2, d: .5 }), spr('schutt', 35, 4, { v: 4, x: 34.2, w: 1.6, d: .8 }),
       rand('e', 3.4, 36, HO, 7.5),
     ],
-    seats: [{ id: 'jausenbank', x: 12.9, z: 2.75, dir: 1, keyOff: .4, reach: .5, stand: [12.9, 3.6], standDir: 1, onSit: warten('Eine Stunde lang hat das Holz geknackt, einmal links von Ihnen, einmal rechts.', 'Der helle Fleck am Eingang ist erst rot geworden, dann grau.', 'Das Seil an der Wand hat sich gespannt. Die Näpfe sind leer.', 'Das Seil hängt wieder lose. In den Näpfen steht Öl.') }],
+    seats: [{ id: 'jausenbank', x: 12.9, z: 2.75, dir: 1, keyOff: .4, reach: .5, stand: [12.9, 3.6], standDir: 1, onSit: warten('Eine Stunde lang hat das Holz geknackt, einmal links von Ihnen, einmal rechts.', 'Der helle Fleck am Eingang ist erst rot geworden, dann grau.', 'Das Seil an der Wand hat sich gespannt. Die Näpfe sind leer.', 'Das Seil hängt wieder lose. In den Näpfen steht Öl. Vor den Koffern stehen wieder die Stiefel.') }],
     lights: [[2.6, .6, 6.4, 0xd8e4ec, 1.25, 9, 'tag', 1], [2.6, .6, 6.6, 0xff9a60, .8, 8, 'abend', 1]],
   });
 
@@ -59,7 +61,6 @@
     obj: [
       { t: 'mundlicht', x: 4.4, z: 2.7, w: 7.2, d: 4.8, ...boden, keyZ: .01 }, { t: 'gangspuren', v: 1, x: 8.6, z: 1.7, w: 17.4, d: 4, ...boden, keyZ: .011, say: undefined },
       { t: 'wandseil', x: 0, z: .05, w: W, d: .2, y: 1.15, ph: 1, ...wand, keyZ: .06 },
-      { t: 'riegelhaken', v: 'l', x: 5.3, z: 7, w: .8, d: .3, say: 'Eiserne Haken, drei Paar. Der Stein um sie herum ist frisch ausgebrochen. Es liegt noch kein Riegel darin.' }, { t: 'riegelhaken', v: 'r', x: 9.9, z: 7, w: .8, d: .3, say: 'Eiserne Haken, drei Paar. Der Stein um sie herum ist frisch ausgebrochen. Es liegt noch kein Riegel darin.' },
       spr('kiste', 2.7, 1.2, { v: 2, x: 1.9, w: 1.7, d: .5 }), ...enden,
     ],
     lights: [[8, .5, 6.4, 0xd8e4ec, 1.5, 13, 'tag', 1], [8, .5, 6.6, 0xff9a60, .9, 11, 'abend', 1]],
