@@ -8,7 +8,7 @@ Herbst 1900. Graf Teodor Wyszomirski, ostgalizischer Adliger, mit Erdöl reich g
 
 Hollerer spricht weder Polnisch noch Ruthenisch und ist auf den Gutsverwalter Feliks Ostrowski angewiesen, dessen Übersetzungen nicht zu trauen ist. Im Tal herrscht noch Fronarbeit, die in Galizien seit 1848 abgeschafft ist. Die Bauern verbeugen sich vor Hollerer und halten ihn für den neuen Herrn, und Ostrowski stellt das nicht richtig.
 
-Was Hollerer schätzen soll, lässt sich nicht schätzen. Die Herrschaft über das Tal ist kein Besitz, sondern ein Amt. Unter dem Tal liegt etwas, das älter ist als die Berge, und der Herr des Tals ist seit Jahrhunderten sein Mittelsmann. Der Großonkel hat in seinen letzten Jahren nach Öl gegraben. Seitdem stimmt im Tal immer weniger.
+Was Hollerer schätzen soll, lässt sich nicht schätzen. Die Herrschaft über das Tal ist kein Besitz, sondern ein Amt. Unter dem Tal liegt etwas, das älter ist als die Berge, und der Herr des Tals ist seit Jahrhunderten sein Mittelsmann. Der Großonkel wusste das und ließ niemanden graben. Glücksritter von außerhalb haben trotzdem nach Öl gebohrt. Seitdem stimmt im Tal immer weniger.
 
 Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 
@@ -55,7 +55,7 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 
 **Onufry Wyszomirski (†)** – der Großonkel
 - Starb im Sommer mit über achtzig Jahren und lebte zuletzt allein in einem viel zu großen Haus.
-- Er brach mit der Überlieferung und grub nach Öl.
+- Er kannte die Überlieferung und hielt sich daran. Jedes Gesuch um Schurfrechte hat er abgelehnt. Als trotzdem gebohrt wurde, maß er nach, was das unter dem Tal auslöst.
 - Seine Tagebücher führen durch das Spiel. Anfangs sind sie nüchtern, später werden sie zu Zeichnungen.
 
 **Feliks Ostrowski** – der Gutsverwalter (rządca)
@@ -104,7 +104,7 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 7. **Der Wald:** Holzfällerlager und Floßplatz am Fluss, ein Köhlermeiler und Urwald, in dem die Wege nicht immer gleich verlaufen.
 8. **Die Berge:** eine Alm (polonyna), Geröllhalden auf den Kämmen und die Klause des Einsiedlers.
 9. **Die Minen:**
-   - Die handgegrabenen Ölschächte des Großonkels und ein hölzerner Bohrturm.
+   - Die handgegrabenen Ölschächte und der hölzerne Bohrturm, die Glücksritter von außerhalb hinterlassen haben.
    - Dahinter Stollen, die viel älter sind als jede Ölsuche, mit Werkzeugspuren, die zu keinem Werkzeug passen.
 
 ## Der Hintergrund (nur für uns, nicht für den Spieler)
@@ -113,9 +113,9 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 - **Der Pakt.** Im 17. Jahrhundert ging ein Wyszomirski ein Arrangement ein. Das Tal bekommt gute Ernten, keine Seuchen und keine Kriege; Cholera, Hungerjahre und 1848 sind an Hlyboke vorbeigegangen. Dafür hält der Herr das Gleichgewicht.
 - **Die Jagd.** In jeder Generation führt der Herr eine nächtliche „Jagd“ hinab, mit Laternen und den Bauern als Treibern. Was dabei gejagt wird oder wer, zeigen die Jagdbilder, immer weniger verhüllt.
 - **Die Fronarbeit** ist Teil des Pakts. Die Felder werden in Mustern gepflügt, die man nur von den Bergen aus erkennt. Der Einsiedler hat sie gezeichnet.
-- **Der Bruch.** Onufry hat in seinen letzten Jahren mit der Überlieferung gebrochen. Er grub nach Öl, aus Gier oder aus Neugier, und hat damit geöffnet, was geschlossen bleiben sollte. Seitdem stimmen Schatten, Bäche und Wege nicht mehr, und das Tal ist **innen größer als außen**: Der Kataster stimmt nicht, und je genauer Hollerer vermisst, desto mehr Land gibt es.
+- **Der Bruch.** Nicht Onufry hat nach Öl gegraben. Er wusste, was unter dem Tal liegt und welche Folgen das hätte. Gebohrt haben seit den 1870ern **Glücksritter von außerhalb**, eine Gesellschaft nach der anderen, gegen seinen Willen. Sie haben geöffnet, was geschlossen bleiben sollte. Von neun von ihnen ist nur das Gepäck geblieben; es steht auf dem Dachboden des Schlosses. Seitdem stimmen Schatten, Bäche und Wege nicht mehr, und das Tal ist **innen größer als außen**: Der Kataster stimmt nicht, und je genauer Hollerer vermisst, desto mehr Land gibt es.
 - **Was jetzt gebraucht wird.** Das Tal braucht einen neuen Herrn, und ein Fremder aus Wien ist gekommen.
-- **Was der Graf vorhat.** Er will an eine Ölgesellschaft verkaufen. Die würde mit Dampfbohrern kommen.
+- **Was der Graf vorhat.** Er will an eine Ölgesellschaft verkaufen. Damit würde er im Großen wiederholen, was die Glücksritter begonnen haben und was sein Großonkel verhindern wollte.
 
 ## Spielsysteme
 
@@ -159,12 +159,12 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | --- | --- | --- |
 | Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
 | Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut, Innenräume fehlen |
-| Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern; später erste Nacht | außen, Erdgeschoss und Obergeschoss gebaut, ohne Handlung; Dachboden, Keller und Kapelle fehlen |
+| Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern; später erste Nacht | außen, Erdgeschoss, Obergeschoss und Dachboden gebaut, ohne Handlung; Keller und Kapelle fehlen |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
 | Alm | Hirten und Schafe, Blick auf die Muster der Felder | gebaut, ohne Handlung |
 | Klause | der Einsiedler | gebaut, ohne Handlung |
-| Schächte | die Schächte des Großonkels, Bohrturm, ältere Stollen | gebaut, ohne Handlung |
+| Schächte | die Schächte der Glücksritter, Bohrturm, ältere Stollen | gebaut, ohne Handlung |
 
 **Der ältere Stein.** Am Schloss ist nur die Schale barock. Darunter und dazwischen steckt ein dunkler, fugenlos gefügter Stein ohne Verwitterung: im Sockel, der nicht zur Front passt und Fenster verschluckt, im Türstock mit den falschen Maßen, im runden Turm ohne Fenster, im Pflaster unter dem Kies, im Steinkreis und in der Treppe in die Erde. Er wird im Spiel nur gezeigt und nie erklärt. In den anderen Bereichen, vor allem in den Schächten, kehrt er wieder.
 
@@ -178,9 +178,11 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Das Schloss innen.** Bewohnt sind nur Bibliothek, Küche und Gesindestube, der Rest steht unter Staublaken. In der Halle ist der Marmor um eine ältere runde Platte herum zugeschnitten. Der Turm drückt in Speisesaal und Küche, eine Tür hat er nirgends; im Saal ist er mit Kreidekreuzen bedeckt. Aus den Bibliotheksfenstern sieht man den Ehrenhof, obwohl er auf der anderen Seite des Hauses liegt und die Fenster dort nur aufgemalt sind. In der Küche liegen Mühlsteine auf einer Falltür. Nachts ist das Personal fort und die Betten sind unberührt: Die Tafel ist dann für vierzehn gedeckt, ein Stuhl steht ab, der Läufer liegt zusammengeschoben vor dem Portal, unter einem Laken zeichnet sich jemand ab, alle Bücher stehen verkehrt herum, und im Hof steht jemand mit einer Laterne.
 
-**Das Obergeschoss.** In der Ahnengalerie hängen fünf Jagdbilder aus demselben Tal, die Beute ist ab dem zweiten nicht mehr zu sehen: eine Hirschjagd (1702); Hirsch, Hunde und Jäger, die alle auf eine Lücke im Wald starren (1748); ein Netz über dem Steinkreis, unter dem sich nichts zeigt (1791); Jäger an Seilen über dem Einbruch (1836); ein Ring aus Fackeln unter der Erde, die Spieße nach außen (ohne Jahr, auf der Turmwölbung). Dazwischen acht Bildnisse aus zwei Jahrhunderten mit demselben Gesicht und ein leerer Rahmen. Nachts zeigen die Bildnisse den Hinterkopf, und im fünften Bild steht nur noch ein Jäger. Im Arbeitszimmer schreibt eine Nadel im Takt der Platte über dem Schacht, ein Fernrohr zeigt durch ein Loch im Boden, und ein Querschnitt lässt den Turm tiefer reichen als alle Schächte. Das Bett des Großonkels steht mitten im Zimmer in einem Kreis aus Kerzenstummeln; eine zweite Tür mit fünf Riegeln führt nach außen. Nachts brennen die Kerzen, das Bett ist gemacht, und die Riegel sind offen. Das Gästezimmer ist als einziges frisch hergerichtet; nachts steht dort der Stuhl neben dem Bett.
+**Das Obergeschoss.** In der Ahnengalerie hängen fünf Jagdbilder aus demselben Tal, die Beute ist ab dem zweiten nicht mehr zu sehen: eine Hirschjagd (1702); Hirsch, Hunde und Jäger, die alle auf eine Lücke im Wald starren (1748); ein Netz über dem Steinkreis, unter dem sich nichts zeigt (1791); Jäger an Seilen über dem Einbruch (1836); ein Ring aus Fackeln unter der Erde, die Spieße nach außen (ohne Jahr, auf der Turmwölbung). Dazwischen acht Bildnisse aus zwei Jahrhunderten mit demselben Gesicht und ein leerer Rahmen. Nachts zeigen die Bildnisse den Hinterkopf, und im fünften Bild steht nur noch ein Jäger. Im Arbeitszimmer schreibt eine Nadel im Takt der Platte über dem Schacht, ein Fernrohr zeigt durch ein Loch im Boden, und ein Querschnitt lässt den Turm tiefer reichen als alle Schächte, die dort erst nachträglich in Rot stehen. In einem Fachregal liegen die Gesuche der Ölsucher, quer über jedem steht „Nein“. Das Bett des Großonkels steht mitten im Zimmer in einem Kreis aus Kerzenstummeln; eine zweite Tür mit fünf Riegeln führt nach außen. Nachts brennen die Kerzen, das Bett ist gemacht, und die Riegel sind offen. Das Gästezimmer ist als einziges frisch hergerichtet; nachts steht dort der Stuhl neben dem Bett.
 
-**Die Schächte.** Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
+**Der Dachboden.** Aufgang von der Galerie. Neun Koffer von Fremden stehen in einer Reihe, davor neun Paar Stiefel. An jedem Griff hängt ein Schild mit einem Ort und einer Zahl; die Zahlen sind die der Bohrtafel, beim neunten ist die Zeile leer. Jemand hat sich hier oben ein Strohlager gemacht und Striche in den Balken geritzt. Auf einer Staffelei steht das neunte Bildnis, Rock und Krawatte sind fertig, das Gesicht nicht. Der Turm geht durch das Dach weiter. Nachts sind die Koffer offen und die Stiefel fort, neun nasse Spuren führen an den Turm, das Schaukelpferd geht im Takt der Platte, das Bildnis hat Augen, und am Osthang gehen neun Lichter.
+
+**Die Schächte.** Am Weg steht eine Tafel mit vier Gesellschaften von außerhalb, übereinandergemalt und durchgestrichen, die erste von 1874, die letzte von 1891. Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
 **Ereignisse, die an Wissen hängen statt an Tagen**
 - Die Kirche mit dem Jüngsten Gericht in der Nahansicht; der Kantor gibt den Schlüssel nicht gleich her.
@@ -195,7 +197,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
 1. **Verkaufen.** Das Gutachten nennt eine Zahl, und die Ölgesellschaft kommt. Ein Epilog in Wien zeigt einen Zeitungsbericht über ein Unglück in den Karpaten.
 2. **Wertlos.** Hollerer lügt zum Schutz des Tals und reist ab. Ostrowski wird Herr des Tals, und die Jagd geht weiter.
 3. **Bleiben.** Hollerer nimmt die Rolle an und wird nie nach Wien zurückkehren. Die Briefe an den Grafen werden kürzer und schließlich in einer anderen Schrift geschrieben.
-4. **Schließen** (nur mit Wörterbuch, Einsiedler und dem ganzen Tagebuch). Hollerer versteht, was Onufry geöffnet hat, und versucht es zu schließen. Der Preis bleibt offen.
+4. **Schließen** (nur mit Wörterbuch, Einsiedler und dem ganzen Tagebuch). Hollerer versteht, was die Glücksritter geöffnet haben, und versucht es zu schließen. Der Preis bleibt offen.
 
 ## Umsetzung in Meilensteinen
 
@@ -206,7 +208,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
-5. **Innenräume:** Schloss (Erdgeschoss und Obergeschoss fertig, als Nächstes Dachboden, Keller und Kapelle), dann Kirche, Mühle, Schenke, Hütten, zuletzt die Stollen.
+5. **Innenräume:** Schloss (Erdgeschoss, Obergeschoss und Dachboden fertig, als Nächstes Keller und Kapelle), dann Kirche, Mühle, Schenke, Hütten, zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
 ## Offene Punkte

@@ -159,5 +159,5 @@
   // Läufer in der Halle; nachts liegt er zusammengeschoben an der Tür
   P.laeufer = o => { const w = o.w * T, d = o.d * T, MU = (p, i, j, x0, y0) => { const u = i - x0, v = j - y0, e = Math.min(u, w - 1 - u); return e < 3 ? p.rv(GOLD, e === 1 ? .7 : .4, i, j) : e < 6 ? p.rv(R('#2e3a4a', 6), .4, i, j) : p.rv(PURP, .5 + (Math.abs(u - w / 2) + Math.abs(mod(v, 26) - 13) < 8 ? .2 : 0) + (mod(u + v, 9) === 0 || mod(u - v, 9) === 0 ? -.12 : 0) + (fbm(i / 7, j / 7, 770) - .5) * .26 + Math.max(0, 1 - Math.abs(u - w / 2) / 14) * .1, i, j, .4); }; const p = new G.Pix(w + 8, d + 8);
     if (!o.haufen) { p.rect(4, 4, w, d, (i, j) => MU(p, i, j, 4, 4)); p.rect(4, d + 4, w, 2, [30, 18, 26], 130); } else for (let y = 0; y < d; y++) { const f = Math.sin(y * .5), n = Math.round(Math.sin(y * .31) * 3); for (let i = 0; i < w; i++) { const b = p.get, c = MU(p, i + 4, y * 5 + 4, 4, 4); p.set(4 + i + n, 4 + y, G.shade(c, .86 + f * .34)); } } return { c: G.palCanvas(p.outline(.4).canvas()), ox: 4, oy: 4 }; };
-  G.MANOR = { durch, fleck, hell, stuck, tafel, strecke, boden, MOTIV };
+  G.MANOR = { fenster, durch, fleck, hell, stuck, tafel, strecke, boden, MOTIV };
 })();

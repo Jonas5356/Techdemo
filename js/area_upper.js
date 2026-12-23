@@ -11,7 +11,7 @@
     name: 'Ahnengalerie', W: 36.5, D: 7.5, H: 7, floor: 'galerieboden', paper: 'galerie', cap: '#5a3c34', doorWood: '#54321f',
     win: [7.7, 26].map(at => ({ wall: 'n', at, s: 'saal', v: '#6a3a36', y: 3.3, steps: wald })),
     deco: [{ s: 'jagd', v: 1, at: 2.6, y: 3.4, view: 'jagd1' }, ...paar(5.55, 1, 2), { s: 'jagd', v: 2, at: 10.8, y: 3.4, view: 'jagd2' }, ...paar(13.75, 3, 4), { s: 'jagd', v: 3, at: 16.75, y: 3.4, view: 'jagd3' }, ...paar(19.75, 5, 6), { s: 'jagd', v: 4, at: 22.75, y: 3.4, view: 'jagd4' }, ...paar(28.15, 7, 8), { s: 'ahne', v: 9, at: 35.2, y: 3.4, say: 'Ein leerer Rahmen. Das Messingschild ist schon angeschraubt und noch glatt.' }],
-    doors: [{ wall: 's', at: 16.75, stein: true, to: 's_halle', spawn: [9, 1.55, 0] }, { wall: 'w', at: 4.5, to: 'o_arbeit', spawn: [13, 5, 3] }, { wall: 'e', at: 4.5, to: 'o_gast', spawn: [1, 5, 2] }],
+    doors: [{ wall: 's', at: 16.75, stein: true, to: 's_halle', spawn: [9, 1.55, 0] }, { wall: 'w', at: 4.5, to: 'o_arbeit', spawn: [13, 5, 3] }, { wall: 'e', at: 4.5, to: 'o_gast', spawn: [1, 5, 2] }, { wall: 's', at: 32, to: 'd_boden', spawn: [2.75, 8.6, 0] }],
     obj: [
       { t: 'turmbauch', x: 29.4, z: 0, w: 4.7, d: 1.1, H: 7, noShade: true, shadow: false },
       { t: 'wandbild', v: 5, r: 2.35, tief: 1.1, x: 29.92, z: 1.1, w: 3.67, d: .05, y: 2.2, solid: false, shadow: false, show: tag, if: tag, view: 'jagd5' }, { t: 'wandbild', v: 6, r: 2.35, tief: 1.1, x: 29.92, z: 1.1, w: 3.67, d: .05, y: 2.2, solid: false, shadow: false, show: nacht, if: nacht, view: 'jagd5n' },
@@ -36,7 +36,7 @@
       { t: 'schreibwerk', x: 6.9, z: 3.1, w: 2.33, d: .7, steps: S => satz('Eine Trommel mit Papier. Die Nadel geht langsam auf und ab. Vom Gestell führt ein Draht in den Boden.', ...(S.time === 'nacht' ? ['Der Ausschlag ist jetzt fast doppelt so groß.'] : [])) }, { t: 'streifen', x: 9.1, z: 3.4, w: 1.8, d: .5, solid: false, shadow: false },
       { t: 'fernrohr', x: 8.4, z: 6.4, w: 3.5, d: .9, sol: [[8.6, 6.5, 1.7, .7], [10.4, 6.7, 1, .5]], shadow: false, steps: S => S.time === 'nacht' ? bild('fernrohrn') : bild('fernrohr', 'Darunter müsste der Salon liegen.') }, { t: 'laeufer', x: 11.4, z: 7.9, w: 2.2, d: 1, haufen: 1, low: true, solid: false, shadow: false, keyZ: .01 },
       { t: 'armchair', x: 10.6, z: 5.4, w: 1.2, d: .6, tall: 30, c: '#4a3630', show: nacht, solid: false, if: nacht, say: 'Der Schreibtischstuhl steht jetzt beim Fernrohr.' },
-      spr('kerne', 8.7, .4, { w: 3.1, d: .5, say: 'Bohrkerne, der Tiefe nach geordnet. In der untersten Lade liegt nur noch dunkler Stein.' }), spr('mapTubes', 5.6, .5, { w: 1, d: .4 }), spr('files', 13, 7.2, { w: .8, d: .5 }), spr('files', .5, 7.9, { w: .8, d: .5 }), spr('files', 1.3, 8.3, { w: .8, d: .5 }),
+      { t: 'gesuche', x: 8.7, z: .4, w: 3.1, d: .5, steps: bild('gesuch', 'Das Regal ist voll davon, nach Jahren geordnet. Quer über jedem Brief steht dasselbe Wort.') }, spr('mapTubes', 5.6, .5, { w: 1, d: .4 }), spr('files', 13, 7.2, { w: .8, d: .5 }), spr('files', .5, 7.9, { w: .8, d: .5 }), spr('files', 1.3, 8.3, { w: .8, d: .5 }),
     ],
     lights: [[4.7, 1.8, 6.1, 0xffc070, .7, 4, 'abend'], [12.9, .8, 1.4, 0xff9040, .5, 3, 'abend']],
   });

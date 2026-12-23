@@ -35,6 +35,7 @@
       { t: 'steg', x: 26.9, z: 20.6, w: 5.7, d: 6.7, bw: 1.6, bd: 2.8, keyZ: -3.7, low: true, noGrass: true, shadow: false, solid: false, sol: [] },
       { t: 'bohrturm', x: 27.3, z: 21, w: 3.6, d: 1.1, noGrass: true, noShade: true, shadow: false, sol: [[27.1, 20.8, 5.4, 1.15]], steps: S => nacht(S) ? [[I, 'Der Schwengel geht auf und ab. In der Dampfmaschine drüben brennt kein Feuer.']] : [[I, 'Ein Bohrturm, auf Balken über das Loch gestellt. Das Seil läuft durch die Dielen in die Tiefe.'], [I, 'An den Balken läuft schwarzes Öl herunter.']] },
       ...wuchs, ...schaechte,
+      spr('schurftafel', 45.4, 14.2, { x: 44.4, w: 2, d: .3, noGrass: true, view: 'schurf' }),
       spr('tiefen', 25.4, 28, { x: 24.6, w: 1.5, d: .3, noGrass: true, say: 'Eine Tafel mit Bohrtiefen in Klaftern. Seit dem vierten Eintrag steht dort immer dieselbe Zahl.' }),
       { t: 'logSeat', x: 34.6, z: 15.7, w: 2.6, d: .4, noGrass: true },
       { t: 'halde', x: 3.6, z: 17.6, w: 9.6, d: 3.6, h: 58, seed: 2, noGrass: true, noShade: true, castH: 40, sol: [[4, 18, 8.8, 3]] }, { t: 'halde', x: 44, z: 32.6, w: 10, d: 4, h: 66, seed: 5, first: .6, stein: true, noGrass: true, noShade: true, castH: 40, sol: [[44.4, 33, 9.2, 3.4]], say: 'Abraum aus der Tiefe. Dazwischen liegen Quader mit geraden Kanten.' }, { t: 'halde', x: 35.4, z: 9.8, w: 7.6, d: 2.8, h: 40, seed: 7, first: .4, noGrass: true, noShade: true, castH: 30, sol: [[35.8, 10.2, 6.8, 2.2]] },
