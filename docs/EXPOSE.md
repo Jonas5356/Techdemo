@@ -158,7 +158,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | Bereich | Inhalt | Stand |
 | --- | --- | --- |
 | Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
-| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut, Kirche auch innen, übrige Innenräume fehlen |
+| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut; Kirche, Mühle und Schmiede auch innen, Schenke und Hütten fehlen |
 | Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern; später erste Nacht | außen und innen gebaut, ohne Handlung |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
@@ -188,6 +188,10 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Die Holzkirche.** Der Kantor sagt, sie sei bis Sonntag geschlossen; fragt man ihn ein zweites Mal ohne Ostrowski, sperrt er auf, geht aber nicht mit hinein. Abends ist sie offen und das halbe Dorf ist darin. Heilige und Menschen sind flach gemalt, alle nach demselben Muster. Nur eine Gestalt ist mit Licht, Schatten und Haut gemalt: der „Dämon“ auf den beiden großen Tafeln, dem Jüngsten Gericht und dem Flüsterer am Fenster (er gehört zu Paraskas Warnung, nachts nicht zu antworten). Vor diesen Bildern brennen die Kerzen, und dort ist der Boden von Knien ausgehöhlt, nicht vor den Heiligen. Im Altarraum sieht man, warum: Seit 1671 haben sechs Maler dasselbe Wesen nach dem Modell gemalt, immer auf demselben Schemel. Auf der Staffelei steht ein siebentes Bild, noch feucht, und auf ihm sieht es den Betrachter an. Nachts sind die Ikonen zur Wand gedreht, hinter dem Vorhang wird weitergemalt, und die Tür ist von innen verriegelt. Wer dann noch in der Kirche ist, ist selbst derjenige, den man draußen hinter der Tür atmen hört.
 
+**Die Mühle.** Bei Tag dreht sich das Kammrad, greift aber ins Leere: Das Zwischenstück hängt an einem Haken, und zwischen Trichter und Stein hängt ein Spinnennetz. Abends bringt Olena Korn. Nachts steht das Rad, und der Stein dreht sich. Am Morgen sind die Säcke voll Mehl. Das Mehl am Boden liegt in Ringen, deren Mittelpunkt weit draußen im Osten liegt. Die Kerbhölzer zeigen für jedes Haus, dass jede zehnte Kerbe rot ist. Auf dem untersten Holz gibt es nur rote. Sein Zeichen, eine Tür, die sich nach unten verengt, steht auch auf dem Mehlkasten ohne Boden. Einen Müller hat niemand gesehen.
+
+**Die Schmiede.** An der Wand hängt für jedes Haus ein Riegel, einer trägt als Zeichen Hollerers Hut. Auf Böcken liegt ein Riegel, der für keine Tür im Dorf passt. Das Auftragsbuch besteht nur aus Zeichnungen: Türen, Riegel und ein kleiner Mann als Maß, auf der letzten Seite die Öffnung bei den Schächten mit drei Riegeln, von denen erst einer ausgemalt ist. Ostrowski übersetzt den Satz des Schmieds („Einer ist da. Drei braucht es.“) falsch. Nachts sitzt der Schmied stumm vor dem Amboss. Es klopft dreimal von unten gegen das Eisen, im selben Takt wie das Pochen unter dem Schloss. „Antworten Sie nicht“, sagt er; Ostrowski macht daraus eine Bitte um Ruhe.
+
 **Die Schächte.** Am Weg steht eine Tafel mit vier Gesellschaften von außerhalb, übereinandergemalt und durchgestrichen, die erste von 1874, die letzte von 1891. Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
 **Ereignisse, die an Wissen hängen statt an Tagen**
@@ -214,7 +218,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
-5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), Kirche (fertig), als Nächstes Mühle, Schenke, Hütten, zuletzt die Stollen.
+5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), Kirche, Mühle und Schmiede (fertig), als Nächstes Schenke, Hütten, zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
 ## Offene Punkte

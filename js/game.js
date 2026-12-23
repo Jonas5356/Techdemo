@@ -63,11 +63,12 @@
     if (room.d.startSeat && !G.flag('entered:' + id)) { const q = room.seats.find(q2 => q2.id === room.d.startSeat); if (q) sitDown(q, true); }
     camFollow(true);
     $('place').innerHTML = room.d.name + (room.d.valley ? `<small>Tag ${G.S.day}, ${G.TIMES[G.S.time].label}</small>` : ''); $('mapBtn').hidden = !room.d.valley; $('place').classList.remove('show'); void $('place').offsetWidth; $('place').classList.add('show');
-    G.au.amb(room.d.amb || (room.d.ext ? 'out' : 'in'));
+    klang();
     if (mode === 'title') return;
     savePos(); G.save();
     if (room.d.onEnter && !G.flag('entered:' + id)) { G.set('entered:' + id); const r0 = room; setTimeout(() => room === r0 && run(r0.d.onEnter), 700); }
   }
+  function klang() { G.au.amb(G.S.time === 'nacht' && room.d.ambNacht || room.d.amb || (room.d.ext ? 'out' : 'in')); }
   // Übergang mit Abblende; optional eine Texttafel (z. B. „Zwei Tage später“)
   function travel(to, spawn, o = {}) {
     mode = 'fade'; if (!o.quiet) G.au.door(); fadeTo = 0;
@@ -147,7 +148,7 @@
       if (st.time) { G.setTime(st.time); continue; }
       if (st.pass) { // Zeit vergehen lassen: Minuten oder Name der Tageszeit
         $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0;
-        fadeCb = () => { if (typeof st.pass === 'string') G.setTime(st.pass); else G.advance(st.pass); syncNpcs(); const s = player.seat; fadeTo = 1; mode = 'dialog'; toast(`Tag ${G.S.day}, ${G.TIMES[G.S.time].label}`); next(); }; return;
+        fadeCb = () => { if (typeof st.pass === 'string') G.setTime(st.pass); else G.advance(st.pass); syncNpcs(); if (room.d.ambNacht) klang(); const s = player.seat; fadeTo = 1; mode = 'dialog'; toast(`Tag ${G.S.day}, ${G.TIMES[G.S.time].label}`); next(); }; return;
       }
       if (st.lantern !== undefined) { G.S.lantern = st.lantern; continue; }
       if (st.learn) { let n = 0; for (const [w, l, de] of st.learn) if (G.learn(w, l, de)) n++; if (n) toast(`${n} ${n === 1 ? 'neues Wort' : 'neue Wörter'} im Wörterbuch`); continue; }
@@ -504,6 +505,7 @@
       for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
       for (const u of room.upd) u(time, dt);
       if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
+      if (room.d.klopf && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) G.au.amboss(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
       if (room.d.puls && (!room.d.pulsNachts || G.S.time === 'nacht') && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2]));
       if (time % G.CHOP < dt && mode !== 'title') { let v = 0; for (const n of room.npcs) if (n.def.chop && !n.hidden && !(n.gz > 0)) v = Math.max(v, 1 - Math.hypot(player.x - n.x, player.z - n.z) / 34); if (v) G.au.chop(v * v); }
     }

@@ -117,7 +117,7 @@
   };
 
   /* ---------- Mühle ---------- */
-  S.wheel = () => { // oberschlächtiges Wasserrad, acht Bilder
+  S.wheel = (v) => { if (v === 'steht') { const { c, ox, oy } = S.wheel(); return { c, ox, oy }; } // oberschlächtiges Wasserrad, acht Bilder
     const wd = R('#6a5442', 8), N = 8, frames = Array.from({ length: N }, (_, f) => sprite(52, 60, p => {
       const cx = 24, cy = 30, a0 = f / N * (Math.PI * 2 / 10); for (let k = 0; k < 200; k++) { const a = k / 200 * 6.283; for (const q of [23, 22, 14]) p.set(cx + Math.cos(a) * q * .92, cy + Math.sin(a) * q, p.rv(wd, .55 - Math.sin(a) * .3 - Math.cos(a) * .2, k, q)); }
       for (let k = 0; k < 10; k++) { const a = a0 + k / 10 * 6.283, c = Math.cos(a), s = Math.sin(a); p.cap(cx, cy, cx + c * 20, cy + s * 22, 1, .9, wd); p.cap(cx + c * 14, cy + s * 15, cx + c * 23, cy + s * 25, 1.7, 1.9, wd, { bias: c * -.2 }); if (s > -.2) p.set(cx + c * 24, cy + s * 26, [190, 220, 224]); }
