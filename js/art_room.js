@@ -17,12 +17,14 @@
       for (let by = 0; by < h; by += 12) for (let bx = 0; bx < w; bx += 12) {
         const v = ((bx + by) / 12) % 2;
         for (let k = 0; k < 4; k++) {
-          const base = .42 + g() * .2, x = v ? bx + k * 3 : bx, y = v ? by : by + k * 3;
+          const base = .5 + g() * .14, x = v ? bx + k * 3 : bx, y = v ? by : by + k * 3;
           wood(p, x, y, v ? 3 : 12, v ? 12 : 3, wr, g() * 1e5, !v, base);
-          if (v) p.rect(x + 2, y, 1, 12, wr[2]); else p.rect(x, y + 2, 12, 1, wr[2]);
+          if (v) p.rect(x + 2, y, 1, 12, wr[3], 170); else p.rect(x, y + 2, 12, 1, wr[3], 170);
         }
-        p.rect(bx, by, 12, 1, wr[1], 120); p.rect(bx, by, 1, 12, wr[1], 120);
+        p.rect(bx, by, 12, 1, wr[1], 70); p.rect(bx, by, 1, 12, wr[1], 70);
       }
+      // Fries aus dunklerem Holz rundum
+      p.rect(0, 0, w, h, (i, j) => { const e = Math.min(i, w - 1 - i, h - 1 - j); return e < 9 ? (e === 8 || e === 2 ? wr[1] : e === 3 || e === 7 ? wr[6] : e < 2 ? wr[3] : p.rv(wr, .3 + ((i + j) % 8 < 4 ? .12 : 0), i, j)) : null; });
       return p.canvas();
     },
     stone(W, D) {
@@ -104,6 +106,7 @@
     // Gesims
     const cr = R(P.cornice || '#efe4cc', 7);
     p.rect(0, 0, w, top, (i, j) => p.rv(cr, [.9, .75, .5, .85, .65, .4, .25][j], i, j, .1));
+    if (P.post) P.post(p, w, h, top);
     // Lambris
     if (panel) {
       const pr = R(panel, 8), y0 = h - wain;
@@ -141,13 +144,27 @@
   /* ---------- Wandschmuck (vorderansicht) ---------- */
   const gold = R('#d0a040', 7);
   const frame = (p, w, h, k = 3) => { p.rect(0, 0, w, h, (i, j) => { const e = Math.min(i, j, w - 1 - i, h - 1 - j); return p.rv(gold, e === 0 ? .2 : e === 1 ? .9 : e === k - 1 ? .25 : .6 + Math.sin((i + j) * .9) * .12, i, j); }); };
+  // Herrengasse: Palaisfassaden, Dächer, dahinter eine Kuppel
+  const city = (p, u, v, i, j) => {
+    const sky = R('#b8ccd4', 6); if (Math.hypot((u - 17) / 5, (v - 9) / 5) < 1 && v < 10) return p.rv(R('#5e8a7c', 7), .6 - (u - 17) * .06, i, j); if (u === 17 && v > 1 && v < 6) return gold[4]; if (Math.abs(u - 17) < 6 && v >= 9 && v < 12) return p.rv(R('#c8b898', 6), .5 + (u % 2) * .2, i, j);
+    const b = u < 12 ? 0 : 1, roof = b ? 13 : 9, x = b ? u - 12 : u, c = R(b ? '#b89468' : '#a88a86', 7); if (v < roof) return v > roof - 4 && x > (roof - v) && x < (b ? 14 : 12) ? p.rv(R('#7a4a44', 6), .5 + (v % 2) * .15, i, j) : (b ? x === 9 || x === 10 : x === 4) && v > roof - 7 ? [122, 74, 66] : p.rv(sky, .75 + v * .01, i, j, .8);
+    const y = v - roof; if (y === 0) return c[6]; if (y === 1) return c[1]; const wy = (y - 3) % 10, wx = (x - 2 + 5) % 5; if (y > 2 && wy >= 0) { if (wy === 0 && wx < 3) return c[6]; if (wy > 0 && wy < 6 && wx < 3) return wx === 1 && wy === 1 ? [150, 170, 190] : wy < 3 && (x + y) % 7 === 0 ? [226, 196, 130] : [58, 56, 82]; if (wy === 6 && wx < 3) return c[5]; if (wy === 8) return c[2]; } return p.rv(c, .52 + (wx === 3 ? .06 : 0) - y * .004, i, j);
+  };
+  // Blick aus dem Wartesaal: Waldrand dicht hinter den Gleisen
+  const woods = (p, u, v, i, j) => {
+    if (v > 37) return p.rv(R('#7a7068', 6), .4 + ((u * 7 + v * 3) % 5) * .08, i, j); if (v > 35) return v === 36 ? [150, 146, 156] : [70, 56, 56];
+    const tr = u % 7, k = u / 7 | 0, top = 3 + (k * 5) % 7, hw = Math.min(3.4, (v - top) * .22 + ((v - top) % 4) * .3); if (v > top && Math.abs(tr - 3) <= hw) return p.rv(R(k === 2 ? '#a8602e' : '#3a5a40', 7), .56 - (tr - 3) * .08 - ((v - top) % 4 === 3 ? .2 : 0), i, j);
+    return v < 9 ? p.rv(R('#c8ccb8', 6), .8 - v * .02, i, j) : p.rv(R('#24342e', 6), .4 - v * .004 + ((u * 5 + v * 11) % 13 === 0 ? .2 : 0), i, j);
+  };
   A.deco = {
-    kaiser() { // Porträt eines Monarchen im Goldrahmen
-      const w = 30, h = 38; return G.pix(w, h, p => {
-        frame(p, w, h, 4); p.rect(4, 4, w - 8, h - 8, (i, j) => p.rv(R('#4a3a30', 6), .4 + (j - 4) / h * .2, i, j));
-        p.poly([[7, h - 4], [23, h - 4], [22, 25], [8, 25]], R('#b8c8dc', 7), { sh: 'cyl', rim: .1 }); p.rect(8, 27, 3, h - 31, R('#b8303a', 5)[3]); p.rect(19, 26, 4, 2, gold[5]); p.rect(8, 26, 4, 2, gold[5]); p.rect(14, 27, 2, 2, gold[6]);
-        p.ell(15, 16, 5.2, 6.4, R('#e8c4a4', 6, .7)); p.ell(10.5, 19, 2.4, 3.6, R('#f2eee6', 5)); p.ell(19.5, 19, 2.4, 3.6, R('#f2eee6', 5)); p.poly([[11, 19], [19, 19], [17, 21], [13, 21]], R('#f2eee6', 5), { v: .7 });
-        p.set(13, 15, [40, 30, 30]); p.set(17, 15, [40, 30, 30]); p.ell(15, 11, 4, 1.6, R('#e0dcd4', 4));
+    kaiser() { // Franz Joseph in Galauniform, ausgeblichen
+      const w = 32, h = 42; return G.pix(w, h, p => {
+        frame(p, w, h, 4); for (const [x, y] of [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]]) p.ell(x + .5, y + .5, 2.6, 2.6, gold, { spec: 1 });
+        p.rect(4, 4, w - 8, h - 8, (i, j) => p.rv(R('#6a5a48', 7), .5 - Math.hypot(i - 12, j - 14) * .012, i, j, .6)); const inF = (x, y) => x > 3 && x < w - 4 && y > 3 && y < h - 4;
+        const wh = R('#ddd6c6', 7), rd = R('#a8483e', 6), sk = R('#d8b494', 7, .7), hr = R('#eee8dc', 6);
+        p.poly([[4, h - 4], [5, 30], [11, 26], [21, 26], [27, 30], [28, h - 4]], wh, { sh: 'cyl', amb: .35 }); p.poly([[9, 27], [13, 26], [25, h - 4], [19, h - 4]], rd, { sh: (x, y, u) => .6 - u * .15 }); p.rect(13, 23, 6, 4, (i, j) => p.rv(gold, .7 - (j - 23) * .1, i, j)); p.rect(15, 24, 2, 3, wh[5]);
+        for (const x of [6, 23]) { p.ell(x + 1.5, 29.5, 3.4, 1.8, gold, { spec: .8, clip: inF }); for (let k = 0; k < 4; k++) p.rect(x - 1 + k * 1.6, 31, 1, 2, gold[4]); } p.ell(20, 32, 1.8, 1.8, gold, { spec: 1 }); p.ell(20, 32, .8, .8, rd, { v: .5 }); p.ell(23, 35, 1.4, 1.4, gold, { spec: 1 }); p.ell(16, 28, 1.2, 1.6, gold, { spec: 1 }); for (let y = 29; y < h - 4; y += 3) p.set(15, y, gold[5]);
+        p.ell(16, 15, 5.4, 7.6, sk, { amb: .4 }); p.ell(14, 9.6, 2.4, 1.4, sk, { v: .95 }); for (const s of [-1, 1]) { p.ell(16 + s * 5.6, 13, 1.3, 3, hr, { v: .6 }); p.ell(16 + s * 5, 19, 2.6, 4.6, hr, { v: .78, rim: .12 }); p.rect(16 + s * 2.6 - 1, 14, 2, 1, [64, 60, 80]); p.rect(16 + s * 2.8 - 1.5, 12, 3, 1, hr[2]); } p.rect(15, 15, 2, 3, sk[3]); p.set(16, 17, sk[2]); p.poly([[10, 18.6], [22, 18.6], [20, 21], [16, 20], [12, 21]], hr, { v: .92 }); p.rect(14, 21, 4, 1, [156, 100, 90]); p.ell(16, 23, 2.4, 1.4, sk, { v: .62 });
       });
     },
     landscape() {
@@ -193,7 +210,7 @@
       const w = 40, h = 56; return G.pix(w, h, p => {
         const fr = R('#f0ebe0', 6), x0 = 7, x1 = w - 7, y0 = 5, y1 = h - 9;
         p.rect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, (i, j) => p.rv(fr, .7, i, j));
-        p.rect(x0, y0, x1 - x0, y1 - y0, (i, j) => { const t = (j - y0) / (y1 - y0); if (outside === 'city') { const bx = Math.floor((i - x0 + 3) / 10), roof = y0 + 8 + (bx % 2) * 4; if (j > roof) { const lx = (i - x0 + 3) % 10, ly = (j - roof) % 9; return p.rv(R(bx % 2 ? '#d8c8a4' : '#c8b8a0', 6), .72 - (lx === 0 ? .18 : 0) - (ly > 2 && ly < 7 && lx > 2 && lx < 7 ? .4 : 0), i, j); } if (j > roof - 3) return p.rv(R('#8a5a4a', 5), .5, i, j); } if (outside === 'garden') { const hill = y0 + 18 + Math.sin(i * .3) * 3; if (j > hill) return p.rv(R('#8aa858', 6), .75 - (j - hill) * .02, i, j); if (Math.abs(i - x0 - 9) < 2 && j > y0 + 8) return p.rv(R('#e8e4da', 4), .9, i, j); } return p.rv(R('#ffe6b0', 6), .98 - t * .15, i, j, .9); });
+        p.rect(x0, y0, x1 - x0, y1 - y0, (i, j) => { const t = (j - y0) / (y1 - y0); if (outside === 'city') return city(p, i - x0, j - y0, i, j); if (outside === 'garden') { return woods(p, i - x0, j - y0, i, j); } return p.rv(R('#ffe6b0', 6), .98 - t * .15, i, j, .9); });
         p.rect((x0 + x1) / 2 - 1 | 0, y0, 2, y1 - y0, fr[5]); p.rect(x0, y0 + 18, x1 - x0, 2, fr[5]);
         p.rect(x0 - 4, y1 + 1, x1 - x0 + 8, 4, (i, j) => p.rv(fr, j === y1 + 1 ? .95 : .55, i, j));
         if (curtain) { const cr = R(curtain, 8); for (const s of [0, 1]) { const cx = s ? w - 5 : 0; p.poly(s ? [[w - 9, 2], [w, 2], [w, h - 4], [w - 6, h - 4]] : [[0, 2], [9, 2], [6, h - 4], [0, h - 4]], cr, { sh: (x, y) => .5 + Math.sin((x - cx) * 1.3) * .16, rim: .12 }); } p.rect(0, 0, w, 4, (i, j) => p.rv(cr, .7 - j * .1 + Math.sin(i * .7) * .08, i, j)); p.rect(0, 0, w, 1, gold[5]); }

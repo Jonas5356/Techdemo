@@ -20,9 +20,9 @@
     const leg = (hx, fx, lift, near) => {
       const r = near ? legs : R(G.dk(o.legs || '#333', .78), 6);
       if (sit) { // Oberschenkel waagrecht (Seite) bzw. verkürzt (vorne), Unterschenkel senkrecht
-        const kx = side ? hx + 7.5 : fx, ky = side ? legY0 + 9.5 : legY0 + 13, sh = near ? shoe : R('#1e1614', 5), col = o.stock ? R(o.stock, 5) : r;
-        if (!isDress || o.short) { if (side) p.cap(X(hx - 1), Y(legY0 + 9, false), X(kx), Y(ky, false), 3.6 * s, 3.2 * s, col, { rim: .12 }); else p.ell(X(kx), Y(ky - 1.5, false), 3.6 * s, 3.4 * s, col, { rim: .12 }); }
-        if (dir !== 1) { if (!isDress || o.short) p.cap(X(kx), Y(ky, false), X(kx + (side ? .6 : 0)), Y(-4, false), 3 * s, 2.6 * s, col, { rim: .12 }); p.ell(X(kx + (side ? 1.8 : 0)), Y(-2, false), (side ? 4.2 : 3.6) * s, 2.3 * s, sh, { spec: .5, rim: .1 }); }
+        const F = y => FOOT + y * s, kx = side ? hx + 8 : fx + Math.sign(fx) * .8, ky = side ? -11.5 : -9.5, sh = near ? shoe : R('#1e1614', 5), col = o.stock ? R(o.stock, 5) : r;
+        if (dir !== 1) { if (!isDress || o.short) p.cap(X(kx), F(ky), X(kx + (side ? .4 : 0)), F(-3), 3 * s, 2.5 * s, col, { rim: .12, bias: -.06 }); p.ell(X(kx + (side ? 1.8 : 0)), F(-1), (side ? 4.2 : 3.6) * s, 2.3 * s, sh, { spec: .5, rim: .1 }); }
+        if (!isDress || o.short) { if (side) p.cap(X(hx - 2.5), F(-12), X(kx), F(ky), 3.7 * s, 3.3 * s, col, { rim: .12 }); else p.ell(X(kx), F(ky - 1.5), 3.9 * s, 3.8 * s, col, { rim: .12 }); }
         return;
       }
       if (!isDress || o.short) p.cap(X(hx), Y(legY0, false), X(fx), Y(-4 - lift, false), 3.3 * s, 2.6 * s, o.stock ? R(o.stock, 5) : r, { rim: .12 });
@@ -100,7 +100,7 @@
       // Frisuren
       const hst = o.hairStyle || 'short', top = y => (x, yy) => yy < HY(y);
       if (dir === 1) { // Hinterkopf
-        if (hst === 'scarf') { p.ell(HX(0), HY(-1), rx + 1.2, ry + .6, R(o.scarf, 6), { rim: .14, clip: top(5) }); dots(HX(0), HY(-2), rx, ry); p.ell(HX(0), HY(5.4), 2.6, 2, R(o.scarf, 6)); p.poly([[HX(-1), HY(6)], [HX(1.5), HY(6)], [HX(2.6), HY(12)], [HX(-2.2), HY(11)]], R(o.scarf, 6), { sh: 'cyl' }); }
+        if (hst === 'scarf') { const sc = R(o.scarf, 7); p.poly([[HX(-7.5), HY(1)], [HX(7.5), HY(1)], [HX(8.2), HY(6)], [HX(0), HY(17)], [HX(-8.2), HY(6)]], sc, { sh: (x, y, u, t) => .62 - Math.abs(u) * .2 - t * .16 + Math.sin(x * 1.3) * .05, rim: .12 }); p.ell(HX(0), HY(-1), rx + 1, ry + .6, sc, { rim: .1 }); flowers(HX(0), HY(1), rx, ry * 1.2); }
         else if (hst !== 'bald') p.ell(HX(0), HY(-1), rx + .8, ry + .5, hair, { rim: .15, clip: top(hst === 'short' ? 5.5 : 7), spec: .25 });
         else p.ell(HX(0), HY(0), rx + .6, ry, hair, { clip: (x, y) => y > HY(-1) && y < HY(5), rim: .15 });
         if (hst === 'bun') p.ell(HX(0), HY(-3), 4.6, 4, hair, { rim: .15, spec: .3 });
@@ -110,13 +110,13 @@
         if (hst === 'bald') { p.ell(HX(-6.6), HY(.5), 2.2, 4, hair, { rim: .15 }); p.ell(HX(6.6), HY(.5), 2.2, 4, hair, { rim: .15 }); p.ell(HX(-2), HY(-5.4), 2.6, 1.6, R(o.skin, 6), { v: .95 }); }
         if (hst === 'bun') { p.ell(HX(0), HY(-9.5), 4.4, 3.4, hair, { rim: .15, spec: .3 }); p.ell(HX(0), HY(-3), rx + .9, ry - 1.2, hair, { clip: (x, y) => y < HY(-3.5) + Math.abs(x - HX(0)) * .5 || Math.abs(x - HX(0)) > rx - 1 && y < HY(3), rim: .15, spec: .3 }); }
         if (hst === 'braids') { p.ell(HX(0), HY(-3), rx + .7, ry - 1.5, hair, { clip: (x, y) => y < HY(-3) + Math.abs(x - HX(0)) * .3 || Math.abs(x - HX(0)) > rx - 1.2 && y < HY(2), rim: .15, spec: .3 }); for (const sx of [-7.6, 7.6]) for (let i = 0; i < 5; i++) p.ell(HX(sx), HY(4 + i * 2.6), 2.1, 1.7, hair, { rim: .15 }); for (const sx of [-5, 5]) p.ell(HX(sx), HY(-7), 2.8, 2.1, R(o.bow, 5), { rim: .1 }); }
-        if (hst === 'scarf') { const sc = R(o.scarf, 6); p.ell(HX(0), HY(-2.5), rx + 1.4, ry, sc, { clip: (x, y) => y < HY(-3) || Math.abs(x - HX(0)) > rx - 1 && y < HY(5), rim: .14 }); dots(HX(0), HY(-4), rx, ry * .6); p.rect(Math.round(HX(-5)), Math.round(HY(-3.5)), Math.round(10 * hs), 1, G.shade(o.hair, 1)); }
+        if (hst === 'scarf') { const sc = R(o.scarf, 7), face = (x, y) => ((x + .5 - HX(0)) / (rx - 1.6)) ** 2 + ((y + .5 - HY(1.6)) / (ry - 2)) ** 2 < 1; p.ell(HX(0), HY(-.6), rx + 1.6, ry + 1.4, sc, { clip: (x, y) => !face(x, y), rim: .1 }); for (let a = 3.5; a < 5.95; a += .08) p.set(Math.round(HX(0) + Math.cos(a) * (rx - 2.2) - .5), Math.round(HY(1.6) + Math.sin(a) * (ry - 2.6) - .5), G.shade(o.hair, 1)); flowers(HX(0), HY(-6), rx * .8, ry * .35); p.poly([[HX(-1), HY(9)], [HX(-5), HY(14)], [HX(-1.6), HY(14.4)], [HX(0), HY(10)]], sc, { sh: 'cyl', rim: .1 }); p.poly([[HX(1), HY(9)], [HX(4.6), HY(13.6)], [HX(1.4), HY(14.6)], [HX(0), HY(10)]], sc, { sh: 'cyl', rim: .1 }); p.ell(HX(0), HY(9.2), 2.2, 1.6, sc, { spec: .3 }); }
       } else { // Seite
         if (hst === 'short') p.ell(HX(-.6), HY(-2.5), rx + .6, ry - 1.2, hair, { clip: (x, y) => y < HY(-2.5) || x < HX(-1) && y < HY(4), rim: .15, spec: .3 });
         if (hst === 'bald') p.ell(HX(-3), HY(1), 4.5, 4, hair, { clip: (x, y) => x < HX(-1) && y > HY(-2), rim: .15 });
         if (hst === 'bun') { p.ell(HX(-1), HY(-2.5), rx + .8, ry - 1, hair, { clip: (x, y) => y < HY(-3) || x < HX(-.5) && y < HY(5), rim: .15, spec: .3 }); p.ell(HX(-6.5), HY(-5), 4, 3.8, hair, { rim: .15 }); }
         if (hst === 'braids') { p.ell(HX(-.6), HY(-2.5), rx + .6, ry - 1.4, hair, { clip: (x, y) => y < HY(-2.5) || x < HX(-1) && y < HY(3), rim: .15, spec: .3 }); for (let i = 0; i < 6; i++) p.ell(HX(-4.5), HY(5 + i * 2.6), 2.1, 1.7, hair, { rim: .15 }); p.ell(HX(-3), HY(-7), 3, 2.2, R(o.bow, 5)); }
-        if (hst === 'scarf') { const sc = R(o.scarf, 6); p.ell(HX(-.8), HY(-2.5), rx + 1.4, ry, sc, { clip: (x, y) => y < HY(-3) || x < HX(-.5) && y < HY(6), rim: .14 }); dots(HX(-1), HY(-3), rx, ry * .7); p.ell(HX(-7.5), HY(4), 2.4, 2, sc); }
+        if (hst === 'scarf') { const sc = R(o.scarf, 7), face = (x, y) => x > HX(1.2) - Math.max(0, (y - HY(4)) * .5) && y > HY(-4.2) - (HX(8) - x) * .28; p.poly([[HX(-8), HY(0)], [HX(1), HY(5)], [HX(0), HY(10)], [HX(-6), HY(13.5)], [HX(-9), HY(9)]], sc, { sh: (x, y, u, t) => .6 - t * .2 + Math.sin(y * .9 + x * .5) * .05, rim: .12 }); p.ell(HX(-.9), HY(-.8), rx + 1.3, ry + 1.2, sc, { clip: (x, y) => !face(x, y), rim: .1 }); flowers(HX(-3), HY(-1), rx * .8, ry * .9); p.poly([[HX(2.4), HY(8)], [HX(5.8), HY(8.4)], [HX(6.4), HY(13)], [HX(3), HY(12.4)]], sc, { sh: 'cyl', rim: .1 }); }
       }
       // Bärte
       if (o.beard === 'kaiser' && dir !== 1) { const b = R(o.beardColor || '#e8e4dc', 5); if (!side) { p.ell(HX(-5.4), HY(5), 3, 4.6, b, { rim: .12 }); p.ell(HX(5.4), HY(5), 3, 4.6, b, { rim: .12 }); p.poly([[HX(-5), HY(4.4)], [HX(5), HY(4.4)], [HX(3), HY(6.4)], [HX(0), HY(5.6)], [HX(-3), HY(6.4)]], b, { v: .8 }); } else { p.ell(HX(.5), HY(5.5), 3.4, 4.4, b, { rim: .12 }); p.poly([[HX(3), HY(4.2)], [HX(8.2), HY(4.4)], [HX(7), HY(6)], [HX(3), HY(6.2)]], b, { v: .8 }); } }
@@ -126,7 +126,8 @@
       if (o.hat === 'bowler') { const hc2 = R(o.hatColor || '#2a2420', 6); p.ell(HX(side ? -.5 : 0), HY(-5.2), rx + 3.4, 2.4, hc2, { flat: true, rim: .15 }); p.ell(HX(side ? -.5 : 0), HY(-8.5), rx - .6, ry - 3.2, hc2, { clip: (x, y) => y < HY(-5.5), rim: .15, spec: .7 }); p.rect(Math.round(HX(-6.4)), Math.round(HY(-6.6)), Math.round(12.8 * hs), 1, G.shade(o.band || '#5a2a2a', 1)); }
       if (o.hat === 'kepi') { const hc2 = R(o.hatColor || '#2a3450', 6); p.ell(HX(side ? -.3 : 0), HY(-6.5), rx - .2, 4.4, hc2, { clip: (x, y) => y < HY(-3.6), rim: .15 }); p.rect(Math.round(HX(side ? -7 : -7.2)), Math.round(HY(-5)), Math.round(14.4 * hs), 2, G.shade(o.band || '#b83030', 1)); if (dir === 0) p.ell(HX(0), HY(-3.2), rx - 1, 1.6, R('#1a1a20', 4), { flat: true }); if (side) p.poly([[HX(4), HY(-3.8)], [HX(10), HY(-3)], [HX(9.5), HY(-2.2)], [HX(4), HY(-2.6)]], R('#1a1a20', 4), { v: .4 }); }
       if (o.hat === 'cap') { const hc2 = R(o.hatColor || '#5a5040', 6); p.ell(HX(side ? -.5 : 0), HY(-5), rx + 1.4, ry - 3.6, hc2, { clip: (x, y) => y < HY(-3.6), rim: .15 }); if (dir === 0) p.ell(HX(0), HY(-3.4), rx - .4, 1.8, R(G.dk(o.hatColor || '#5a5040', .7), 4), { flat: true }); if (side) p.poly([[HX(3), HY(-4.4)], [HX(10.5), HY(-3.6)], [HX(9.5), HY(-2.4)], [HX(3), HY(-3)]], hc2, { v: .3 }); }
-      function dots(cx, cy, a, b) { const r2 = G.rng(5); for (let i = 0; i < 14; i++) { const x = cx + (r2() - .5) * a * 1.8, y = cy + (r2() - .5) * b * 1.4; if (p.a(x | 0, y | 0)) p.set(x, y, [246, 238, 222]); } }
+      // Streublumen auf dem Kopftuch
+      function flowers(cx, cy, a, b) { const sc = G.hex(o.scarf), on = (x, y) => { const c = p.get(x, y); return c && c[0] - c[1] > (sc[0] - sc[1]) * .35 && c[1] < sc[1] * 2.1; }; for (let i = 0; i < 9; i++) { const q = i * 2.4, d = Math.sqrt((i + .4) / 9), x = Math.round(cx + Math.cos(q) * d * a), y = Math.round(cy + Math.sin(q) * d * b); if (!on(x, y)) continue; p.set(x, y, [244, 206, 110]); for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if ((i + u + v) % 2 && on(x + u, y + v)) p.set(x + u, y + v, [250, 236, 216]); } }
     };
 
     // Reihenfolge je Richtung
@@ -190,7 +191,7 @@
     ostrowski: { skin: '#dca484', hair: '#5a4a3a', eyes: '#6a6a5a', beard: 'mustache', beardColor: '#6a5a48', hat: 'cap', hatColor: '#3e4634', coat: '#4a5240', legs: '#2a2420', vest: '#6a5a3e', shirt: '#e8e2d2', tie: '#2a2a2a', shoes: '#1e1612' },
     stationmaster: { skin: '#e8a888', hair: '#8a6a4a', eyes: '#4a5a6a', beard: 'mustache', beardColor: '#9a7a52', hat: 'kepi', hatColor: '#2a3050', band: '#b83030', coat: '#2e3656', legs: '#2a2e40', shirt: '#f0ece2', tie: '#1a1a22', chain: true, shoes: '#18141a', wide: true },
     conductor: { skin: '#eab094', hair: '#3a2a20', eyes: '#4a4a3a', beard: 'mustache', hat: 'kepi', hatColor: '#3a3a44', band: '#c8a040', coat: '#3a3a48', legs: '#30303a', shirt: '#ece6da', tie: '#1a1a22', shoes: '#18141a' },
-    baeuerin: { skin: '#d89c7c', hair: '#8a8278', eyes: '#4a3a2a', hairStyle: 'scarf', scarf: '#2a2228', dress: '#5a2a2a', bodice: '#3a3036', apron: '#e8dcc0', sleeve: '#ece4d2', shoes: '#2a1e18', lip: '#9a5a50' },
+    baeuerin: { skin: '#d89c7c', hair: '#8a8278', eyes: '#4a3a2a', hairStyle: 'scarf', scarf: '#a03a30', dress: '#4a3a4a', bodice: '#3a3036', apron: '#e8dcc0', sleeve: '#ece4d2', shoes: '#2a1e18', lip: '#9a5a50' },
     dido: { skin: '#d49a7a', hair: '#ece8e0', eyes: '#5a6a6a', beard: 'full', beardColor: '#f0ece4', hat: 'bowler', hatColor: '#2a2420', band: '#7a2a2a', coat: '#8a6a44', sleeve: '#e8e0cc', rolled: true, legs: '#d8d0bc', vest: '#8a6a44', shirt: '#ece4d0', shoes: '#5a4030' },
     vasyl: { skin: '#e2a47e', hair: '#c8a060', eyes: '#5a6a8a', hat: 'cap', hatColor: '#4a4234', coat: '#3a3228', sleeve: '#ece6d4', rolled: true, legs: '#cfc6b0', vest: '#3a3228', shirt: '#ece6d4', shoes: '#3a2a1e', small: true },
   };

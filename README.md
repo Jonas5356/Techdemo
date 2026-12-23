@@ -40,8 +40,9 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_props.js` | Möbel und Requisiten in 3/4-Sicht |
 | `js/art_upstairs.js` | Aus der Ebersthal-Demo, als Bibliothek erhalten: Möbel und Spielzeug im Obergeschoss, Treppenschacht, Betten, Waschtisch, Schaukelpferd, Spielzeugeisenbahn |
 | `js/art_garden.js` | Aus der Ebersthal-Demo: Barockgarten, Fassade, Bäume, Gartenschmuck |
-| `js/art_map.js` | Karten-Baukasten für Außenorte, Bahnhof, Lokomotive, Waggon, Leiterwagen, Karpatenwald |
-| `js/art_travel.js` | Kanzlei in Wien, Abteil mit vorbeiziehender Landschaft, Wartesaal (Schalter, Ofen, Frachtbuch, Morseapparat, Fahrplan) |
+| `js/art_map.js` | Karten-Baukasten für Außenorte: Gras, Wege, Pflaster, Acker, Gleisbett, Laub, Pfützen, Pixelschrift |
+| `js/art_station.js` | Bahnhof Turzany: Gebäude, Lokomotive, Waggon, Telegrafen, Krähen, Leiterwagen, Karpatenwald, Wegkreuz |
+| `js/art_travel.js` | Kanzlei in Wien (Damast, Schreibtisch, Anrichte), Abteil mit Landschaft hinter Fenster und Spiegel (`G.landscape`, der Wald wird mit dem Fortgang der Fahrt dichter), Wartesaal |
 | `js/views.js` | Nahansichten im Pixelstil: Fotografie des Onufry, Katastermappe von 1852 |
 | `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild |
 | `js/rooms.js` | Orte, Figuren und alle Texte des Prologs |

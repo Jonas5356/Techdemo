@@ -83,7 +83,10 @@
       const sc = R(o.scarf, 6);
       p.ell(cx, 23, rx + 3.5, 13, sc, { rim: .14, clip: top(25) });
       for (const s of [-1, 1]) p.poly([[cx + s * (rx + 3.5), 22], [cx + s * (rx - 1), 24], [cx + s * (rx - .5), 44], [cx + s * (rx + 3.5), 48]], sc, { sh: 'cyl', rim: .14 });
-      const g = G.rng(9); for (let i = 0; i < 30; i++) { const x = cx + (g() - .5) * 34, y = 11 + g() * 34; if ((y < 24 || Math.abs(x - cx) > rx) && p.a(x | 0, y | 0)) p.set(x, y, WHITE); }
+      // unterm Kinn gebunden: Bahnen laufen zusammen, Knoten, zwei Zipfel
+      for (const q of [-1, 1]) { p.poly([[cx + q * (rx + 3.5), 38], [cx + q * (rx - 1), 38], [cx + q * 1, 49], [cx + q * 1, 55], [cx + q * (rx - 2), 51]], sc, { sh: (x, y, u, t) => .62 - q * .14 - t * .2 + Math.sin((x * q + y) * .9) * .12 }); p.poly([[cx, 52], [cx + q * 3, 51], [cx + q * 8, 62], [cx + q * 3, 63]], sc, { sh: (x, y, u, t) => .66 - q * .14 - t * .2, rim: .1 }); }
+      p.ell(cx, 52, 3.4, 2.8, sc, { spec: .5, rim: .15 });
+      const petal = [236, 214, 160], heart = [250, 244, 230], leaf = [86, 116, 82]; for (const [x, y] of [[21, 19], [29, 13], [38, 15], [44, 21], [16, 31], [15, 42], [48, 31], [49, 42], [22, 48], [42, 48]]) { p.set(x, y, heart); for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (p.a(x + u, y + v)) p.set(x + u, y + v, petal); p.set(x + 1, y + 2, leaf); }
       p.ell(cx, 24.5, rx - 1, 2, hair, { clip: top(26) });
     }
     // Bärte

@@ -94,6 +94,7 @@
       const hasW = o.w !== undefined;
       const rects = o.sol || (hasW && o.solid !== false ? [[o.x, o.z, o.w, o.d]] : []); room.solids.push(...rects);
     }
+    const animate = (it, pr) => { const n = pr.frames.length; it.spin = 0; it.fi = 0; room.upd.push((t, dt) => { let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); };
     for (const o of d.obj) {
       if (o.t === 'rug') continue;
       const hasW = o.w !== undefined, cx = hasW ? o.x + o.w / 2 : o.x, cz = hasW ? o.z + o.d / 2 : o.z;
@@ -102,14 +103,14 @@
         const sp = o.t === 'lamp' ? C('lamp' + (o.shade || ''), () => G.SPRITES.lamp(o.shade)) : C('sp' + o.s + (o.v || ''), () => G.SPRITES[o.s](o.v));
         const lift = (o.y || 0) * VH, fz = o.y ? cz : hasW ? o.z + o.d * .8 : cz, key = o.y ? (frontOf(cx, cz) ?? cz) + .002 : fz;
         const x = Math.round(sx(cx) - sp.ox), y = Math.round(sy(fz) - lift - sp.c.height + sp.oy);
-        it = { key, c: sp.c, x, y, shadow: o.shadow ?? (!o.y && (sp.c.height > 30)) };
+        it = { key, c: sp.c, x, y, shadow: o.shadow ?? (!o.y && (sp.c.height > 30)) }; if (sp.frames) { it.pr = sp; animate(it, sp); }
         if (o.drift) { const [ax, az, sp2, ph] = o.drift, bx = x, by = y; room.upd.push(t => { it.x = Math.round(bx + Math.sin(t * sp2 + ph) * ax * T); it.y = Math.round(by + Math.sin(t * sp2 * .7 + ph * 2) * az * T); }); }
         if (o.t === 'lamp') { const L = { x: sx(cx), y: sy(cz) - lift - 18, r: 70, col: 'rgba(255,190,110,', on: o.on !== false, k: 1, flick: true }; room.lights.push(L); room.inter.push({ rect: [cx - .25, cz - .25, .5, .5], act: 'lamp', lamp: L, prio: .25 }); }
       } else {
-        const pr = G.PROP[o.t](o), fz = hasW ? o.z + o.d : cz, x = Math.round(sx(o.x) - pr.ox), y = Math.round(sy(fz) - pr.c.height + pr.oy);
+        const pr = G.PROP[o.t](o), fz = hasW ? o.z + o.d : cz, x = Math.round(sx(o.x) - pr.ox), y = Math.round(sy(fz) - (o.y || 0) * VH - pr.c.height + pr.oy);
         it = { key: o.t === 'house' ? -1 : fz, c: pr.c, x, y, pr };
         if (o.t === 'stairs' || o.t === 'herd') it.shadow = o.t === 'stairs';
-        if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y]); it.over = (ctx, t) => { for (const [px, py] of pts) for (let k = 0; k < 9; k++) { const ph = (t * .09 + k / 9) % 1, r = 2 + ph * 7; ctx.fillStyle = `rgba(246,242,240,${.55 * (1 - ph) * Math.min(1, ph * 6)})`; ctx.beginPath(); ctx.arc(Math.round(px + ph * 34 + Math.sin(t * .8 + k) * 2), Math.round(py - ph * 70), r, 0, 6.3); ctx.fill(); } }; }
+        if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y, q.s || 1]); it.over = (ctx, t) => { for (const [px, py, sc] of pts) for (let k = 0; k < 9; k++) { const ph = (t * .09 + k / 9) % 1, r = (2 + ph * 7) * sc; ctx.fillStyle = `rgba(246,242,240,${.55 * sc * (1 - ph) * Math.min(1, ph * 6)})`; ctx.beginPath(); ctx.arc(Math.round(px + ph * 34 + Math.sin(t * .8 + k) * 2), Math.round(py - ph * 70 * (.5 + sc / 2)), r, 0, 6.3); ctx.fill(); } }; }
         if (pr.jet) { const j = pr.jet, jx = x + j.x, jy = y + j.y, by = y + j.bowl, wy = y + j.cy; it.over = (ctx, t) => {
           ctx.fillStyle = 'rgba(232,246,255,.8)'; ctx.fillRect(Math.round(jx), Math.round(jy) - 7, 1, 7);
           for (let k = 0; k < 12; k++) { const ph = (t * 1.5 + k / 12) % 1, dx = (k % 2 ? 1 : -1) * ph * 7, h = Math.sin(ph * Math.PI) * 6; ctx.fillStyle = `rgba(220,240,252,${.9 - ph * .5})`; ctx.fillRect(Math.round(jx + dx), Math.round(jy - 7 - h + ph * 14), 1, 1); }
@@ -117,7 +118,7 @@
           const rp = (t * .5) % 1; ctx.strokeStyle = `rgba(236,248,255,${.45 * (1 - rp)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(Math.round(jx) + .5, wy + 3.5, 8 + rp * j.rw * .75, 3 + rp * j.rd * .75, 0, 0, 6.3); ctx.stroke(); }; }
         if (pr.steam) { const px = x + pr.steam.x, py = y + pr.steam.y; it.over = (ctx, t) => { for (let k = 0; k < 5; k++) { const ph = (t * .45 + k / 5) % 1, yy = py - ph * 26, xx = px + Math.sin(t * 1.7 + k * 2.1 + ph * 5) * (1 + ph * 3); ctx.fillStyle = `rgba(255,252,246,${.42 * Math.sin(ph * Math.PI)})`; const r = 1 + ph * 2.5 | 0; ctx.fillRect(Math.round(xx - r / 2), Math.round(yy), r + 1, r); } }; }
         if (pr.pend) { const px = x + pr.pend.x, py = y + pr.pend.y, len = pr.pend.len; it.over = (ctx, t) => { const a = Math.sin(t * Math.PI) * .22, ex = px + Math.sin(a) * len, ey = py + Math.cos(a) * len; ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + .5, py); ctx.lineTo(ex + .5, ey); ctx.stroke(); ctx.fillStyle = '#e8c050'; ctx.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4); ctx.fillStyle = '#fff0b0'; ctx.fillRect(Math.round(ex) - 1, Math.round(ey) - 2, 1, 1); }; }
-        if (pr.frames) { const n = pr.frames.length; it.spin = 0; it.fi = 0; it.over = null; room.upd.push((t, dt) => { let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); }
+        if (pr.frames) { it.over = null; animate(it, pr); }
         if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
       }
@@ -134,6 +135,7 @@
     const rr = G.rng(id.length * 31);
     for (const s of room.shafts) for (let k = 0; k < 40; k++) { const u = rr(), v = rr(), [a, bq, c, dq] = s.poly; const top = [a[0] + (bq[0] - a[0]) * u, a[1] + (bq[1] - a[1]) * u], bot = [dq[0] + (c[0] - dq[0]) * u, dq[1] + (c[1] - dq[1]) * u]; room.dust.push({ x: top[0] + (bot[0] - top[0]) * v, y: top[1] + (bot[1] - top[1]) * v, ph: rr() * 6.28, s: rr() }); }
     if (ext) for (let k = 0; k < 90; k++) room.dust.push({ x: rr() * W, y: 60 + rr() * (H - 60), ph: rr() * 6.28, s: rr(), pollen: true });
+    room.leaves = d.leaves ? Array.from({ length: d.leaves }, () => ({ x: rr() * W, y: rr() * H, ph: rr() * 6.28, s: rr(), col: ['#c8702c', '#d8a040', '#b8502a', '#e0b850', '#9a8a3a'][rr() * 5 | 0] })) : [];
     room.flies = d.flies ? [0, 1, 2, 3, 4, 5, 6].map(k => ({ x: rr() * W, y: 160 + rr() * (H - 200), ph: rr() * 6, col: ['#f6f0a0', '#a8d0ff', '#ffb0d0', '#fff6e8', '#ffd080', '#c0a8ff', '#ffffff'][k] })) : [];
     return room;
   };
@@ -203,6 +205,8 @@
       for (const b of room.flies) { const x = b.x + Math.sin(t * .37 + b.ph) * 60 + Math.sin(t * 1.3 + b.ph) * 8, y = b.y + Math.sin(t * .51 + b.ph * 2) * 30 + Math.sin(t * 2.1) * 3, fl = Math.abs(Math.sin(t * 14 + b.ph)) > .5 ? 2 : 1; s.fillStyle = b.col; s.fillRect(Math.round(x) - fl - 1, Math.round(y) - 1, fl, 2); s.fillRect(Math.round(x) + 1, Math.round(y) - 1, fl, 2); s.fillStyle = '#4a3a3a'; s.fillRect(Math.round(x), Math.round(y) - 1, 1, 2); }
     }
     s.globalCompositeOperation = 'source-over';
+    // fallendes Laub: trudelt mit dem Wind und dreht sich dabei
+    for (const q of room.leaves) { const v = 11 + q.s * 9, y = (q.y + t * v) % (room.H + 20) - 10, x = ((q.x + t * 7 + Math.sin(t * (1.1 + q.s) + q.ph) * 12) % (room.W + 20) + room.W + 20) % (room.W + 20) - 10, k = Math.sin(t * (3 + q.s * 2) + q.ph), w = Math.abs(k) > .6 ? 3 : 2; s.fillStyle = q.col; s.fillRect(Math.round(x), Math.round(y), w, k > 0 ? 2 : 1); s.fillStyle = 'rgba(60,30,40,.5)'; s.fillRect(Math.round(x), Math.round(y) + (k > 0 ? 2 : 1), w - 1, 1); }
     // Ausschnitt in die Ansicht
     vctx.fillStyle = BG; vctx.fillRect(0, 0, VW, VHT);
     // Schaukeln im fahrenden Zug
