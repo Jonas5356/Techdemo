@@ -17,6 +17,7 @@
     '22324a 2c4a66 3a6684 528aa4 7cb0c0 b4d8dc ' +
     'a02a36 d0483e e8824a f0b83e f6e0a0 e47a94 f2b4c0 8a4aa0 b080d0 4a66b8 7a9ae0 fbf8f0 ' +
     '2a4a3c 3c6a50 5a8c66 ' +
+    '26383e 34505a 4a6a70 688a8a 90aea6 ' + // Bachwasser
     '42302a 5e3e28 845830 ' +
     // Innenräume: Parkett, Teppichrot, Rosé, Fliesenblau, Kachelgrün
     '36150e 511414 6d2410 7b3f1a 87341b 9c3418 ac4a23 d04820 c8782b d69f7b edc891 ' +

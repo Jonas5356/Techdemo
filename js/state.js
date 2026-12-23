@@ -2,7 +2,7 @@
 /* Spielzustand: Merker, Tag und Tageszeit, Begleiter, Gutachten, Wörterbuch. Wird im Browser gespeichert. */
 (() => {
   const KEY = 'tycha-save-1';
-  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, lantern: false });
+  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, lantern: false, clock: 600 });
   G.S = fresh();
   G.flag = k => !!G.S.flags[k];
   G.set = (k, v = true) => { G.S.flags[k] = v; };
@@ -20,6 +20,14 @@
 
   // Wörterbuch: Original → Bedeutung, nach Sprache
   G.learn = (w, lang, de) => { if (G.S.words[w]) return false; G.S.words[w] = { lang, de }; return true; };
+
+  // Uhr im Tal: Minuten seit Mitternacht. Sie läuft nicht von selbst, nur Wege und Warten kosten Zeit.
+  const HOURS = [[300, 'morgen'], [510, 'vormittag'], [690, 'mittag'], [840, 'nachmittag'], [1050, 'abend'], [1200, 'nacht']], START = { morgen: 420, vormittag: 570, mittag: 720, nachmittag: 930, abend: 1080, nacht: 1290 };
+  G.timeAt = c => { let l = 'nacht'; for (const [m, n] of HOURS) if (c >= m) l = n; return l; };
+  G.setTime = l => { G.S.time = l; G.S.clock = START[l]; G.S.lantern = l === 'nacht'; };
+  G.advance = m => { const a = G.S.clock, b = a + m; if ((a < 300 && b >= 300) || b >= 1740) G.S.day++; G.S.clock = b % 1440; G.S.time = G.timeAt(G.S.clock); G.S.lantern = G.S.time === 'nacht'; };
+  G.sleep = () => { if (G.S.clock >= 300) G.S.day++; G.S.clock = 450; G.S.time = 'morgen'; G.S.lantern = false; };
+  G.duration = m => { const q = Math.round(m / 5) * 5, h = Math.floor(q / 60), r = q % 60; return (h ? h + (h === 1 ? ' Stunde' : ' Stunden') : '') + (h && r ? ' ' : '') + (r ? r + ' Minuten' : ''); };
 
   // Tageszeiten: Umgebungslicht (Multiplikation), Farbstimmung, Vignette
   G.TIMES = {

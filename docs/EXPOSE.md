@@ -141,7 +141,7 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 
 **Anreise**
 - **Im Zug** hinter Stryj teilt Hollerer das Abteil mit Salomon Wechsler. Man kommt ins Gespräch, und Hollerer erzählt, wohin er fährt. Wechsler wird still und rät ihm dringend davon ab, ins Tal der Tycha zu fahren: „Schätzen Sie es aus Wien. Schreiben Sie irgendeine Zahl.“ Genauer wird er nicht. Er erwähnt nur, dass seine Familie dort einmal die Schenke hatte. Beim Aussteigen in Turzany gibt er Hollerer seine Karte: „Falls Sie einen Übersetzer brauchen. Einen, dem Sie trauen können.“
-- **Am Bahnhof Turzany** wartet Feliks Ostrowski mit einem Leiterwagen, den der stumme Vasyl lenkt. Er gibt nicht die Hand. Er sagt, man hätte schreiben sollen, und dass er bereits festgelegt hat, welche Räume Hollerer sehen kann. Hollerers Koffer lädt er selbst auf, damit Vasyl ihn nicht anfassen muss. Gleich ist spürbar: Man ist nicht willkommen.
+- **Am Bahnhof Turzany** wartet Feliks Ostrowski mit einem Leiterwagen, den der schweigsame Vasyl lenkt. Er gibt nicht die Hand. Er sagt, man hätte schreiben sollen, und dass er bereits festgelegt hat, welche Räume Hollerer sehen kann. Hollerers Koffer lädt er selbst auf, damit Vasyl ihn nicht anfassen muss. Gleich ist spürbar: Man ist nicht willkommen.
 - **Die Fahrt ins Tal:** Die Telegrafenmasten hören auf, dann kommt die Talpforte mit dem Wegkreuz. Ab hier gibt es keine Vögel mehr. Bauern auf den Feldern halten inne, nehmen die Mützen ab und verbeugen sich tief. Hollerer fragt, was das soll, und Ostrowski übersetzt nichts.
 
 **Tag 1 – Ankunft (Nachmittag bis Nacht)**
@@ -149,17 +149,27 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 - Erster Rundgang durch das Herrenhaus. Viele Türen sind verschlossen; Ostrowski hat die Schlüssel.
 - **Nacht 1:** Geräusche im Haus. Durchs Fenster sieht man Lichter, die sich am Berg entlang bewegen, und am Morgen weiß niemand etwas davon.
 
-**Tag 2 – Das Dorf und die Felder**
-- Die Kirche mit dem Jüngsten Gericht in der Nahansicht, die leere Schenke, die Mühle und die erste Vermessung, die nicht stimmt.
-- Fund des Wörterbuchs. Die Fronarbeit auf den Feldern, und die Muster in den Furchen.
-- **Nacht 2:** die Ahnengalerie mit der Laterne und die Jagdbilder.
+**Ab dem zweiten Tag – freie Erkundung**
 
-**Tag 3 – Wald und Berge**
-- Das Holzfällerlager, der Köhler und der Weg auf die Alm zum Einsiedler. Von oben sieht man die Muster der Felder.
-- **Nacht 3:** Hafia spricht zum ersten Mal mit Hollerer.
+Das Tal besteht aus getrennten Bereichen, von denen jeder größer als ein Bildschirm sein kann. Am Rand eines Bereichs (oder mit der Taste K) öffnet sich die gezeichnete Talkarte. Dort wählt man das Ziel, und jeder Weg kostet Zeit. Eine laufende Uhr gibt es nicht: Zeit vergeht nur durch Wege, Warten und Ereignisse. Man darf auch nachts mit der Laterne hinaus. Wie viele Tage die Geschichte dauert, ist offen; voran geht sie durch Wissen, nicht durch einen Kalender.
 
-**Tag 4 – Die Minen**
-- Die Schächte des Großonkels, der Bohrturm und die älteren Stollen.
+Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzungen, die nicht stimmen müssen, und die Leute sind auf der Hut. Allein versteht man kein Wort, aber man bekommt mehr gezeigt.
+
+| Bereich | Inhalt | Stand |
+| --- | --- | --- |
+| Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
+| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut, Innenräume fehlen |
+| Schloss | Herrenhaus und Nebengebäude, erste Nacht, Ahnengalerie, Jagdbilder | als Nächstes |
+| Felder | Fronarbeit, Vermessung, die nicht stimmt, Muster in den Furchen | offen |
+| Holzfällerlager | Lager im Wald, Köhler | offen |
+| Alm | Hirten und Schafe, Blick auf die Muster der Felder | offen |
+| Klause | der Einsiedler | offen |
+| Schächte | die Schächte des Großonkels, Bohrturm, ältere Stollen | offen |
+
+**Ereignisse, die an Wissen hängen statt an Tagen**
+- Die Kirche mit dem Jüngsten Gericht in der Nahansicht; der Kantor gibt den Schlüssel nicht gleich her.
+- Fund des Wörterbuchs.
+- In einer der Nächte spricht Hafia zum ersten Mal mit Hollerer.
 - **Die letzte Nacht:** die Jagd.
 
 ## Mögliche Enden (Entwurf)
@@ -178,16 +188,16 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Gebiete mit großen Außenkarten und Kamera.
    - Karten-Baukasten, Spielzustand, Tageszeit, Speichern, Gutachten, Übersetzungssystem und Nahansicht.
    - Dazu Prolog, Zug und Bahnhof als erster Test.
-3. **Die Fahrt ins Tal und das Dorf** mit Feldern und Bewohnern (Tag 1).
-4. **Das Herrenhaus** samt Nebengebäuden (Tag 1 bis Nacht 1).
-5. **Kirche, Mühle, Schenke und Tag 2.**
-6. **Wald und Berge** (Tag 3).
-7. **Die Minen, die letzte Nacht und die Enden.**
+3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
+4. **Schloss** samt Nebengebäuden und erster Nacht.
+5. **Felder und Innenräume im Dorf** (Kirche, Mühle, Schenke).
+6. **Holzfällerlager, Alm und Klause.**
+7. **Schächte, die letzte Nacht und die Enden.**
 
 ## Offene Punkte
 
 - Weiß der Graf mehr, als er sagt?
 - Kommt Wechsler später wieder vor?
 - Was genau wird bei der Jagd gejagt? Ich würde es lange offen lassen und nie ganz zeigen.
-- Gibt es zwischen den Tagen freie Erkundung oder führt jeder Tag eng durch seine Ereignisse?
+- Wie viele Tage dauert die Geschichte, und was drängt zur letzten Nacht?
 - Sprachprüfung der ruthenischen und polnischen Sätze durch jemanden, der die Sprachen spricht, wäre gut.

@@ -21,6 +21,7 @@
   /* ---------- Kollision ---------- */
   const hit = (x, z, r, self) => {
     const d = room.d; if (x < r || z < r || x > d.W - r || z > d.D - r) return true;
+    if (room.wet && (room.wet(x - r * .7, z) || room.wet(x + r * .7, z) || room.wet(x, z - r * .5) || room.wet(x, z + r * .4))) return true;
     for (const [a, b, w, h] of room.solids) if (x + r > a && x - r < a + w && z + r > b && z - r < b + h) return true;
     for (const n of room.npcs) if (n !== self && n !== comp && self !== comp && Math.hypot(n.x - x, n.z - z) < r + n.r) return true;
     if (self !== player && self !== comp && Math.hypot(player.x - x, player.z - z) < r + player.r) return true;
@@ -36,7 +37,7 @@
     room.npcs = [];
     for (const n of room.d.npc || []) {
       if (!cond(n.if) || n.id === G.S.companion) continue;
-      const a = room.cache[n.id] || (room.cache[n.id] = actor(n.id, n)); frame(a); room.npcs.push(a);
+      const ck = n.key || n.id, a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); frame(a); room.npcs.push(a);
     }
     if (G.S.companion) {
       let fresh = false;
@@ -61,23 +62,24 @@
     syncNpcs(true);
     if (room.d.startSeat && !G.flag('entered:' + id)) { const q = room.seats.find(q2 => q2.id === room.d.startSeat); if (q) sitDown(q, true); }
     camFollow(true);
-    $('place').textContent = room.d.name; $('place').classList.remove('show'); void $('place').offsetWidth; $('place').classList.add('show');
+    $('place').innerHTML = room.d.name + (room.d.valley ? `<small>Tag ${G.S.day}, ${G.TIMES[G.S.time].label}</small>` : ''); $('mapBtn').hidden = !room.d.valley; $('place').classList.remove('show'); void $('place').offsetWidth; $('place').classList.add('show');
     G.au.amb(room.d.amb || (room.d.ext ? 'out' : 'in'));
     if (mode === 'title') return;
     savePos(); G.save();
-    if (room.d.onEnter && !G.flag('entered:' + id)) { G.set('entered:' + id); setTimeout(() => run(room.d.onEnter), 700); }
+    if (room.d.onEnter && !G.flag('entered:' + id)) { G.set('entered:' + id); const r0 = room; setTimeout(() => room === r0 && run(r0.d.onEnter), 700); }
   }
   // Übergang mit Abblende; optional eine Texttafel (z. B. „Zwei Tage später“)
   function travel(to, spawn, o = {}) {
     mode = 'fade'; if (!o.quiet) G.au.door(); fadeTo = 0;
     fadeCb = () => {
-      if (o.time) G.S.time = o.time;
+      if (o.time) G.setTime(o.time);
       const goOn = () => { enter(to, spawn); fadeTo = 1; mode = 'play'; };
       if (o.card) showCard(o.card, goOn); else goOn();
     };
   }
   function go(ex) {
     if (!cond(ex.if)) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; if (ex.no) run(typeof ex.no === 'string' ? [['', ex.no]] : ex.no); return; }
+    if (ex.map) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .5; player.z -= fz * .5; openMap(); return; }
     if (ex.msg) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; say([['', ex.msg]]); return; }
     if (ex.steps) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; run(ex.steps); return; }
     travel(ex.to, ex.spawn, ex);
@@ -141,13 +143,17 @@
       if (st.go) { const [to, x, z, d] = st.go; $('dlg').classList.remove('open'); D.stack = []; const cb = D.onEnd; D.onEnd = null; travel(to, [x, z, d], st); cb && cb(); return; }
       if (st.set) { if (typeof st.set === 'string') G.set(st.set); else Object.assign(G.S.flags, st.set); continue; }
       if (st.herr) { G.S.herr += st.herr; continue; }
-      if (st.time) { G.S.time = st.time; continue; }
+      if (st.time) { G.setTime(st.time); continue; }
+      if (st.pass) { // Zeit vergehen lassen: Minuten oder Name der Tageszeit
+        $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0;
+        fadeCb = () => { if (typeof st.pass === 'string') G.setTime(st.pass); else G.advance(st.pass); syncNpcs(); const s = player.seat; fadeTo = 1; mode = 'dialog'; toast(`Tag ${G.S.day}, ${G.TIMES[G.S.time].label}`); next(); }; return;
+      }
       if (st.lantern !== undefined) { G.S.lantern = st.lantern; continue; }
       if (st.learn) { let n = 0; for (const [w, l, de] of st.learn) if (G.learn(w, l, de)) n++; if (n) toast(`${n} ${n === 1 ? 'neues Wort' : 'neue Wörter'} im Wörterbuch`); continue; }
       if (st.note) { if (G.note(st.note)) toast('Ins Gutachten eingetragen: ' + st.note.name); continue; }
       if (st.if !== undefined) { D.stack.push({ steps: cond(st.if) ? st.then || [] : st.else || [], i: 0 }); continue; }
       if (st.do) { st.do(G.S, api); continue; }
-      if (st.companion !== undefined) { G.S.companion = st.companion || null; syncNpcs(); continue; }
+      if (st.companion !== undefined) { if (!st.companion && comp) { const nd = (room.d.npc || []).find(n => n.id === comp.id && cond(n.if)); if (nd) { room.cache[nd.key || nd.id] = comp; comp.def = nd; comp.path = null; comp.moving = false; } } G.S.companion = st.companion || null; syncNpcs(); continue; }
       if (st.view) { $('dlg').classList.remove('open'); openView(st.view, () => next()); return; }
       if (st.card) { $('dlg').classList.remove('open'); showCard(st.card, () => { mode = 'dialog'; next(); }); return; }
     }
@@ -292,6 +298,42 @@
   function closeView() { $('view').classList.remove('open'); mode = 'dialog'; const cb = viewCb; viewCb = null; if (cb) cb(); else { mode = 'play'; } }
   $('view').addEventListener('click', closeView);
 
+  /* ---------- Talkarte ---------- */
+  // Übersicht über das Tal: ein Bereich wird gewählt, der Weg dorthin kostet Zeit
+  const M = { sel: null, t: 0, go: null };
+  function openMap() {
+    if (mode !== 'play' || !room.d.valley) return; if (player.seat) standUp(true);
+    mode = 'map'; M.go = null; M.sel = room.d.valley; const c = $('mc'); c.width = G.MAPW; c.height = G.MAPH; mapSize(); $('tmap').classList.add('open'); G.au.sel(); mapInfo();
+  }
+  function closeMap() { if (M.go) return; $('tmap').classList.remove('open'); mode = 'play'; }
+  function mapSize() { let k = Math.min((innerWidth - 60) / G.MAPW, innerHeight * .74 / G.MAPH); if (k >= 2) k = Math.floor(k); $('mc').style.width = G.MAPW * k + 'px'; $('mc').style.height = G.MAPH * k + 'px'; }
+  function mapInfo() {
+    const pl = G.PLACES[M.sel], here = M.sel === room.d.valley, r = here ? null : G.route(room.d.valley, M.sel), S = G.S; let sub, btn = '', can = false;
+    if (here) sub = `Hier sind Sie. Tag ${S.day}, ${G.TIMES[S.time].label}.`;
+    else if (!cond(pl.open)) sub = pl.shut || 'Dieser Bereich ist noch nicht gebaut.';
+    else { sub = `${G.duration(r.min)} zu Fuß. Ankunft: ${G.TIMES[G.timeAt((S.clock + r.min) % 1440)].label}.`; if (pl.sleep) sub = 'Dieser Bereich ist noch nicht gebaut. Vorläufig können Sie hier nur übernachten.'; btn = pl.sleep ? 'Übernachten' : 'Hingehen'; can = true; }
+    $('mname').textContent = pl.name; $('msub').textContent = sub; $('mgo').textContent = btn; $('mgo').hidden = !can;
+  }
+  function mapPick(id) { if (M.go || !id) return; if (M.sel !== id) G.au.blip(); M.sel = id; mapInfo(); }
+  function mapGo() {
+    if (M.go || mode !== 'map') return; const pl = G.PLACES[M.sel]; if (M.sel === room.d.valley) return closeMap(); if (!cond(pl.open)) return;
+    M.go = { r: G.route(room.d.valley, M.sel), t: 0, from: room.d.valley, to: M.sel }; M.go.secs = Math.min(3.2, 1.1 + M.go.r.min / 50); $('mgo').hidden = true; $('msub').textContent = 'Unterwegs …';
+  }
+  function mapTick(dt) {
+    if (mode !== 'map') return; const g = M.go; if (g) g.t += dt;
+    G.drawMap($('mc').getContext('2d'), time, room.d.valley, M.sel, g ? { r: g.r, u: Math.min(1, g.t / g.secs) } : null);
+    if (!g || g.t < g.secs) return; const pl = G.PLACES[g.to]; M.go = null;
+    G.advance(g.r.min); $('tmap').classList.remove('open');
+    if (pl.sleep) { G.sleep(); G.S.companion = null; G.set('nacht1'); const b = G.ROOMS.dorf; travel('dorf', b.arrive.schloss, { quiet: true, card: 'Am nächsten Morgen.\nTag ' + G.S.day }); return; }
+    travel(pl.room, G.ROOMS[pl.room].arrive[g.from] || G.ROOMS[pl.room].arrive.any, { quiet: true });
+  }
+  function mapDir(dx, dy) { const a = G.PLACES[M.sel]; let b = null, bd = 1e9; for (const [id, q] of Object.entries(G.PLACES)) { const x = q.x - a.x, y = q.y - a.y, al = x * dx + y * dy; if (id === M.sel || al <= 4) continue; const s = Math.hypot(x, y) + Math.abs(x * dy - y * dx) * 1.2; if (s < bd) { bd = s; b = id; } } mapPick(b); }
+  const mapHit = e => { const r = $('mc').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * G.MAPW, y = (e.clientY - r.top) / r.height * G.MAPH; let b = null, bd = 20; for (const [id, q] of Object.entries(G.PLACES)) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; b = id; } } return b; };
+  $('mc').addEventListener('mousemove', e => { $('mc').style.cursor = mapHit(e) ? 'pointer' : 'default'; });
+  $('mc').addEventListener('click', e => mapPick(mapHit(e)));
+  $('mgo').addEventListener('click', mapGo); $('mclose').addEventListener('click', closeMap); $('mapBtn').addEventListener('click', () => mode === 'map' ? closeMap() : openMap());
+  addEventListener('resize', () => mode === 'map' && mapSize());
+
   /* ---------- Interaktion ---------- */
   function findCand() {
     const [fx, fz] = DIRV[player.dir]; let best = null, bd = 1e9;
@@ -348,6 +390,7 @@
     if (mode === 'card') { G._cardSkip && G._cardSkip(); return; }
     if (mode === 'view') { if (k === 'act' || k === 'esc') closeView(); return; }
     if (mode === 'book') { if (k === 'esc' || k === 'book') closeBook(); return; }
+    if (mode === 'map') { if (k === 'act') mapGo(); else if (k === 'esc') closeMap(); return; }
     if (k === 'book') return openBook();
     if (k === 'act') { if (mode === 'dialog') advance(); else if (mode === 'play' && cand) interact(cand); }
   };
@@ -358,6 +401,8 @@
     if (mode === 'title') { if (k === 'enter' || k === ' ' || k === 'e') startGame(G.hasSave()); return; }
     if (k === 'tab' || k === 'f2') { $('dbg').classList.toggle('open'); return; }
     if (k === 'm') { G.au.mute(G.au.on); $('mute').textContent = G.au.on ? 'Ton an' : 'Ton aus'; return; }
+    if (k === 'k') return mode === 'map' ? closeMap() : openMap();
+    if (mode === 'map') { const v = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k]; if (v) return mapDir(...v); }
     if (k === 'n' || k === 'i') return pressed('book');
     if (k === 'escape') return pressed('esc');
     if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { bookTab = bookTab === 'gut' ? 'wort' : 'gut'; renderBook(); return; }
@@ -381,7 +426,7 @@
   $('mute').addEventListener('click', () => { G.au.mute(G.au.on); $('mute').textContent = G.au.on ? 'Ton an' : 'Ton aus'; });
   for (const inp of document.querySelectorAll('#dbg input[type=checkbox]')) { if (inp.name === 'lantern') { inp.addEventListener('change', () => { G.S.lantern = inp.checked; }); continue; } inp.checked = G.fx[inp.name]; inp.addEventListener('change', () => { G.fx[inp.name] = inp.checked; }); }
   $('dbgTime').innerHTML = Object.entries(G.TIMES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
-  $('dbgTime').addEventListener('change', e => { G.S.time = e.target.value; });
+  $('dbgTime').addEventListener('change', e => { G.setTime(e.target.value); });
   $('dbgWipe').addEventListener('click', () => { G.wipe(); location.reload(); });
 
   /* ---------- Start ---------- */
@@ -389,7 +434,7 @@
     if (mode !== 'title') return; G.au.init(); $('title').classList.add('gone');
     if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); return; }
     G.newGame(); mode = 'play'; const s = G.START;
-    G.S.time = s.time; showCard(s.card, () => { enter(s.room, s.at); mode = 'play'; });
+    G.setTime(s.time); showCard(s.card, () => { enter(s.room, s.at); mode = 'play'; });
   }
   $('newBtn').addEventListener('click', () => { G.wipe(); startGame(false); });
   $('contBtn').addEventListener('click', () => startGame(true));
@@ -451,7 +496,7 @@
       for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
       for (const u of room.upd) u(time, dt);
     }
-    typeTick(dt); portraitTick();
+    typeTick(dt); portraitTick(); mapTick(dt);
     cand = mode === 'play' && room ? findCand() : null;
     if (cand) {
       let p; if (cand.seat) p = G.screenOf(room, cand.seat.x, cand.seat.z, 30); else if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : cand.npc.sit ? 58 : 70); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }
@@ -476,5 +521,5 @@
     const s = G.START; G.S.time = s.time; enter(s.room, s.at); G.S.room = null; bar.style.width = '100%';
     $('contBtn').hidden = !G.hasSave(); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true;
   })();
-  G.dbg = { rooms, get room() { return room; }, player, enter, get mode() { return mode; }, say, run, travel, openBook, closeBook, openView, get comp() { return comp; }, get cand() { return cand; }, D, sitDown, standUp, who };
+  G.dbg = { hit, run, travel, openMap, mapGo, mapPick, M, rooms, get room() { return room; }, player, enter, get mode() { return mode; }, say, run, travel, openBook, closeBook, openView, get comp() { return comp; }, get cand() { return cand; }, D, sitDown, standUp, who };
 })();

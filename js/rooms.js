@@ -245,7 +245,8 @@
     [I, 'Sie steigen auf. Die Bank ist hart, die Decke riecht nach Pferd und nach Rauch.'],
     [VA, 'Но!', { lang: 'uk' }], [I, 'Das Pferd zieht an. Hinter Ihnen pfeift die Lokomotive, einmal, kurz, wie ein Hund, den man zurückruft.'], { sound: 'whistle' },
     { drive: ['wagen', -20, 0, 7, ['me', OS, VA]] },
-    { title: 'Die Straße nach Süden führt in den Wald.\nHinter der ersten Kurve hört man den Zug nicht mehr.\n\nEnde des Prologs.' });
+    { do: S => { S.day = 1; } },
+    { go: ['talpforte', 12.2, 4.4, 0], card: 'Drei Stunden später.\nDie Straße folgt dem Bach in den Wald. Seit der letzten Stunde hat niemand gesprochen.', time: 'abend', quiet: true });
 
   /* ---------- Namen (manche erst, wenn man sie kennt) ---------- */
   G.NAMES = {

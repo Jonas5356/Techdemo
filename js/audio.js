@@ -56,6 +56,7 @@
   A.echo = () => { if (!ac) return; for (let i = 0; i < 5; i++) { tone(t0() + i * .28, 520 - i * 6, .25, .09 / (i + 1), 'triangle', out, true); tone(t0() + i * .28 + .08, 390, .25, .06 / (i + 1), 'triangle', out, true); } };
   A.lampSound = on => { if (!ac) return; A.click(); if (on) noise(t0() + .03, .3, 500, .5, .08); };
   A.crackle = () => { if (!ac) return; for (let i = 0; i < 12; i++) noise(t0() + Math.random() * 1.2, .015, 2000 + Math.random() * 3000, 2, .2); };
+  A.knock = () => { if (!ac) return; for (let i = 0; i < 3; i++) noise(t0() + i * .26, .07, 240, 2.5, .5, out, 'lowpass'); };
   // Umgebungsgeräusche je Raum
   A.amb = kind => {
     clearInterval(ambTimer); if (!ac) return;
@@ -63,6 +64,7 @@
       if (!A.on) return; const t = t0();
       if (kind === 'out' && Math.random() < .35) { const f = 2600 + Math.random() * 1400, n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t + i * .12); o.frequency.exponentialRampToValueAtTime(f * (Math.random() < .5 ? 1.4 : .7), t + i * .12 + .08); env(g, t + i * .12, .01, .07, .025); o.connect(g); g.connect(ambGain); o.start(t + i * .12); o.stop(t + i * .12 + .12); } }
       if (kind === 'out' && Math.random() < .2) noise(t, 1.5, 500, .3, .03, ambGain, 'lowpass');
+      if (kind === 'tal') { noise(t, 1.1, 900 + Math.random() * 300, .5, .012, ambGain, 'lowpass'); if (Math.random() < .12) noise(t, 2.6, 260, .4, .05, ambGain, 'lowpass'); } // im Tal: nur Wasser und Wind, kein Vogel
       if (kind === 'fire') for (let i = 0; i < 4; i++) noise(t + Math.random() * .5, .012, 1800 + Math.random() * 3000, 2, .06 + Math.random() * .08, ambGain);
       if (kind === 'train') { const v = G.trainV ?? 1; if (v < .05 || Math.random() > v + .15) return; noise(t, .035, 700, 3, .14, ambGain); noise(t + .16, .035, 620, 3, .11, ambGain); noise(t, .9, 120, .6, .05, ambGain, 'lowpass'); }
       if (kind === 'clock') { noise(t, .02, 3500, 6, .08, ambGain); noise(t + .5, .02, 2800, 6, .06, ambGain); }

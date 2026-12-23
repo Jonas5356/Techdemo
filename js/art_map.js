@@ -22,27 +22,67 @@
     b: { r: R('#7a7068', 8), surf: 'gravel', tex: 'ballast', hard: true },
     s: { r: R('#b4a282', 8), surf: 'gravel', tex: 'gravel' },
     c: { r: R('#aaa292', 8), surf: 'stone', tex: 'cobble', hard: true },
-    w: { r: R('#3a6280', 8), surf: 'grass', tex: 'water' },
+    w: { r: R('#4a6e72', 8), surf: 'grass', tex: 'water' },
     f: { r: R('#6e4c36', 8), surf: 'grass', tex: 'field' },
     o: { r: R('#b89a52', 8, .8, .75), surf: 'grass', tex: 'stubble' },
+    e: { r: R('#9a7c58', 9, .85, .9), surf: 'gravel', tex: 'earth' },
+    k: { r: R('#5e4232', 8), surf: 'grass', tex: 'soil' },
+    n: { r: R('#5e5a3c', 8), dry: R('#745a3e', 8, .8, .8), surf: 'grass', tex: 'needles' },
   };
   A.MAT = MAT;
+
+  // geglättete Linie durch Punkte: liefert [x, z, Normale x, Normale z, Anteil 0..1]
+  const curve = (pts, step) => {
+    const out = [], P = i => pts[Math.max(0, Math.min(pts.length - 1, i))];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [a, b, c, e] = [P(i - 1), P(i), P(i + 1), P(i + 2)], n = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / step));
+      const f = (q, t) => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * t * t * t);
+      for (let k = 0; k < n; k++) { const t = k / n, x = f(0, t), z = f(1, t), dx = f(0, t + .01) - x, dz = f(1, t + .01) - z, l = Math.hypot(dx, dz) || 1; out.push([x, z, -dz / l, dx / l, (i + t) / (pts.length - 1)]); }
+    }
+    return out;
+  };
+  G.curve = curve;
+  // Bodenarten als freie Formen: strokes = [{ ch, pts, w }] (Wege, Bach) oder [{ ch, box: [x, z, w, d] }] (Beete, Äcker)
+  const strokeMap = (room, at) => {
+    const { W, H, d } = room, K = new Uint8Array(W * H), J = new Float32Array(W * H), ox = room.sx(0), fy = room.sy(0);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = fbm(x / 11, y / 10, 3) - .5; J[y * W + x] = j; K[y * W + x] = at(Math.floor((x - ox + j * 16) / T), Math.floor((y - fy + (fbm(x / 9, y / 12, 5) - .5) * 14) / T)).charCodeAt(0); }
+    for (const s of d.strokes) {
+      const c = s.ch.charCodeAt(0);
+      if (s.box) { const [a, b, w, h] = s.box, x0 = room.sx(a), y0 = room.sy(b), x1 = x0 + w * T, y1 = y0 + h * T, e = s.rag ?? 8; for (let y = Math.max(0, y0 - e | 0); y < Math.min(H, y1 + e); y++) for (let x = Math.max(0, x0 - e | 0); x < Math.min(W, x1 + e); x++) { const j = J[y * W + x] * e * 2; if (x > x0 + j && x < x1 - j && y > y0 - j && y < y1 + j) K[y * W + x] = c; } continue; }
+      for (const [cx, cz, , , u] of curve(s.pts, .2)) { const r = (s.w2 ? s.w + (s.w2 - s.w) * u : s.w) * T / 2, X = room.sx(cx), Y = room.sy(cz), R2 = r + 7; for (let y = Math.max(0, Y - R2 | 0); y < Math.min(H, Y + R2); y++) for (let x = Math.max(0, X - R2 | 0); x < Math.min(W, X + R2); x++) { const i = y * W + x; if (K[i] !== c && Math.hypot(x - X, y - Y) < r + J[i] * 13) K[i] = c; } }
+    }
+    return K;
+  };
+  // Ufer: oben eine Erdkante mit überhängendem Gras, unten ein heller Saum; große Kiesel im Wasser
+  const banks = (p, K, W, H) => {
+    const w = 119, er = R('#6a4e38', 7), gr = MAT.g.r, st = R('#9a948c', 7);
+    for (let y = 8; y < H - 3; y++) for (let x = 2; x < W - 2; x++) {
+      const i = y * W + x; if (K[i] !== w) continue;
+      let up = 0; while (up < 7 && K[i - (up + 1) * W] === w) up++;
+      if (up < 5) { p.set(x, y, up < 1 ? gr[2] : p.rv(er, .6 - up * .1 + (hash(x, y, 5) - .5) * .3, x, y)); if (up === 4) p.set(x, y, [26, 36, 56]); }
+      else if (K[i - 2] !== w || K[i + 2] !== w) p.set(x, y, [36, 58, 74], 170);
+      else if (K[i + W] !== w) p.set(x, y, [176, 206, 208], 150);
+      if (up >= 6 && hash(x, y, 77) < (K[i - 7] !== w || K[i + 7] !== w ? .006 : .0007)) { p.ell(x, y, 2.4 + hash(x, y, 7) * 2, 1.7, st, { amb: .3 }); p.rect(x - 2, y + 2, 5, 1, [190, 214, 216], 150); }
+    }
+  };
+  // Punkte im Wasser, auf denen später Glanzlichter treiben (dir: Fließrichtung je Abschnitt)
+  const flowPts = (room, K) => { const { W, H, d } = room, out = [], g = G.rng(41), s = (d.strokes || []).find(q => q.ch === 'w'); if (!s) return out; const c = curve(s.pts, .25); for (let k = 0; k < c.length * 1.3; k++) out.push({ i: g() * c.length, o: (g() - .5) * s.w * T * .62, s: .5 + g() * .8, l: 2 + g() * 4 | 0 }); return { c, pts: out, back: s.back || [2, 2] }; };
 
   A.mapGround = room => {
     const d = room.d, { W, H } = room, ox = room.sx(0), fy = room.sy(0), M = d.map, rows = M.length, cols = M[0].length, pad = d.mapPad || {};
     const at = (ix, iz) => { if (iz < 0 && pad.n) return pad.n; if (iz >= rows && pad.s) return pad.s; if (ix < 0 && pad.w) return pad.w; if (ix >= cols && pad.e) return pad.e; return M[Math.max(0, Math.min(rows - 1, iz))][Math.max(0, Math.min(cols - 1, ix))]; };
     const horiz = (ix, iz) => at(ix - 1, iz) === at(ix, iz) || at(ix + 1, iz) === at(ix, iz);
-    const p = new G.Pix(W, H);
+    const p = new G.Pix(W, H), kind = d.strokes ? strokeMap(room, at) : null;
     p.rect(0, 0, W, H, (x, y) => {
       const X = (x - ox) / T, Z = (y - fy) / T, ix = Math.floor(X), iz = Math.floor(Z);
-      let ch = at(ix, iz);
-      if (!MAT[ch].hard) { // ausgefranste Übergänge zwischen weichen Bodenarten
+      let ch = kind ? String.fromCharCode(kind[y * W + x]) : at(ix, iz);
+      if (!kind && !MAT[ch].hard) { // ausgefranste Übergänge zwischen weichen Bodenarten
         const jx = (fbm(x / 11, y / 9, 3) - .5) * 14, jy = (fbm(x / 9, y / 11, 5) - .5) * 12, c2 = at(Math.floor((x - ox + jx) / T), Math.floor((y - fy + jy) / T));
         if (!MAT[c2].hard) ch = c2;
       }
       const m = MAT[ch], lx = x - ox - ix * T, lz = y - fy - iz * T;
       // Stirnseite eines erhöhten Belags (Bahnsteigkante)
-      const up = at(ix, iz - 1), um = MAT[up];
+      const up = kind ? ch : at(ix, iz - 1), um = MAT[up];
       if (um.raise && !m.raise && lz < um.raise) { const blkx = mod((x - ox) + (iz % 2) * 9, 18); return p.rv(um.r, .36 - lz * .03 + (blkx === 0 ? -.14 : 0) + (lz === 0 ? .32 : 0), x, y, .3); }
       if (um.raise && !m.raise && lz < um.raise + 3) return p.rv(m.r, .22 + (lz - um.raise) * .07, x, y, .5);
       const n = fbm(x / 7, y / 6, 1), h1 = hash(x, y, 9);
@@ -70,15 +110,26 @@
           const up2 = at(ix, iz - 1); if (!MAT[up2].raise && lz < 2) v += .2; // helle Kante zum Gleis
           return p.rv(m.r, v, x, y, .3);
         }
+        case 'earth': { // festgetretener Lehm mit Steinchen, Strohhalmen und Trittspuren
+          const wet = fbm(x / 34, y / 17, 61); if (wet > .815) return p.rv(R('#7e8c90', 7), wet < .825 ? .14 : .42 + Math.sin(y * 1.7 + x * .1) * .1 + (hash(x >> 2, y, 9) < .06 ? .3 : 0), x, y, .5);
+          let v = .52 + (n - .5) * .42 + (fbm(x / 40, y / 28, 19) - .5) * .4 - (wet > .76 ? .15 : 0);
+          if (h1 < .035) v += .26; else if (h1 > .97) v -= .22; if (hash(x >> 1, y, 27) < .02) return p.rv(R('#c8a862', 6), .7, x, y); if (hash(x + 1, y + 1, 9) < .035) v -= .12;
+          return p.rv(m.r, v, x, y, .55);
+        }
+        case 'soil': { const rw = mod(y - fy + Math.sin(x * .03) * 1.5, 9); return p.rv(m.r, .34 + Math.sin(rw / 9 * Math.PI) * .36 + (n - .5) * .3 + (h1 < .06 ? .2 : h1 > .93 ? -.15 : 0), x, y, .45); }
+        case 'needles': { const dry = fbm(x / 20, y / 16, 11); let v = .4 + (n - .5) * .5 + (h1 < .1 ? .2 : h1 > .9 ? -.2 : 0); if (fbm(x / 15, y / 11, 43) > .6) return p.rv(MAT.t.r, v + .05, x, y, .6); return p.rv(dry > .55 ? m.dry : m.r, v, x, y, .6); }
         case 'ballast': return p.rv(m.r, .32 + h1 * .42 + (n - .5) * .2 - (hash(x - 1, y - 1, 9) > .8 ? .12 : 0), x, y, .2);
         case 'gravel': { let v = .55 + (n - .5) * .3; if (h1 < .14) v += .2; else if (h1 > .86) v -= .2; return p.rv(m.r, v, x, y, .5); }
         case 'cobble': { const cx = mod(x - ox + (Math.floor(lz / 5) % 2) * 3, 6), cz = lz % 5, e = Math.max(Math.abs(cx - 2.5) / 3, Math.abs(cz - 2) / 2.5); return p.rv(m.r, .68 - Math.max(0, e - .5) * .8 + (cx < 2 && cz < 2 ? .08 : 0) + (hash(Math.floor((x - ox + (Math.floor(lz / 5) % 2) * 3) / 6), Math.floor((y - fy) / 5), 2) - .5) * .14 + (n - .5) * .15, x, y, .3); }
-        case 'water': return p.rv(m.r, .45 + Math.sin(x * .3 + Math.sin(y * .7) * 2) * .06 + (n - .5) * .2 + (hash(x, y, 3) < .02 ? .4 : 0), x, y, .4);
+        case 'water': { const st = fbm(x / 4 + Math.sin(y * .06) * 2, y / 26, 33), bed = fbm(x / 8, y / 8, 47); return p.rv(m.r, .36 + (n - .5) * .2 + Math.max(0, st - .56) * .7 - Math.max(0, .42 - st) * .5 + (bed > .64 ? .1 : 0) + (hash(x, y >> 2, 3) < .012 ? .4 : 0), x, y, .5); }
         case 'field': { const fur = Math.sin((y - fy) * 1.4 + Math.sin(x * .02) * 2); return p.rv(m.r, .45 + fur * .14 + (n - .5) * .25 + (h1 < .05 ? .2 : 0), x, y, .4); }
         case 'stubble': { const row = mod(y - fy + Math.sin(x * .013) * 6 | 0, 7), st = hash(x >> 1, Math.floor((y - fy + Math.sin(x * .013) * 6) / 7), 14); if (row < 3 && st < .55) return p.rv(m.r, [.95, .72, .5][row] - (x & 1) * .16, x, y, .3); if (row === 3) return p.rv(R('#7a5a3e', 8), .3 + h1 * .16, x, y, .4); return p.rv(R('#94703f', 8), .46 + (n - .5) * .4 + (h1 < .12 ? .26 : h1 > .93 ? -.2 : 0), x, y, .5); }
       }
       return [255, 0, 255];
     });
+    if (kind) banks(p, kind, W, H);
+    // Karrenspuren entlang einer Linie
+    for (const tr of d.tracks || []) { const er = MAT.e.r; for (const [x, z, nx, nz] of curve(tr, 1.5 / T)) for (const s of [-1, 1]) { const px = room.sx(x) + nx * s * 8, py = room.sy(z) + nz * s * 7, w = fbm(px / 13, py / 13, 23); if (w < .36) continue; for (let i = -2; i <= 2; i++) { const X = Math.round(px + nx * i), Y = Math.round(py + nz * i), q = kind ? String.fromCharCode(kind[Y * W + X] || 0) : ''; if (q === 'w') continue; p.set(X, Y, er[Math.abs(i) < 2 ? 2 + (hash(X, Y, 4) < .4 ? 1 : 0) : i < 0 ? 3 : 7], Math.abs(i) < 2 ? 170 : 90); } } }
     // Gleise: Schwellen und zwei Schienen
     const wd = R('#5a4436', 7), st = R('#8a8a90', 7);
     for (const [x0, x1, z] of d.rails || []) {
@@ -88,11 +139,13 @@
     }
     // Laub, vom Wald herübergeweht: dicht an den Gleisen, spärlich zur Straße hin
     if (d.leaves) { const g = G.rng(9137), lc = [R('#c8702c', 7), R('#d8a040', 7), R('#a84c2a', 7), R('#8a7a34', 7)]; for (let k = 0; k < W * H / 60; k++) { const x = g() * W | 0, y = g() * H | 0, Z = (y - fy) / T; if (fbm(x / 21, y / 13, 71) - Math.max(0, Z) * .018 < .5 + g() * .1) continue; const c = lc[g() * 4 | 0], v = 2 + (g() * 4 | 0); p.set(x, y, c[v]); p.set(x + 1, y, c[v]); if (g() < .5) p.set(x + (g() * 2 | 0), y - 1, c[Math.min(6, v + 1)]); p.set(x + 1, y + 1, [54, 36, 44], 120); } }
-    return { c: p.canvas(), surfAt: (x, z) => MAT[at(Math.floor(x), Math.floor(z))].surf };
+    const kAt = (x, z) => kind ? String.fromCharCode(kind[Math.max(0, Math.min(H - 1, Math.round(room.sy(z)))) * W + Math.max(0, Math.min(W - 1, Math.round(room.sx(x))))]) : at(Math.floor(x), Math.floor(z));
+    if (kind) { room.wet = (x, z) => kAt(x, z) === 'w' && !(d.dry || []).some(([a, b, w, h]) => x >= a && x <= a + w && z >= b && z <= b + h); room.flow = flowPts(room, kind); }
+    return { c: p.canvas(), surfAt: (x, z) => (d.dry || []).some(([a, b, w, h]) => x >= a && x <= a + w && z >= b && z <= b + h) ? 'boards' : MAT[kAt(x, z)].surf };
   };
 
   /* ---------- kleine Schrift für Schilder (3x5) ---------- */
-  const FONT = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111101101101', N: '110101101101101', O: '111101101101111', P: '110101110100100', Q: '010101101111011', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010', Z: '111001010100111', '0': '010101101101010', '1': '010110010010111', '2': '110001010100111', '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100110101010', '7': '111001010010010', '8': '010101010101010', '9': '010101011001110', ' ': '000000000000000', '.': '000000000000010', ',': '000000000010100', ':': '000010000010000', '-': '000000111000000', "'": '010010000000000', '/': '001001010100100', '?': '110001010000010', Ł: '100110100100111', Ó: '010111101101111' };
+  const FONT = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111101101101', N: '110101101101101', O: '111101101101111', P: '110101110100100', Q: '010101101111011', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010', Z: '111001010100111', '0': '010101101101010', '1': '010110010010111', '2': '110001010100111', '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100110101010', '7': '111001010010010', '8': '010101010101010', '9': '010101011001110', ' ': '000000000000000', '.': '000000000000010', ',': '000000000010100', ':': '000010000010000', '-': '000000111000000', "'": '010010000000000', '/': '001001010100100', '?': '110001010000010', Ł: '100110100100111', Ä: '101010101111101', Ö: '101010101101010', Ü: '101000101101111', Ó: '010111101101111' };
   const text = (p, s, x, y, col, sc = 1) => { for (const ch of s.toUpperCase()) { const g = FONT[ch] || FONT[' ']; for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (g[j * 3 + i] === '1') p.rect(x + i * sc, y + j * sc, sc, sc, col); x += 4 * sc; } };
   G.PX.text = text;
 
