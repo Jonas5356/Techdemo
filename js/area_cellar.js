@@ -11,7 +11,7 @@
     doors: [{ rect: [1.75, .35, 1.5, .5], to: 's_kueche', spawn: [11.8, 6, 0], if: hell, no: ZU }, { rect: [21.8, .3, 1.4, .5], to: 'k_tief', spawn: [2.6, 8.6, 1] }],
     obj: [
       ...[1, 0].map(k => ({ t: 'kellerstiege', offen: k, x: 1.3, z: 0, w: 2.4, d: 1, H: 4.8, noShade: true, shadow: false, show: k ? hell : dunkel, sol: [[1.3, 0, 2.4, .3], [1.2, 0, .3, 1], [3.5, 0, .3, 1]] })),
-      { t: 'weinfass', x: 4.3, z: .1, w: 6.3, d: .8, say: 'Weinfässer, mit Kreide beschriftet. Das jüngste ist von 1791.' },
+      { t: 'weinfass', x: 4.3, z: .1, w: 6.3, d: .8, say: 'Weinfässer, mit Kreide beschriftet. Das jüngste ist von 1802.' },
       { t: 'glasregal', x: 15.9, z: 0, w: 3.2, d: .5, steps: S => satz(nacht(S) ? 'In allen Gläsern steht die Lake schief. Sie neigt sich, und dann neigt sie sich zurück.' : 'Eingemachtes: Kirschen, Gurken, Zwetschken. Es reicht für ein großes Haus.') },
       { t: 'salz', x: 21, z: 1.35, w: 3, d: .35, low: true, solid: false, shadow: false, noShade: true, keyZ: .02, show: tag, if: tag, say: 'Vor dem Durchgang ist Salz gestreut, von einer Seite zur anderen.' }, { t: 'salz', weg: 1, x: 21, z: 1.35, w: 3, d: .35, low: true, solid: false, shadow: false, noShade: true, keyZ: .02, show: nacht, if: nacht, say: 'In der Mitte ist das Salz fort.' },
       ...[10.85, 14.5].map(x => ({ t: 'ziegelpfeiler', x, z: 4.9, w: 1, d: .5, H: 9.7, noShade: true })),

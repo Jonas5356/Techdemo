@@ -75,5 +75,5 @@
   drin(HR, 'h_hryts', () => [[HR, 'Дев’ятий пан. Дай Боже, останній.', uk('Er wünscht Ihnen eine gute Nacht.')], [I, 'Es klopft an der Tür, dreimal. Er rührt sich nicht.']]);
   drin(MY, 'h_kantor', () => satz('Seine Lippen bewegen sich ohne Ton. Er schiebt Ihnen zwei Pfropfen aus Wachs hin.'));
   drin(PA, 'h_paraska', () => [[PA, 'Вчора він уже сказав ваше ім’я.', uk('Sie sagt, es zieht.')], [I, 'Sie flüstert. Dann legt sie den Finger auf Ihre Lippen.']]);
-  drin(OL, 'h_olena', () => [[OL, 'Він їх не кличе. Вони самі.', uk('Sie sagt, die Kinder schlafen schlecht.')], [I, 'Sie nimmt einen Kiesel aus der Schürze und legt ihn dem jüngsten Kind in den Schoß.'], { set: 'name:' + OL }]);
+  drin(OL, 'h_olena', () => [[OL, 'Їх не кличуть. Вони самі йдуть.', uk('Sie sagt, die Kinder schlafen schlecht.')], [I, 'Sie nimmt einen Kiesel aus der Schürze und legt ihn dem jüngsten Kind in den Schoß.'], { set: 'name:' + OL }]);
 })();

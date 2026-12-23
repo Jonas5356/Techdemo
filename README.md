@@ -70,12 +70,12 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/area_church.js` | Kirchenschiff und Altarraum, Gespräche darin |
 | `js/art_werk.js` | Mühle und Schmiede innen: Kammrad, Mahlgang, Esse, Riegel, Hauszeichen, Auftragsbuch |
 | `js/area_werk.js` | Mühle und Schmiede, Gespräche darin |
-| `js/art_schenke.js` | Leere Schenke innen: Schankraum mit Loch im Dach, Stube, Kerbpfosten, Kinderzeichnungen |
-| `js/area_schenke.js` | Schankraum und Stube, Gespräch darin |
+| `js/art_schenke.js` | Leere Schenke innen: Schankraum mit Loch im Dach, Stube, Fremdenbuch, Mäntel und Gepäck, Kerbpfosten, Kinderzeichnungen |
+| `js/area_schenke.js` | Schankraum und Stube |
 | `js/art_huetten.js` | Bauernhäuser innen: Ofen, Bett, Ikonenecke, neun Brote, Chorbuch, Webtuch, Kinderbett |
 | `js/area_huetten.js` | Die Häuser von Hryts, Kantor, Paraska und Olena, Gespräche darin |
-| `js/art_stollen.js` | Stollen: Zimmerung, runder Gang, Steinring mit Ölspiegel, Schichtbuch, Fernrohr, Kreiderechnung |
-| `js/area_stollen.js` | Der Stollen, der runde Gang (dreimal) und der Raum unter dem Einbruch |
+| `js/art_stollen.js` | Stollen: Zimmerung, Mauer und alter Bau von 1655 mit Relief, runder Gang, Steinring mit Ölspiegel, Schichtbuch, Fernrohr, Kreiderechnung |
+| `js/area_stollen.js` | Der Stollen, der alte Bau, der runde Gang (dreimal) und der Raum unter dem Einbruch |
 | `js/area_cellar.js` | Schloss innen: Vorratskeller und der ältere Teil darunter |
 | `js/area_upper.js` | Schloss innen: die vier Räume des Obergeschosses |
 | `js/area_fields.js` | Die Felder, mit dem Furchenverlauf `furrow` |
