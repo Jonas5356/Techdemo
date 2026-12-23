@@ -22,14 +22,14 @@
     tracks: [[[-5, 19], [4, 18.8], [14, 18.4]], [[42, 17.6], [48, 17.8], [54, 17.2], [61, 16.6]]],
     arrive: { dorf: [1.4, 18.9, 2], alm: [54.2, 17.2, 3], minen: [28.5, 38.4, 1], nacht: [28, 12.6, 0], any: [1.4, 18.9, 2] },
     solids: [[0, 0, 56, 7.6], [0, 7.6, 1, 7], [53.4, 7.6, 3, 6.6]],
-    doors: [{ rect: [0, 17, .5, 4], map: true }, { rect: [55.5, 15.2, .5, 3.4], map: true }, { rect: [26.8, 39.5, 3.6, .5], map: true }, { rect: [27.5, 9.95, 1, .4], to: 's_halle', spawn: [9, 10.5, 1], if: day, no: 'Das Portal ist verriegelt.' }],
+    doors: [{ rect: [0, 17, .5, 4], map: true }, { rect: [55.5, 15.2, .5, 3.4], map: true }, { rect: [26.8, 39.5, 3.6, .5], map: true }, { rect: [27.5, 9.95, 1, .4], to: 's_halle', spawn: [9, 10.5, 1], if: day, no: 'Das Portal ist verriegelt.' }, { rect: [47.8, 13.05, 1, .4], to: 'h_kapelle', spawn: [8, 9.8, 1] }],
     triggers: [{ id: 'morgen_schloss', if: 'nacht1', idle: 1, steps: [{ do: (S, api) => api.toast('Sie können das Tal jetzt frei erkunden. K öffnet die Karte.') }] }],
     obj: [
       { t: 'palace', x: 14, z: 7.6, w: 28, d: 3, sol: [[14, 7, 12.2, 3.6], [29.8, 7, 12.2, 3.6], [26, 7, 4, 3]], noGrass: true, noShade: true, castH: 60,
         steps: S => S.time === 'nacht' ? [[I, 'Das Portal ist verriegelt. Oben brennt in einem der Fenster noch Licht. Es ist eines von den aufgemalten.']]
           : [[I, 'Über dem Portal steht ANNO 1667. Der Türstock darunter ist aus einem anderen Stein, dunkel und fugenlos. Die Tür ist zu niedrig für ihn und zu breit.'], [I, 'Etliche Fenster sind nur aufgemalt. Wo der Putz abgefallen ist, kommt kein Ziegel zum Vorschein.']] },
       { t: 'outbuilding', x: 2, z: 11.4, w: 11, d: 3, seed: 3, arches: [2, 4.6, 7.2], open: 4.6, win: [9, 10.1], sag: 4, ivy: .6, noGrass: true, noShade: true, castH: 60, say: 'Die Stallungen. Platz für zwanzig Pferde. In einer Box liegt Stroh.' },
-      { t: 'chapel', x: 45.6, z: 11, w: 5.4, d: 2.6, noGrass: true, noShade: true, castH: 60, say: 'Die Schlosskapelle. Auf dem Helm steht nur noch der Dorn, das Kreuz fehlt. Die Tür ist aus dem dunklen Stein gehauen und wird nach unten schmäler.' },
+      { t: 'chapel', x: 45.6, z: 11, w: 5.4, d: 2.6, sol: [[45.6, 11, 1.7, 2.6], [49.3, 11, 1.7, 2.6], [47.3, 11, 2, 1.8]], noGrass: true, noShade: true, castH: 60, say: 'Die Schlosskapelle. Auf dem Helm steht nur noch der Dorn, das Kreuz fehlt. Die Tür ist aus dem dunklen Stein gehauen und wird nach unten schmäler.' },
       { t: 'outbuilding', x: 44.6, z: 21.6, w: 8, d: 2.6, seed: 8, h: 2.7, door: [4], win: [1.2, 2.5, 5.5, 6.8], lit: [1, 2], chimney: 5.6, smoke: 1, c: '#b8a888', noGrass: true, noShade: true, castH: 60, say: 'Das Gesindehaus. Vier Fenster, und in jedem steht ein Topf mit derselben Pflanze.' },
       // Ehrenhof
       { t: 'dryBasin', x: 25, z: 14.8, w: 6, d: 3, sol: [[26, 14.9, 4, 2.8], [25.2, 15.5, 5.6, 1.6]], noGrass: true, castH: 16, say: 'Ein Brunnenbecken, trocken und voller Laub. In der Mitte, wo die Figur stehen müsste, liegt eine Kugel. Sie finden keine Stelle, an der sie nicht rund ist.' },
