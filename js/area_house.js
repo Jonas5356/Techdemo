@@ -12,9 +12,9 @@
     win: [{ wall: 'n', at: 9, s: 'bogen', y: 4.72, say: null }],
     deco: [{ s: 'geweih', v: 1, at: 1.5, y: 5 }, { s: 'geweih', v: 3, at: 1.5, y: 3 }, { s: 'geweih', v: 4, at: 16.5, y: 5 }, { s: 'geweih', v: 5, at: 16.5, y: 3, iz: 0, say: 'Die Geweihe hängen der Größe nach. Das letzte hat keine Enden.' }],
     doors: [{ wall: 's', at: 9, stein: true, to: 'schloss', spawn: [28, 10.9, 0], if: tag, no: ZU }, { wall: 'w', at: 6.7, to: 's_salon', spawn: [17, 5.4, 3] }, { wall: 'e', at: 6.7, to: 's_speise', spawn: [1, 5.8, 2] },
-      { rect: [4.4, .5, .9, .42], to: 's_gesinde', spawn: [8.6, 6.9, 1] }, { rect: [12.75, .5, .9, .42], to: 's_kueche', spawn: [2.6, 7.4, 1] }],
+      { rect: [4.4, .5, .9, .42], to: 's_gesinde', spawn: [8.6, 6.9, 1] }, { rect: [12.75, .5, .9, .42], to: 's_kueche', spawn: [2.6, 7.4, 1] }, { rect: [7.2, .1, 3.6, .7], to: 'o_galerie', spawn: [16.75, 6.4, 1] }],
     obj: [
-      { t: 'prunktreppe', x: 3, z: 0, w: 12, d: 4.2, H: 6.8, noShade: true, sol: [[3, 0, 3.7, .5], [11.3, 0, 3.7, .5], [6.4, 0, 5.2, 4.2]], shadow: false },
+      { t: 'prunktreppe', x: 3, z: 0, w: 12, d: 4.2, H: 6.8, noShade: true, sol: [[3, 0, 3.7, .5], [11.3, 0, 3.7, .5], [6.4, 0, .75, 4.2], [10.85, 0, .75, 4.2]], shadow: false, keyZ: .3 }, ...[6.46, 11.54].map(x => ({ t: 'treppenpfosten', x: x - .35, z: 3.9, w: .7, d: .3, noShade: true, shadow: false, solid: false })),
       { t: 'laeufer', x: 7.8, z: 4.3, w: 2.4, d: 7, low: true, solid: false, shadow: false, keyZ: .01, show: tag }, { t: 'laeufer', x: 7.8, z: 9.6, w: 2.4, d: 1.1, haufen: 1, low: true, solid: false, shadow: false, keyZ: .01, show: nacht, say: 'Der Läufer liegt zusammengeschoben vor der Tür.' },
       { t: 'fayence', x: .5, z: 3.1, w: 1.9, d: .8, say: 'Ein Kachelofen. Er ist kalt, und die Ofentür ist sauber.' }, { t: 'clock', x: 16.6, z: 2.4, w: .6, d: .45, say: 'Eine Standuhr. Sie geht richtig.' },
       laken('sessel', 15.6, 9.2, 1.5), spr('coatrack', 1, 9.4, { w: .8, d: .4, say: 'Am Kleiderständer hängen zwei Mäntel und zwei Hüte.' }),

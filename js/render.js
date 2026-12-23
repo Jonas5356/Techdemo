@@ -53,6 +53,7 @@
       const c = C('deco' + o.s + (o.v || ''), () => G.ART.deco[o.s](o.v)), wz = o.wz || 0;
       const x = Math.round(sx(o.at) - c.width / 2), y = Math.round(sy(wz) - o.y * VH - c.height / 2);
       if (ext) room.items.push({ key: wz - .01, c, x, y, shadow: false }); else b.drawImage(c, x, y);
+      if (o.nacht) (room.fen = room.fen || []).push({ x, y, nacht: C('deco' + o.s + o.nacht, () => G.ART.deco[o.s](o.nacht)) }); // Bilder, die nachts anders aussehen
       if (o.say || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: [o.at - c.width / T / 2, o.iz ?? wz, c.width / T, .4] }));
     }
     // Fenster
@@ -126,7 +127,7 @@
         if (pr.steam) { const px = x + pr.steam.x, py = y + pr.steam.y; it.over = (ctx, t) => { if (pr.steam.tags && G.late) return; for (let k = 0; k < 5; k++) { const ph = (t * .45 + k / 5) % 1, yy = py - ph * 26, xx = px + Math.sin(t * 1.7 + k * 2.1 + ph * 5) * (1 + ph * 3); ctx.fillStyle = `rgba(255,252,246,${.42 * Math.sin(ph * Math.PI)})`; const r = 1 + ph * 2.5 | 0; ctx.fillRect(Math.round(xx - r / 2), Math.round(yy), r + 1, r); } }; }
         if (pr.pend) { const px = x + pr.pend.x, py = y + pr.pend.y, len = pr.pend.len; it.over = (ctx, t) => { const a = Math.sin(t * Math.PI) * .22, ex = px + Math.sin(a) * len, ey = py + Math.cos(a) * len; ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + .5, py); ctx.lineTo(ex + .5, ey); ctx.stroke(); ctx.fillStyle = '#e8c050'; ctx.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4); ctx.fillStyle = '#fff0b0'; ctx.fillRect(Math.round(ex) - 1, Math.round(ey) - 2, 1, 1); }; }
         if (pr.frames) { it.over = null; animate(it, pr); }
-        if (pr.candle) room.lights.push({ x: x + pr.candle.x, y: y + pr.candle.y, r: 62, col: 'rgba(255,176,90,', on: true, k: .95, fire: true, nur: true });
+        if (pr.candle) room.lights.push({ x: x + pr.candle.x, y: y + pr.candle.y, r: pr.candle.r || 62, col: 'rgba(255,176,90,', on: true, k: pr.candle.k || .95, fire: true, nur: true });
         if (pr.flame) { const prev = it.over; it.over = (ctx, t) => { pr.flame(ctx, t, x, y); prev && prev(ctx, t); }; it.dyn = true; }
         if (pr.luft) { const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); pr.luft(ctx, t, x, y); }; } // über dem festen Bild, vor der Lichtkarte
         if (pr.glow) (room.glows = room.glows || []).push((ctx, t) => pr.glow(ctx, t, x, y)); // nach der Lichtkarte
@@ -175,7 +176,7 @@
     s.drawImage(room.bg, 0, 0);
     // Innenräume im Tal: Fenster und einfallendes Licht folgen der Uhr
     const LT = (room.d.valley && !room.d.ext && LICHT[G.S.time]) || LICHT.sonst;
-    if (room.fen && (night || TM === G.TIMES.abend)) for (const q of room.fen) s.drawImage(q[night ? 'nacht' : 'abend'], q.x, q.y);
+    if (room.fen && (night || TM === G.TIMES.abend)) for (const q of room.fen) { const c = q[night ? 'nacht' : 'abend']; if (c) s.drawImage(c, q.x, q.y); }
     // Lichtflecken der Fenster auf dem Boden
     if (f.beams) for (const sh of room.shafts) { s.globalCompositeOperation = 'lighter'; s.fillStyle = LT.fleck; poly(s, sh.patch); s.fill(); s.globalCompositeOperation = 'source-over'; }
     // Glanzlichter auf dem Bach; zwischen back[0] und back[1] treiben sie gegen die Strömung
