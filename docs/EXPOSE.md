@@ -161,14 +161,16 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut, Innenräume fehlen |
 | Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; später erste Nacht, Ahnengalerie, Jagdbilder | außen gebaut, ohne Handlung und Innenräume |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
-| Holzfällerlager | Lager im Wald, Köhler | als Nächstes |
+| Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
 | Alm | Hirten und Schafe, Blick auf die Muster der Felder | offen |
-| Klause | der Einsiedler | offen |
+| Klause | der Einsiedler | als Nächstes |
 | Schächte | die Schächte des Großonkels, Bohrturm, ältere Stollen | offen |
 
 **Der ältere Stein.** Am Schloss ist nur die Schale barock. Darunter und dazwischen steckt ein dunkler, fugenlos gefügter Stein ohne Verwitterung: im Sockel, der nicht zur Front passt und Fenster verschluckt, im Türstock mit den falschen Maßen, im runden Turm ohne Fenster, im Pflaster unter dem Kies, im Steinkreis und in der Treppe in die Erde. Er wird im Spiel nur gezeigt und nie erklärt. In den anderen Bereichen, vor allem in den Schächten, kehrt er wieder.
 
 **Das Furchenmuster.** Alle Äcker folgen einem gemeinsamen Verlauf, der in Ringen um eine runde Steinplatte läuft. Vom Boden aus sieht man nur gebogene Furchen, von der Alm aus soll man später das ganze Bild sehen. Die Vogelscheuchen stehen tagsüber verteilt und nachts im Kreis um die Platte; niemand spricht davon.
+
+**Der Schlag.** Im Holzfällerlager fallen jeden Tag neunzehn Stämme, alle mit einhundertzwölf Ringen. Nachts stehen die Bäume wieder. Die Männer schlagen im selben Takt; zur alten Tanne mit den Äxten geht keiner.
 
 **Ereignisse, die an Wissen hängen statt an Tagen**
 - Die Kirche mit dem Jüngsten Gericht in der Nahansicht; der Kantor gibt den Schlüssel nicht gleich her.
@@ -193,7 +195,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Karten-Baukasten, Spielzustand, Tageszeit, Speichern, Gutachten, Übersetzungssystem und Nahansicht.
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
-4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen und Felder (fertig), Holzfällerlager, Klause, Alm, Schächte.
+4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder und Holzfällerlager (fertig), Klause, Alm, Schächte.
 5. **Innenräume:** Schloss, dann Kirche, Mühle, Schenke, Hütten, zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 

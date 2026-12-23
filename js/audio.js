@@ -56,6 +56,7 @@
   A.echo = () => { if (!ac) return; for (let i = 0; i < 5; i++) { tone(t0() + i * .28, 520 - i * 6, .25, .09 / (i + 1), 'triangle', out, true); tone(t0() + i * .28 + .08, 390, .25, .06 / (i + 1), 'triangle', out, true); } };
   A.lampSound = on => { if (!ac) return; A.click(); if (on) noise(t0() + .03, .3, 500, .5, .08); };
   A.crackle = () => { if (!ac) return; for (let i = 0; i < 12; i++) noise(t0() + Math.random() * 1.2, .015, 2000 + Math.random() * 3000, 2, .2); };
+  A.chop = (v = 1) => { if (!ac || v < .03) return; noise(t0(), .06, 900, 1.6, .34 * v); noise(t0(), .11, 260, 2, .5 * v, out, 'lowpass'); noise(t0() + .33, .1, 420, 1.4, .07 * v, verb); };
   A.knock = () => { if (!ac) return; for (let i = 0; i < 3; i++) noise(t0() + i * .26, .07, 240, 2.5, .5, out, 'lowpass'); };
   // Umgebungsgeräusche je Raum
   A.amb = kind => {

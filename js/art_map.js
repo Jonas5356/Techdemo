@@ -127,6 +127,7 @@
         case 'soil': { const rw = mod(y - fy + Math.sin(x * .03) * 1.5, 9); return p.rv(m.r, .34 + Math.sin(rw / 9 * Math.PI) * .36 + (n - .5) * .3 + (h1 < .06 ? .2 : h1 > .93 ? -.15 : 0), x, y, .45); }
         case 'alt': { const lo = fbm(x / 9, y / 8, 88); if (lo > .6) return p.rv(MAT.s.r, .5 + (n - .5) * .3 + (h1 < .14 ? .2 : 0), x, y, .5); return p.rv(m.r, G.kyk(x, y * 1.35) + (lo > .57 ? -.12 : 0), x, y, .4); }
         case 'acker': return G.acker(p, m, d.furrow || ((a, b) => b), X, Z, x, y, h1, n);
+        case 'wald': return G.waldboden(p, m, X, Z, x, y, h1, n);
         case 'needles': { const dry = fbm(x / 20, y / 16, 11); let v = .4 + (n - .5) * .5 + (h1 < .1 ? .2 : h1 > .9 ? -.2 : 0); if (fbm(x / 15, y / 11, 43) > .6) return p.rv(MAT.t.r, v + .05, x, y, .6); return p.rv(dry > .55 ? m.dry : m.r, v, x, y, .6); }
         case 'ballast': return p.rv(m.r, .32 + h1 * .42 + (n - .5) * .2 - (hash(x - 1, y - 1, 9) > .8 ? .12 : 0), x, y, .2);
         case 'gravel': { let v = .55 + (n - .5) * .3; if (h1 < .14) v += .2; else if (h1 > .86) v -= .2; return p.rv(m.r, v, x, y, .5); }

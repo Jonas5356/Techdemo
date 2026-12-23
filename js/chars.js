@@ -98,7 +98,7 @@
       } else { p.poly(P([[-3.6, -44.6], [4, -44.6], [5, -42.4], [.2, -41.4], [-4.6, -42.4]]), jerkin ? coat : collar, { v: .5, dith: 0 }); p.line(20, Y(-41), 20, Y(-30), coat[2]); if (!jerkin) { p.rect(16, Math.round(Y(-30)), 9, 1, coat[2]); p.rect(16, Math.round(Y(-31)), 9, 1, coat[6]); p.set(17, Y(-30), uni ? BR : collar[1]); p.set(23, Y(-30), uni ? BR : collar[1]); if (!sit) p.line(20, Y(-26), 20 + sw2, Y(hm + .6), coat[1]); } else { p.rect(14, Math.round(Y(by0)), 13, 2, (i) => G.shade(o.belt || '#6a3a28', i < 19 ? 1.1 : .8)); if (o.fur) for (let x = -7; x < 8; x++) p.set(20 + x, Y(by0) + 2, R(o.fur, 6)[x < 0 ? 4 : 2]); } }
       if (!(behind && !back)) arms(back);
     } else {
-      const behind = rig && !walk, st = o.stoop || 0; if (!behind && !sit) { arm(st * .4, 0 - swA * .5, -32, 1.4 - swA, -25, .36); hand(1.4 - swA, -24); }
+      const behind = rig && !walk, st = o.stoop || 0; if (!behind && !sit && !o.noarm) { arm(st * .4, 0 - swA * .5, -32, 1.4 - swA, -25, .36); hand(1.4 - swA, -24); }
       if (sit) { legSit(false); legSit(true); } else { legS(-1, false); legS(1, true); }
       if (jerkin && !sit) hemS();
       const h2 = jerkin ? -25 : hm, fl = jerkin ? 5.2 : 6.8, sw2 = jerkin ? 0 : sw * .8; cloth(p, P(sit && !jerkin ? [[-3.4, -44], [2.4, -44], [4.8, -40], [5.6 + wd, -36], [5 + wd * 2, -29], [2.6, -17], [-.6, -12], [-2, -9], [-6.6, -9], [-5.2, -30], [-6, -37], [-5.2, -42]] : sit ? [[-3.4 + st, -44], [2.4 + st, -44], [4.8 + st, -40], [5.6, -36], [5, -27], [4.6, -15], [-5.6, -14], [-5.2, -30], [-6, -37], [-5.2 + st * .4, -42]] : [[-3.4 + st, -44], [2.4 + st, -44], [4.8 + st * .8, -40], [5.6 + wd + st * .4, -36], [4.8 + wd * 2, -30], [fl + wd + Math.abs(sw2) * 1.4, h2], [-fl - Math.abs(sw2) * 1.2, h2], [-5, -30], [-6 - st * .4, -37], [-5.2 + st * .4, -42]]), coat, { b: .55, tex: o.tweed || 0, folds: FL([[-2, -30, -4, h2, .14, 1.8], [2.6, -29, 3.6, h2, .12, 1.8]]) });
@@ -106,11 +106,24 @@
       else if (jerkin) { if (o.fur) { const fr = R(o.fur, 6); for (let y = -43; y < -26; y++) p.set(X(4.6 + st * .5), Y(y), fr[(y & 1) ? 4 : 3]); for (let x = -5; x < 6; x++) p.set(20 + x, Y(sit ? -27 : -25), fr[3]); } if (!sit) p.rect(15, Math.round(Y(-26)), 11, 2, (i) => G.shade(o.belt || '#6a3a28', i < 20 ? 1.1 : .8)); }
       else { p.poly(P([[.6, -45], [3, -44.4], [4.6, -36], [3.6, -36], [1, -41]]), collar, { v: .46, dith: 0 }); p.rect(Math.round(X(.6)), Math.round(Y(-45)), 2, 2, R(o.shirt, 6)[3]); if (!sit) p.rect(Math.round(X(.6)), Math.round(Y(-23)), 4, 1, coat[1]); }
       if (sit) { arm(-.6 + st * .4, -1.4, -31.5, 4.4, -28.4, .6); hand(5.8, -29); }
-      else if (behind) { limb(p, X(-1), Y(-40), X(-4.4), Y(-32), 2.8, 2.4, sleeve, { b: .6 }); limb(p, X(-4.4), Y(-32), X(-6), Y(-27), 2.3, 1.9, sleeve, { b: .56, crease: .1 }); hand(-6.4, -27); } else { arm(-.6 + st * .4, -1.2 + swA * .5, -32, .6 + swA, -24.8, .6); hand(.8 + swA, -24); }
+      else if (behind) { limb(p, X(-1), Y(-40), X(-4.4), Y(-32), 2.8, 2.4, sleeve, { b: .6 }); limb(p, X(-4.4), Y(-32), X(-6), Y(-27), 2.3, 1.9, sleeve, { b: .56, crease: .1 }); hand(-6.4, -27); } else if (!o.noarm) { arm(-.6 + st * .4, -1.2 + swA * .5, -32, .6 + swA, -24.8, .6); hand(.8 + swA, -24); }
       if (o.bag && !sit) { const by = Math.round(Y(-25)); p.rect(21, by, 5, 6, (i, j) => R('#7a4a2e', 6)[j === by ? 5 : j === by + 2 ? 1 : i < 23 ? 4 : 2]); }
     }
     head(); p.inner(.9).outline(.28, [18, 10, 24]); const c = p.canvas(); return dir === 3 ? G.flipX(c) : c;
   }
+
+  // Axthiebe von der Seite: Schlag, Heben, Ausholen, oben, Schwung. Alle im Tal schlagen im selben Takt.
+  const HIEB = [[10, -29, 23, -22], [11, -34, 21, -45], [8, -46, 9, -65], [2, -53, -9, -65], [10, -41, 25, -49]];
+  G.CHOP = 2.8; G.chopPose = t => { const q = t % G.CHOP; return q < 1 ? 0 : q < 1.2 ? 1 : q < 1.45 ? 2 : q < 2.64 ? 3 : 4; };
+  G.chopSheet = o => {
+    o = Object.assign({ hatColor: '#3a3438', band: '#3a3438' }, o, { noarm: 1 }); o.beardColor = o.beardColor || o.hair; const body = draw(o, 2, 6, false), sl = R(o.sleeve || o.coat, 8), sk = R(o.skin, 7, .74, .7), wd = R('#a07a50', 7), ir = R('#8a8c96', 7), W = 84, H = 90, X = x => 42.5 + x, Y = y => 22 + FOOT + y;
+    return HIEB.map(([hx, hy, ax, ay], k) => {
+      const far = new G.Pix(W, H), near = new G.Pix(W, H), ax0 = k === 3 || k === 2 ? far : near, dx = ax - hx, dy = ay - hy, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, nx = k === 3 ? uy : -uy, ny = k === 3 ? -ux : ux;
+      const arm = (p, sx, b, tx, ty) => { const ex = (sx + tx) / 2 + (ty < -40 ? 3 : -1), ey = (-40 + ty) / 2 + (ty < -40 ? 2 : 3); limb(p, X(sx), Y(-40), X(ex), Y(ey), 2.7, 2.3, sl, { b }); limb(p, X(ex), Y(ey), X(tx), Y(ty), 1.9, 1.6, o.rolled ? sk : sl, { b: b + .04 }); p.ell(X(tx), Y(ty), 1.8, 1.8, sk, { v: b + .1 }); };
+      arm(far, .4, .36, hx + ux * 5, hy + uy * 5); ax0.pid++; ax0.cap(X(hx - ux * 5), Y(hy - uy * 5), X(ax), Y(ay), 1.1, 1.1, wd, { v: .6 }); ax0.pid++; ax0.poly([[X(ax - ux * 2.4 - nx * 2), Y(ay - uy * 2.4 - ny * 2)], [X(ax + ux * 2 - nx * 2), Y(ay + uy * 2 - ny * 2)], [X(ax + ux * 3.6 + nx * 6), Y(ay + uy * 3.6 + ny * 6)], [X(ax - ux * 4 + nx * 6), Y(ay - uy * 4 + ny * 6)]], ir, { v: .72 }); arm(near, -.6, .6, hx, hy);
+      for (const p of [far, near]) p.outline(.28, [18, 10, 24]); const [c, x] = G.cv(W, H); x.drawImage(far.canvas(), 0, 0); x.drawImage(body, 22, 22); x.drawImage(near.canvas(), 0, 0); return [c, G.flipX(c)];
+    });
+  };
 
   G.charSheet = (o, opt = {}) => {
     o = Object.assign({ skin: '#c89470', hair: '#4a3828', eyes: '#5a5a4a', coat: '#555555', legs: '#3a3638', shoes: '#2e221e', shirt: '#d8d0bc', vest: '#5a4a3a', hatColor: '#3a3438', band: '#3a3438' }, o); o.beardColor = o.beardColor || o.hair; const [c, x] = G.cv(FW * COLS, FH * 4);
@@ -153,6 +166,9 @@
     baeuerin: { skin: '#c08a68', hair: '#8a8478', eyes: '#5a4632', scarf: '#8e3a30', dress: '#544454', bodice: '#40343a', apron: '#d2c4a4', sleeve: '#d2c8b2', shoes: '#33261f', lip: '#8a5248', brow: '#6a6058', coat: '#40343a', legs: '#333333', hy: 4, hx: 1 },
     dido: { skin: '#bd8c6c', hair: '#d8d2c4', eyes: '#66746e', beard: 'full', beardColor: '#dcd6c8', beardL: 16, hat: 'bowler', hatColor: '#3a302c', band: '#7a302e', coat: '#8c6a48', jerkin: true, fur: '#d6c6a4', trim: '#96403a', belt: '#5e3a2a', sleeve: '#d4cab4', shirt: '#d4cab4', legs: '#b9ae98', shoes: '#5a4232', long: 16, short: 2, hy: 3, hx: 3, stoop: 2.4 },
     // Hlyboke
+    holzknecht: { skin: '#c08a66', hair: '#5a4030', eyes: '#4a4e42', hat: 'cap', hatColor: '#6a3a32', coat: '#6a3c34', jerkin: true, belt: '#2a1e1a', sleeve: '#b8ac94', rolled: true, shirt: '#b8ac94', legs: '#4a4438', boots: '#2a201c', shoes: '#2a201c', beard: 'full', beardColor: '#5a4030', long: 15 },
+    holzknecht2: { skin: '#cc9a74', hair: '#8a6a40', eyes: '#56685a', hat: 'bowler', hatColor: '#4a4a40', band: '#2e2a26', coat: '#46503e', jerkin: true, belt: '#3a2a20', sleeve: '#c0b69c', rolled: true, shirt: '#c0b69c', legs: '#5a5042', boots: '#2e241e', shoes: '#2e241e', long: 16 },
+    koehler: { skin: '#8a6450', hair: '#3a3432', eyes: '#c8c4b8', hat: 'cap', hatColor: '#2e2a2a', coat: '#3a3434', jerkin: true, belt: '#241c1a', sleeve: '#6e665c', shirt: '#6e665c', legs: '#363030', boots: '#1e1816', shoes: '#1e1816', beard: 'full', beardColor: '#4a4442', beardL: 9, long: 17, stoop: 1.6, hy: 2 },
     bauer: { skin: '#b8845e', hair: '#5a4632', eyes: '#4e4a3a', hat: 'bowler', hatColor: '#9a8250', band: '#5a4630', beard: 'mustache', beardColor: '#6a5238', coat: '#c0b498', jerkin: true, belt: '#4a2e24', sleeve: '#c8bca0', rolled: true, shirt: '#c8bca0', legs: '#a89c84', boots: '#5a4636', shoes: '#5a4636', long: 18, stoop: 1 },
     bauer2: { skin: '#c4926c', hair: '#8a6a44', eyes: '#56625a', hat: 'cap', hatColor: '#5a5048', coat: '#6e6250', jerkin: true, belt: '#3a2a22', sleeve: '#c4b89c', rolled: true, shirt: '#c4b89c', legs: '#9a8e78', boots: '#4a382c', shoes: '#4a382c', long: 17 },
     baeuerin: { skin: '#c89470', hair: '#6a4c34', eyes: '#4e5a5a', scarf: '#b89a5a', dress: '#5a5248', bodice: '#4a4438', apron: '#a89a80', sleeve: '#c8bea4', shoes: '#5a4636', lip: '#9a5c50', brow: '#5a4230', coat: '#4a4438', legs: '#333333', hy: 3, hx: 1 },

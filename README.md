@@ -2,7 +2,7 @@
 
 Erzählspiel in Pixel-Art im Stil klassischer Rollenspiele, Galizien im Herbst 1900. Der Wiener Verwalter Anton Hollerer soll für seinen Dienstherrn, Graf Teodor Wyszomirski, ein ererbtes Gut in einem abgelegenen Karpatental schätzen. Er spricht weder Polnisch noch Ruthenisch und ist auf Übersetzer angewiesen, denen nicht immer zu trauen ist. Story, Figuren und Planung stehen in [`docs/EXPOSE.md`](docs/EXPOSE.md).
 
-Spielbar sind bisher der Prolog und die ersten vier Bereiche des Tals. Prolog: das Gespräch mit dem Grafen in seiner Wiener Kanzlei, die Fahrt mit der Lokalbahn samt Fahrkartenkontrolle und Ankunft, der Bahnhof Turzany mit begehbarem Wartesaal und die Abfahrt ins Tal. Danach folgen die Talpforte und das Dorf Hlyboke mit der Ankunft am ersten Abend, ab dem zweiten Tag frei begehbar über die Talkarte. Das Schloss ist von außen gebaut (Ehrenhof, Stallungen, Kapelle, Gesindehaus, verwilderter Park), noch ohne Handlung und Innenräume. Ebenso die Felder südlich des Dorfs (Acker, Stoppelfeld, Kartoffelacker, Scheunen). „Tal erkunden“ im Startmenü überspringt den Prolog und öffnet alle fertigen Bereiche; der eigene Spielstand bleibt dabei unberührt. Die frühere Techdemo „Ein Nachmittag auf Gut Ebersthal“ liegt auf dem Branch `ebersthal-demo`.
+Spielbar sind bisher der Prolog und die ersten fünf Bereiche des Tals. Prolog: das Gespräch mit dem Grafen in seiner Wiener Kanzlei, die Fahrt mit der Lokalbahn samt Fahrkartenkontrolle und Ankunft, der Bahnhof Turzany mit begehbarem Wartesaal und die Abfahrt ins Tal. Danach folgen die Talpforte und das Dorf Hlyboke mit der Ankunft am ersten Abend, ab dem zweiten Tag frei begehbar über die Talkarte. Das Schloss ist von außen gebaut (Ehrenhof, Stallungen, Kapelle, Gesindehaus, verwilderter Park), noch ohne Handlung und Innenräume. Ebenso die Felder südlich des Dorfs (Acker, Stoppelfeld, Kartoffelacker, Scheunen) und das Holzfällerlager im Westen (Schlag, Hütten, Sägegrube, Köhlerei). „Tal erkunden“ im Startmenü überspringt den Prolog und öffnet alle fertigen Bereiche; der eigene Spielstand bleibt dabei unberührt. Die frühere Techdemo „Ein Nachmittag auf Gut Ebersthal“ liegt auf dem Branch `ebersthal-demo`.
 
 ## Starten
 
@@ -26,7 +26,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 - **Nahansichten:** Dokumente und Bilder (Fotografie, Katastermappe) im Pixelstil, ganzzahlig vergrößert.
 - **Tageszeiten und Laterne:** Morgen bis Nacht mit eigener Licht- und Farbstimmung; nachts trägt man eine Laterne.
 - **Begleiter:** Eine Figur kann mitgehen, folgt dem Spieler und übersetzt.
-- **Talkarte und Uhr:** Das Tal besteht aus getrennten Bereichen. Am Rand eines Bereichs oder mit K öffnet sich die Karte; jeder Weg kostet Zeit. Die Uhr läuft nicht von selbst, nur Wege, Warten (auf den Bänken im Dorf, beim Schloss und auf den Feldern) und Schlaf bewegen sie.
+- **Talkarte und Uhr:** Das Tal besteht aus getrennten Bereichen. Am Rand eines Bereichs oder mit K öffnet sich die Karte; jeder Weg kostet Zeit. Die Uhr läuft nicht von selbst, nur Wege, Warten (auf den Bänken im Dorf, beim Schloss, auf den Feldern und im Holzfällerlager) und Schlaf bewegen sie.
 - **Allein oder begleitet:** Ab dem zweiten Tag kann man Ostrowski mitnehmen oder nicht. Die Dorfbewohner verhalten sich danach verschieden.
 - **Karten-Baukasten:** Außenorte werden aus Zeichenrastern gebaut (Gras, Weg, Pflaster, Bahnsteig, Schotter, Feld, Wasser) mit ausgefransten Übergängen und Gleisen. Wege, Bäche und Beete lassen sich als geschwungene Linien und freie Flächen darüberlegen (`strokes`).
 
@@ -49,10 +49,12 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_village.js` | Dorf und Talpforte: Bojkenhäuser, Holzkirche, Glockenturm, Mühlrad, Brücke, Brunnen, Heuschober, Flechtzäune, Felsen, Schafe |
 | `js/art_castle.js` | Schloss: Barockfront, Nebengebäude, Park und der ältere Stein (`G.kyk`) |
 | `js/art_fields.js` | Felder: Ackerböden nach Furchenverlauf, Scheunen, Ochsengespann, Korn, Vogelscheuchen |
+| `js/art_forest.js` | Holzfällerlager: Stümpfe, Stämme, Holzriese, Sägegrube, Meiler, die alte Tanne |
 | `js/worldmap.js` | Talkarte: Orte, Wege mit Gehzeiten, Wegsuche und die gezeichnete Karte |
 | `js/valley.js` | Talpforte und Dorf mit Figuren und Texten |
 | `js/area_castle.js` | Schloss Hlyboke außen |
 | `js/area_fields.js` | Die Felder, mit dem Furchenverlauf `furrow` |
+| `js/area_forest.js` | Holzfällerlager, mit Schlag bei Tag und Wald bei Nacht |
 | `js/views.js` | Nahansichten im Pixelstil: Fotografie des Onufry, Katastermappe von 1852 |
 | `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild |
 | `js/rooms.js` | Orte, Figuren und alle Texte des Prologs |
