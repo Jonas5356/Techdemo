@@ -302,7 +302,7 @@
   // Übersicht über das Tal: ein Bereich wird gewählt, der Weg dorthin kostet Zeit
   const M = { sel: null, t: 0, go: null };
   function openMap() {
-    if (mode !== 'play' || !room.d.valley) return; if (player.seat) standUp(true);
+    if (mode !== 'play' || !room.d.valley) return; if (room.d.zu && G.S.time === 'nacht') return say([['', room.d.zu]]); if (player.seat) standUp(true);
     mode = 'map'; M.go = null; M.sel = room.d.valley; const c = $('mc'); c.width = G.MAPW; c.height = G.MAPH; mapSize(); $('tmap').classList.add('open'); G.au.sel(); mapInfo();
   }
   function closeMap() { if (M.go) return; $('tmap').classList.remove('open'); mode = 'play'; }
@@ -343,7 +343,7 @@
       const s = dist - prio - dot * .2; if (s < bd) { bd = s; best = item; }
     };
     for (const it of room.inter) { if (!cond(it.if)) continue; const [a, b, w, h] = it.rect; test(Math.max(a, Math.min(player.x, a + w)), Math.max(b, Math.min(player.z, b + h)), it, it.prio); }
-    if (!player.seat) for (const q of room.seats) if (cond(q.if)) test(q.x, q.z, { seat: q }, -.05);
+    if (!player.seat) for (const q of room.seats) if (cond(q.if)) test(q.x, q.z, { seat: q }, -.05, q.reach || 0);
     for (const n of room.npcs) { if (n.hidden || n.path || (!G.TALK[n.id] && !n.cat)) continue; const dx = n.x - player.x, dz = n.z - player.z, d = Math.hypot(dx, dz) || 1; test(n.x - dx / d * n.r, n.z - dz / d * n.r, { npc: n }, .1, n.def.reach || 0); }
     return best;
   }

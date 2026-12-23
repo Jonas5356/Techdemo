@@ -2,7 +2,7 @@
 
 Erzählspiel in Pixel-Art im Stil klassischer Rollenspiele, Galizien im Herbst 1900. Der Wiener Verwalter Anton Hollerer soll für seinen Dienstherrn, Graf Teodor Wyszomirski, ein ererbtes Gut in einem abgelegenen Karpatental schätzen. Er spricht weder Polnisch noch Ruthenisch und ist auf Übersetzer angewiesen, denen nicht immer zu trauen ist. Story, Figuren und Planung stehen in [`docs/EXPOSE.md`](docs/EXPOSE.md).
 
-Spielbar sind bisher der Prolog und die acht Bereiche des Tals. Prolog: das Gespräch mit dem Grafen in seiner Wiener Kanzlei, die Fahrt mit der Lokalbahn samt Fahrkartenkontrolle und Ankunft, der Bahnhof Turzany mit begehbarem Wartesaal und die Abfahrt ins Tal. Danach folgen die Talpforte und das Dorf Hlyboke mit der Ankunft am ersten Abend, ab dem zweiten Tag frei begehbar über die Talkarte. Das Schloss ist von außen gebaut (Ehrenhof, Stallungen, Kapelle, Gesindehaus, verwilderter Park), noch ohne Handlung und Innenräume. Ebenso die Felder südlich des Dorfs (Acker, Stoppelfeld, Kartoffelacker, Scheunen), das Holzfällerlager im Westen (Schlag, Hütten, Sägegrube, Köhlerei), die Klause im Südwesten (Kreuzweg über drei Felsstufen, Zelle, Quelle), die Alm im Nordosten (Hochweide, Sennhütte, See, Blick über das ganze Tal) und die Schächte im Südosten (Bohrturm über einem Einbruch, Handschächte, Stollen, Ölgrube). „Tal erkunden“ im Startmenü überspringt den Prolog und öffnet alle fertigen Bereiche; der eigene Spielstand bleibt dabei unberührt. Die frühere Techdemo „Ein Nachmittag auf Gut Ebersthal“ liegt auf dem Branch `ebersthal-demo`.
+Spielbar sind bisher der Prolog und die acht Bereiche des Tals. Prolog: das Gespräch mit dem Grafen in seiner Wiener Kanzlei, die Fahrt mit der Lokalbahn samt Fahrkartenkontrolle und Ankunft, der Bahnhof Turzany mit begehbarem Wartesaal und die Abfahrt ins Tal. Danach folgen die Talpforte und das Dorf Hlyboke mit der Ankunft am ersten Abend, ab dem zweiten Tag frei begehbar über die Talkarte. Das Schloss ist von außen gebaut (Ehrenhof, Stallungen, Kapelle, Gesindehaus, verwilderter Park), und sein Erdgeschoss ist begehbar: Eingangshalle, Salon, Bibliothek, Speisesaal, Küche und Gesindestube, noch ohne Handlung. Ebenso die Felder südlich des Dorfs (Acker, Stoppelfeld, Kartoffelacker, Scheunen), das Holzfällerlager im Westen (Schlag, Hütten, Sägegrube, Köhlerei), die Klause im Südwesten (Kreuzweg über drei Felsstufen, Zelle, Quelle), die Alm im Nordosten (Hochweide, Sennhütte, See, Blick über das ganze Tal) und die Schächte im Südosten (Bohrturm über einem Einbruch, Handschächte, Stollen, Ölgrube). „Tal erkunden“ im Startmenü überspringt den Prolog und öffnet alle fertigen Bereiche; der eigene Spielstand bleibt dabei unberührt. Die frühere Techdemo „Ein Nachmittag auf Gut Ebersthal“ liegt auf dem Branch `ebersthal-demo`.
 
 ## Starten
 
@@ -26,7 +26,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 - **Nahansichten:** Dokumente und Bilder (Fotografie, Katastermappe) im Pixelstil, ganzzahlig vergrößert.
 - **Tageszeiten und Laterne:** Morgen bis Nacht mit eigener Licht- und Farbstimmung; nachts trägt man eine Laterne.
 - **Begleiter:** Eine Figur kann mitgehen, folgt dem Spieler und übersetzt.
-- **Talkarte und Uhr:** Das Tal besteht aus getrennten Bereichen. Am Rand eines Bereichs oder mit K öffnet sich die Karte; jeder Weg kostet Zeit. Die Uhr läuft nicht von selbst, nur Wege, Warten (auf den Bänken im Dorf, beim Schloss, auf den Feldern, im Holzfällerlager, bei der Klause, auf der Alm und bei den Schächten) und Schlaf bewegen sie.
+- **Talkarte und Uhr:** Das Tal besteht aus getrennten Bereichen. Am Rand eines Bereichs oder mit K öffnet sich die Karte; jeder Weg kostet Zeit. Die Uhr läuft nicht von selbst, nur Wege, Warten (auf den Bänken im Dorf, beim Schloss, auf den Feldern, im Holzfällerlager, bei der Klause, auf der Alm und bei den Schächten, in der Eingangshalle und im Lesesessel der Bibliothek) und Schlaf bewegen sie. In den Innenräumen des Schlosses folgen Fenster und einfallendes Licht der Uhr; nachts ist das Portal von beiden Seiten zu.
 - **Allein oder begleitet:** Ab dem zweiten Tag kann man Ostrowski mitnehmen oder nicht. Die Dorfbewohner verhalten sich danach verschieden.
 - **Karten-Baukasten:** Außenorte werden aus Zeichenrastern gebaut (Gras, Weg, Pflaster, Bahnsteig, Schotter, Feld, Wasser) mit ausgefransten Übergängen und Gleisen. Wege, Bäche und Beete lassen sich als geschwungene Linien und freie Flächen darüberlegen (`strokes`).
 
@@ -53,9 +53,11 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_rock.js` | Klause: Felswände, Felstreppen, Lärchen, Kreuzwegstationen, Zelle, Spalt, Quelle |
 | `js/art_alm.js` | Alm: Horizont mit dem Berg, das Tal von oben, Sennhütte, Pferch, See, Kessel |
 | `js/art_mine.js` | Schächte: Einbruch, Bohrturm, Handschächte, Stollen, Halden, Ölgrube; alles bewegt sich im selben Takt (`G.atem`) |
+| `js/art_manor.js` | Schloss innen: Wände, Böden, Prunktreppe, Turmwölbung, Staublaken, Bücherwände, Tafel, Küche, Fenster je Tageszeit (`G.ART.fenster`) |
 | `js/worldmap.js` | Talkarte: Orte, Wege mit Gehzeiten, Wegsuche und die gezeichnete Karte |
 | `js/valley.js` | Talpforte und Dorf mit Figuren und Texten |
 | `js/area_castle.js` | Schloss Hlyboke außen |
+| `js/area_house.js` | Schloss innen: die sechs Räume des Erdgeschosses |
 | `js/area_fields.js` | Die Felder, mit dem Furchenverlauf `furrow` |
 | `js/area_forest.js` | Holzfällerlager, mit Schlag bei Tag und Wald bei Nacht |
 | `js/area_rock.js` | Die Klause, mit den Kanten der Felsstufen und dem Kreuzweg |

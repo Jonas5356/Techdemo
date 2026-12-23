@@ -22,7 +22,7 @@
     tracks: [[[-5, 19], [4, 18.8], [14, 18.4]], [[42, 17.6], [48, 17.8], [54, 17.2], [61, 16.6]]],
     arrive: { dorf: [1.4, 18.9, 2], alm: [54.2, 17.2, 3], minen: [28.5, 38.4, 1], nacht: [28, 12.6, 0], any: [1.4, 18.9, 2] },
     solids: [[0, 0, 56, 7.6], [0, 7.6, 1, 7], [53.4, 7.6, 3, 6.6]],
-    doors: [{ rect: [0, 17, .5, 4], map: true }, { rect: [55.5, 15.2, .5, 3.4], map: true }, { rect: [26.8, 39.5, 3.6, .5], map: true }],
+    doors: [{ rect: [0, 17, .5, 4], map: true }, { rect: [55.5, 15.2, .5, 3.4], map: true }, { rect: [26.8, 39.5, 3.6, .5], map: true }, { rect: [27.5, 9.95, 1, .4], to: 's_halle', spawn: [9, 10.5, 1], if: day, no: 'Das Portal ist verriegelt.' }],
     triggers: [{ id: 'morgen_schloss', if: 'nacht1', idle: 1, steps: [{ do: (S, api) => api.toast('Sie können das Tal jetzt frei erkunden. K öffnet die Karte.') }] }],
     obj: [
       { t: 'palace', x: 14, z: 7.6, w: 28, d: 3, sol: [[14, 7, 12.2, 3.6], [29.8, 7, 12.2, 3.6], [26, 7, 4, 3]], noGrass: true, noShade: true, castH: 60,

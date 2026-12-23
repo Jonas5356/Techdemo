@@ -159,7 +159,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | --- | --- | --- |
 | Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
 | Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut, Innenräume fehlen |
-| Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; später erste Nacht, Ahnengalerie, Jagdbilder | außen gebaut, ohne Handlung und Innenräume |
+| Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; später erste Nacht, Ahnengalerie, Jagdbilder | außen und Erdgeschoss gebaut, ohne Handlung; Obergeschoss, Dachboden, Keller und Kapelle fehlen |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
 | Alm | Hirten und Schafe, Blick auf die Muster der Felder | gebaut, ohne Handlung |
@@ -175,6 +175,8 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 **Der Kreuzweg.** Vierzehn Stationen führen zur Klause. Von Bild zu Bild wird die Gestalt kleiner und die Öffnung im Berg größer. Nachts brennen dort Kerzen, und es sind fünfzehn. Die Zelle hat ihren Riegel außen, der Spalt ist von innen zugemauert, und die Quelle fließt nachts nach oben. Die Kalkzeichnung am Fels ist dasselbe Muster wie auf den Feldern. Der Einsiedler ist der Einzige im Tal, der sich nicht nach Hollerer umdreht.
 
 **Der Blick von der Alm.** Die Südkante bricht ab, und das Tal liegt von oben da: Äcker, Mahden, Waldränder und Häuser folgen demselben Verlauf, in Ringen um die Steinplatte. Im Nordosten steht der Berg, zu dem alle Schafe des Tals schauen, oben flach, mit einer Öffnung wie auf den Bildern des Kreuzwegs. Bei Tag stehen im See Sterne, nachts ist er schwarz. Nachts stehen die Schafe in einer Reihe auf der Kuppe, und unten leuchtet die Platte.
+
+**Das Schloss innen.** Bewohnt sind nur Bibliothek, Küche und Gesindestube, der Rest steht unter Staublaken. In der Halle ist der Marmor um eine ältere runde Platte herum zugeschnitten. Der Turm drückt in Speisesaal und Küche, eine Tür hat er nirgends; im Saal ist er mit Kreidekreuzen bedeckt. Aus den Bibliotheksfenstern sieht man den Ehrenhof, obwohl er auf der anderen Seite des Hauses liegt und die Fenster dort nur aufgemalt sind. In der Küche liegen Mühlsteine auf einer Falltür. Nachts ist das Personal fort und die Betten sind unberührt: Die Tafel ist dann für vierzehn gedeckt, ein Stuhl steht ab, der Läufer liegt zusammengeschoben vor dem Portal, unter einem Laken zeichnet sich jemand ab, alle Bücher stehen verkehrt herum, und im Hof steht jemand mit einer Laterne.
 
 **Die Schächte.** Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
@@ -202,7 +204,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
-5. **Innenräume (als Nächstes):** Schloss, dann Kirche, Mühle, Schenke, Hütten, zuletzt die Stollen.
+5. **Innenräume:** Schloss (Erdgeschoss fertig, als Nächstes Obergeschoss, dann Dachboden, Keller und Kapelle), dann Kirche, Mühle, Schenke, Hütten, zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
 ## Offene Punkte
