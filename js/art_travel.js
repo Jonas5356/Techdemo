@@ -296,16 +296,20 @@
     }, 2);
     r.oy = 2 - Math.round(.78 * VH); r.under = (ctx, t0, x, y) => G.landscape(ctx, x + 2 + gx, y + 2 + gy, gw, gh, G.trainPos ?? t0); return r;
   };
+  // Spiegelbilder der Figuren im Raum: nur wer davorsteht, ist zu sehen. Vorn und hinten sind vertauscht,
+  // je weiter weg vom Spiegel, desto tiefer sinkt das Bild; seitlich gleitet es aus dem Rahmen (mx, my: Spiegelmitte)
+  G.reflect = (ctx, mx, my) => { const { room, actors } = G.scene || {}; if (!room) return;
+    for (const a of actors.slice().sort((p, q) => q.z - p.z)) { if (a.cat || a.z > 3.2) continue; const d = room.sx(a.x) - mx, dx = Math.round(d * .2 + Math.sign(d) * Math.max(0, Math.abs(d) - 18) * 1.3), row = [1, 0, 2, 3][a.dir], y = my - 14 + Math.round(Math.max(0, a.z - .9) * 7); if (Math.abs(dx) < 30) ctx.drawImage(a.sheet, a.sx, row * G.FH, G.FW, G.FH, mx + dx - 20, y, G.FW, G.FH); }
+  };
   // Spiegel im Mahagonirahmen; hinter dem Hut zieht der Wald vorbei, auf der falschen Seite
   P.trainMirror = o => {
     const w = 26, h = 36, fr = R('#7a4430', 8), si = R('#2e2430', 7); const r = mk(w, h, (p, X, Y) => {
       const inn = (i, j) => { const u = i - X - w / 2 + .5, v = j - Y; return Math.abs(u) < 9.5 && v < h - 5 && (v > 12 || Math.hypot(u, v - 13) < 9.6); }, out = (i, j) => { const u = i - X - w / 2 + .5, v = j - Y; return v > 13 || Math.hypot(u, v - 13) < 13; };
       p.rect(X, Y, w, h, (i, j) => inn(i, j) || !out(i, j) ? null : (inn(i - 1, j) || inn(i + 1, j) || inn(i, j - 1) || inn(i, j + 1)) ? brass[i < X + w / 2 ? 3 : 6] : p.rv(fr, (!out(i - 1, j) || !out(i, j - 1)) ? .85 : .5 + Math.sin(j * .6 + i) * .05, i, j)); p.ell(X + w / 2, Y + 1, 4, 2.2, brass, { spec: 1 });
       p.rect(X + 3, Y + 24, 20, 8, (i, j) => inn(i, j) ? p.rv(R('#5e2a2c', 6), .4 + ((i + j) % 6 === 0 ? .15 : 0), i, j) : null); // Lehne gegenüber
-      const cx = X + 11, cy = Y + 19, sk = R('#e0b090', 6), ct = R('#8a6a48', 6); p.poly([[cx - 6, Y + h - 5], [cx - 5, cy + 7], [cx - 2, cy + 5], [cx + 3, cy + 5], [cx + 6, cy + 7], [cx + 7, Y + h - 5]], ct, { sh: 'cyl' }); p.poly([[cx - 1, cy + 5], [cx + 3, cy + 5], [cx + 1, cy + 9]], R('#e8e0d0', 4), { v: .8 }); p.ell(cx + 1, cy + 1, 4, 5, sk, { amb: .3 }); p.set(cx - 1, cy + 1, [44, 30, 34]); p.set(cx + 2, cy + 1, [44, 30, 34]); p.rect(cx, cy + 4, 2, 1, [160, 92, 80]); p.ell(cx + 1, cy - 2, 7, 1.6, R('#5a4236', 6), { v: .4 }); p.ell(cx + 1, cy - 4, 4.4, 3.6, R('#5a4236', 6), { spec: .3, clip: (a, b) => b < cy - 2 });
       for (let k = 0; k < 9; k++) if (inn(X + 5 + k, Y + 16 - k)) { p.set(X + 5 + k, Y + 16 - k, [255, 255, 255], 70); p.set(X + 6 + k, Y + 16 - k, [255, 255, 255], 50); }
     }, 2);
-    r.oy = 2 - Math.round(.98 * VH); r.under = (ctx, t0, x, y) => { ctx.save(); ctx.beginPath(); ctx.arc(x + 15, y + 15, 9.5, Math.PI, 0); ctx.rect(x + 6, y + 15, 19, 20); ctx.clip(); G.landscape(ctx, x + 5, y + 4, 20, 26, (G.trainPos ?? t0) + 40, -1); ctx.fillStyle = 'rgba(60,40,70,.22)'; ctx.fillRect(x + 5, y + 4, 21, 32); ctx.restore(); }; return r;
+    r.oy = 2 - Math.round(.98 * VH); r.under = (ctx, t0, x, y) => { ctx.save(); ctx.beginPath(); ctx.arc(x + 15, y + 15, 9.5, Math.PI, 0); ctx.rect(x + 6, y + 15, 19, 20); ctx.clip(); G.landscape(ctx, x + 5, y + 4, 20, 26, (G.trainPos ?? t0) + 40, -1); G.reflect(ctx, x + 15, y + 17); ctx.fillStyle = 'rgba(60,40,70,.22)'; ctx.fillRect(x + 5, y + 4, 21, 32); ctx.restore(); }; return r;
   };
   S.suitcase = () => sprite(26, 20, p => { const le = R('#7a4a2a', 8); blk(p, 1, 4, 24, 5, 10, le); p.rect(1, 11, 24, 1, le[2]); for (const x of [6, 19]) p.rect(x, 4, 2, 15, R('#4a2a18', 5)[2]); p.rect(11, 1, 4, 4, brass[4]); p.rect(12, 2, 2, 1, [40, 30, 20]); p.rect(2, 13, 6, 3, R('#ece2c8', 4)[3]); }, 13);
   S.hat = () => sprite(16, 10, p => { const h = R('#1a1618', 6); p.ell(8, 7, 7, 2, h, { v: .6 }); p.ell(8, 4.5, 4.4, 3.4, h, { spec: .8, clip: (x, y) => y < 7 }); });

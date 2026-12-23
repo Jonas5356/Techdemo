@@ -155,7 +155,7 @@
       for (let k = 0; k < 34; k++) { const x = X + 82 + g() * 70, L = 2 + g() * 8; for (let j = 0; j < L; j++) p.set(x, base - 40 + j + g() * 4, g() < .6 ? [30, 24, 30] : [150, 120, 100], 60); }
     });
     // Der Heizer sitzt oben auf den Kohlen
-    const hz = G.charSheet({ skin: '#c89a7a', hair: '#3a2a20', hairStyle: 'short', beard: 'mustache', coat: '#3e4656', vest: '#4a3a30', legs: '#2e2e36', hat: 'cap', hatColor: '#3a3438', shirt: '#b8b0a0' }, { sit: true }), cx = r.c.getContext('2d');
+    const hz = G.charSheet({ skin: '#c89a7a', hair: '#3a2a20', beard: 'mustache', coat: '#3e4656', vest: '#4a3a30', legs: '#2e2e36', hat: 'cap', hatColor: '#3a3438', shirt: '#b8b0a0' }, { sit: true }), cx = r.c.getContext('2d');
     cx.drawImage(hz, 6 * G.FW, 0, G.FW, 48, 7, sm[0].y - 9, G.FW, 48); cx.fillStyle = '#b07a42'; cx.fillRect(30, sm[0].y + 34, 6, 3); cx.fillStyle = '#e8cfa0'; cx.fillRect(30, sm[0].y + 34, 6, 1);
     r.smoke = sm; return r;
   };

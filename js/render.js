@@ -149,7 +149,7 @@
     const ty = room.H <= VHT ? (room.H - VHT) / 2 : Math.max(0, Math.min(room.H - VHT, py - VHT / 2 - 10));
     if (snap) { cam.x = tx; cam.y = ty; } else { cam.x += (tx - cam.x) * .1; cam.y += (ty - cam.y) * .1; }
   };
-  G.draw = (room, actors, t, fade) => { G.sceneCanvas = sc;
+  G.draw = (room, actors, t, fade) => { G.sceneCanvas = sc; G.scene = { room, actors };
     const f = G.fx, TM = G.TIMES[room.d.time || G.S.time] || G.TIMES.nachmittag, amb = room.d.ext ? TM.amb : (room.d.amb2 || TM.ambIn), night = TM === G.TIMES.nacht;
     if (sc.width !== room.W || sc.height !== room.H) { sc.width = lc.width = room.W; sc.height = lc.height = room.H; }
     s.imageSmoothingEnabled = false; s.globalCompositeOperation = 'source-over'; s.globalAlpha = 1;

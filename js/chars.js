@@ -1,161 +1,120 @@
 'use strict';
-/* Figuren: aus schattierten Grundformen gemalt. Bildgröße 40x64, 4 Richtungen (unten, oben, rechts, links)
-   x 8 Bilder (0-5 Laufzyklus, 6-7 Atmen im Stand). */
+/* Figuren: erwachsene Proportionen (gut fünf Köpfe hoch), matte Stoffe mit Falten, Gesichter als gesetzte Pixel, eigene Haltung je Figur.
+   Bildgröße 40x68, 4 Richtungen (unten, oben, rechts, links) x 8 Bilder (0-5 Laufzyklus, 6-7 Atmen im Stand). */
 (() => {
-  const FW = 40, FH = 68, FOOT = 65, COLS = 8, R = G.ramp;
+  const FW = 40, FH = 68, FOOT = 65, COLS = 8, INK = [38, 26, 34];
   G.FW = FW; G.FH = FH; G.FOOT = FOOT; G.COLS = COLS;
-  const EYE = [34, 22, 26], WHITE = [244, 238, 226];
+  const R = (c, n = 8, sp = .92, sat = .98) => G.ramp(c, n, sp, sat);
+  // Stoff: wenige klare Tonflächen, Licht von links oben, Falten als [x0,y0,x1,y1,tiefe,breite]
+  const cloth = (p, pts, r, o = {}) => { const lg = p.lg || 1, F = o.folds || [];
+    p.poly(pts, r, { dith: o.dith ?? .18, sh: (x, y, u, t) => { u *= lg; let v = (o.b ?? .52) - u * (o.k ?? .17) - (u > .62 ? .1 : 0) - t * (o.fall ?? .08);
+      for (const [x0, y0, x1, y1, dp, w = 1.5] of F) { const q = (y + .5 - y0) / (y1 - y0 || 1); if (q < 0 || q > 1) continue; const d = (x + .5 - x0 - (x1 - x0) * q) * lg, ww = w * (.45 + Math.sin(q * Math.PI * .8 + .3) * .6); if (d >= 0 && d < ww) v -= dp; else if (d < 0 && d > -ww * .9) v += dp * .55; }
+      return v + (o.tex ? (G.noise.hash(x, y, 3) - .5) * o.tex : 0); } }); };
+  const limb = (p, x1, y1, x2, y2, r1, r2, r, o = {}) => { p.pid++; const lg = p.lg || 1, dx = x2 - x1, dy = y2 - y1, ll = dx * dx + dy * dy || 1, len = Math.sqrt(ll), M = Math.max(r1, r2);
+    for (let y = Math.floor(Math.min(y1, y2) - M); y <= Math.max(y1, y2) + M; y++) for (let x = Math.floor(Math.min(x1, x2) - M); x <= Math.max(x1, x2) + M; x++) { const qx = x + .5 - x1, qy = y + .5 - y1, t = Math.max(0, Math.min(1, (qx * dx + qy * dy) / ll)), rr = r1 + (r2 - r1) * t, ex = qx - dx * t, ey = qy - dy * t; if (Math.hypot(ex, ey) > rr) continue; const s = ex / rr * lg; let v = (o.b ?? .54) - s * .2 - (s > .5 ? .08 : 0) - t * (o.fall ?? .06); if (o.crease && Math.abs(t - o.crease) * len < .6) v -= .16; p.set(x, y, p.rv(r, v, x, y, .18)); } };
+  G.mixc = (a, b) => { a = G.hex(a); return a.map((v, i) => (v + b[i]) >> 1); };
+  // Gesichter als gesetzte Pixel: 0-6 Hauttöne, K Auge, i Iris, b Braue, m Mund, H/h/j Haar hell bis dunkel
+  const FRONT = ['.3444332.', '.4554332.', '.2bb4bb1.', '32K454K21', '34435332.', '.4545232.', '.3431221.', '.3443321.', '.34mmm21.', '..344221.', '...3321..'];
+  const SIDE = ['.hH34443..', 'hHHj4553..', 'hHHj44bb..', 'hHj343K4..', 'hj324444..', '.j2134454.', '..2234432.', '...22343..', '...12342..', '...12344..', '....11332.'];
+  const face = (p, map, x0, y0, o) => { const sk = R(o.skin, 7, .74, .7), hr = R(o.hair, 7, .8), ir = G.shade(o.eyes, .9), br = G.shade(o.beardColor || o.hair, .62); map.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const c = row[i]; if (c === '.') continue; p.set(x0 + i, y0 + j, c === 'K' ? INK : c === 'i' ? ir : c === 'b' ? br : c === 'm' ? G.mixc(o.lip || '#9a5a50', sk[2]) : c === 'H' ? hr[4] : c === 'h' ? hr[3] : c === 'j' ? hr[1] : sk[+c]); } }); };
 
+  /* ---------- Figur ---------- */
   function draw(o, dir, f, sit) {
-    const p = new G.Pix(FW, FH), s = o.small ? .8 : 1, hs = o.small ? 1.16 : 1.17, side = dir >= 2;
-    const walk = f < 6 && !sit, ph = walk ? f / 6 * Math.PI * 2 : 0;
-    const bob = walk ? -(1 - Math.abs(Math.sin(ph))) * 1.2 : sit ? 9 : 0, ub = (sit ? f % 2 : f === 7) ? -1 : 0;
-    const X = x => 20 + x * s, Y = (y, up = true) => FOOT + y * s + bob + (up ? ub : 0);
-    const sk = R(o.skin, 6, .7, .8), coat = R(o.coat || '#555', 7), legs = R(o.legs || '#333', 6), shoe = R(o.shoes || '#2a201c', 5);
-    const hair = R(o.hair || '#4a2e1c', 6), wide = o.wide ? 1.5 : 0;
-    // Beinstellung
-    let lA = 0, lB = 0, xA = 0, xB = 0;
-    if (walk) { if (!side) { lA = Math.max(0, Math.sin(ph)) * 3; lB = Math.max(0, -Math.sin(ph)) * 3; } else { xA = Math.sin(ph) * 5.5; xB = -xA; lA = Math.max(0, Math.cos(ph)) * 2.6; lB = Math.max(0, -Math.cos(ph)) * 2.6; } }
-    const legY0 = -19, isDress = !!o.dress;
-    const leg = (hx, fx, lift, near) => {
-      const r = near ? legs : R(G.dk(o.legs || '#333', .78), 6);
-      if (sit) { // Oberschenkel waagrecht (Seite) bzw. verkürzt (vorne), Unterschenkel senkrecht
-        const F = y => FOOT + y * s, kx = side ? hx + 8 : fx + Math.sign(fx) * .8, ky = side ? -11.5 : -9.5, sh = near ? shoe : R('#1e1614', 5), col = o.stock ? R(o.stock, 5) : r;
-        if (dir !== 1) { if (!isDress || o.short) p.cap(X(kx), F(ky), X(kx + (side ? .4 : 0)), F(-3), 3 * s, 2.5 * s, col, { rim: .12, bias: -.06 }); p.ell(X(kx + (side ? 1.8 : 0)), F(-1), (side ? 4.2 : 3.6) * s, 2.3 * s, sh, { spec: .5, rim: .1 }); }
-        if (!isDress || o.short) { if (side) p.cap(X(hx - 2.5), F(-12), X(kx), F(ky), 3.7 * s, 3.3 * s, col, { rim: .12 }); else p.ell(X(kx), F(ky - 1.5), 3.9 * s, 3.8 * s, col, { rim: .12 }); }
-        return;
-      }
-      if (!isDress || o.short) p.cap(X(hx), Y(legY0, false), X(fx), Y(-4 - lift, false), 3.3 * s, 2.6 * s, o.stock ? R(o.stock, 5) : r, { rim: .12 });
-      const sh = near ? shoe : R('#1e1614', 5);
-      p.ell(X(fx + (side ? 1.2 : 0)), Y(-2 - lift, false), (side ? 4.2 : 3.6) * s, 2.3 * s, sh, { spec: .5, rim: .1 });
-    };
-    // Rock
-    const skirt = () => {
-      const dc = R(o.dress, 7), top = o.short ? -24 : -23, hem = sit ? (o.short ? -17 : -10) : o.short ? -9 : -1.5, hw = (o.short ? 10 : 12.5) + wide + (sit ? 1.5 : 0);
-      const sw = walk ? Math.sin(ph) * 1.2 : 0;
-      const pts = sit && side ? [[X(-5), Y(top)], [X(5.5), Y(top)], [X(10), Y(top + 6)], [X(10), Y(-2, false)], [X(4), Y(-2, false)], [X(-6), Y(hem)]] : side ? [[X(-5), Y(top)], [X(5.5), Y(top)], [X(hw * .75 + sw), Y(hem)], [X(-hw * .7 + sw), Y(hem)]] : [[X(-6.5 - wide / 2), Y(top)], [X(6.5 + wide / 2), Y(top)], [X(hw + sw * .4), Y(hem)], [X(-hw + sw * .4), Y(hem)]];
-      p.poly(pts, dc, { sh: (x, y, u, t) => { const fold = Math.sin((x - 20) * .85 + t * 1.5) * .08; return p.lit(u * .85, .1, Math.sqrt(1 - u * u * .72)) + fold + (t > .94 ? -.12 : 0); }, rim: .14 });
-      if (o.apron) { const ar = R(o.apron, 6), aw = side ? 4 : 7 + wide / 2; p.poly(side ? [[X(2), Y(top + 1)], [X(6), Y(top + 1)], [X(8.5), Y(hem - 3)], [X(3), Y(hem - 3)]] : [[X(-aw + 1), Y(top + 1)], [X(aw - 1), Y(top + 1)], [X(aw + 1.5), Y(hem - 3)], [X(-aw - 1.5), Y(hem - 3)]], ar, { sh: (x, y, u, t) => .72 + Math.sin((x - 20) * 1.1) * .07 - t * .12, rim: .1 }); }
-    };
-    // Rumpf
-    const torso = () => {
-      const tw = (o.small ? 8 : 9) + wide, cut = o.tails ? -10 : isDress ? -23 : -18.5;
-      const pts = side ? [[X(-5.6), Y(-38.5)], [X(5), Y(-38.5)], [X(7.4), Y(-32)], [X(6), Y(-23)], [X(6.4), Y(cut)], [X(o.tails ? -7.5 : -6), Y(cut)], [X(-6), Y(-23)], [X(-6.8), Y(-31)]]
-        : [[X(-tw + 1), Y(-38.5)], [X(tw - 1), Y(-38.5)], [X(tw + .3), Y(-34)], [X(tw - 2.2), Y(-22)], [X(tw - 1.6), Y(cut)], [X(-tw + 1.6), Y(cut)], [X(-tw + 2.2), Y(-22)], [X(-tw - .3), Y(-34)]];
-      const body = isDress ? R(o.bodice || o.dress, 7) : coat;
-      p.poly(pts, body, { sh: 'cyl', rim: .14, amb: .3 });
-      if (dir === 0 && !isDress) { // Hemd, Weste, Krawatte
-        const sh = R(o.shirt || '#f0ebe0', 5);
-        p.poly([[X(-2.6), Y(-38.5)], [X(2.6), Y(-38.5)], [X(0), Y(-27)]], sh, { v: .8 });
-        if (o.vest) { const v = R(o.vest, 6); p.poly([[X(-4), Y(-34)], [X(-1.2), Y(-30)], [X(-1.2), Y(-19.5)], [X(-4.6), Y(-20.5)]], v, { sh: 'cyl', rim: .1 }); p.poly([[X(4), Y(-34)], [X(1.2), Y(-30)], [X(1.2), Y(-19.5)], [X(4.6), Y(-20.5)]], v, { sh: 'cyl', rim: .1 }); for (let k = 0; k < 3; k++) p.set(X(-2.4), Y(-28 + k * 3), [226, 190, 96]); }
-        if (o.tie) { const t = R(o.tie, 5); p.poly([[X(-1.3), Y(-37.5)], [X(1.3), Y(-37.5)], [X(1), Y(-29)], [X(0), Y(-27.5)], [X(-1), Y(-29)]], t, { sh: 'cyl' }); }
-        if (o.bowtie) { const t = R(o.bowtie, 5); p.ell(X(-1.6), Y(-37.4), 1.8, 1.2, t); p.ell(X(1.6), Y(-37.4), 1.8, 1.2, t); }
-        // Revers
-        const lp = R(G.dk(o.coat, .8), 6);
-        p.poly([[X(-3), Y(-38.5)], [X(-5.2), Y(-38)], [X(-4.6), Y(-26)], [X(-2.2), Y(-31)]], lp, { sh: 'cyl', rim: .12 });
-        p.poly([[X(3), Y(-38.5)], [X(5.2), Y(-38)], [X(4.6), Y(-26)], [X(2.2), Y(-31)]], lp, { sh: 'cyl', rim: .12 });
-        if (o.chain) { for (let i = 0; i < 5; i++) p.set(X(1.5 + i * .8), Y(-24 + Math.sin(i * .8) * 1.4), [232, 196, 90]); p.set(X(5.4), Y(-24), [255, 230, 140]); }
-        if (o.apronMan) { const a = R(o.apronMan, 6); p.poly([[X(-6), Y(-22)], [X(6), Y(-22)], [X(7), Y(-8)], [X(-7), Y(-8)]], a, { sh: 'cyl', rim: .12 }); }
-      }
-      if (dir === 0 && isDress) {
-        if (o.collar) { const c = R(o.collar, 5); p.rect(X(-3) | 0, Y(-40) | 0, Math.round(6 * s), 3, (i, j) => p.rv(c, .75 + ((i + j) % 2) * .15, i, j)); }
-        if (o.brooch) { p.ell(X(0), Y(-35.5), 1.6, 1.8, R('#e8d8c0', 4), { spec: .8 }); }
-        if (o.sash) { const sc = R(o.sash, 6); p.rect(X(-tw + 2) | 0, Y(-24.5) | 0, Math.round((tw * 2 - 4) * s), Math.ceil(2.6 * s), (i, j) => p.rv(sc, .55 + (j % 2) * .15, i, j)); }
-        if (o.apron) { const ar = R(o.apron, 6); p.poly([[X(-4.5), Y(-34)], [X(4.5), Y(-34)], [X(5), Y(-23)], [X(-5), Y(-23)]], ar, { v: .8, rim: .1 }); p.line(X(-4.5), Y(-34), X(-7.5), Y(-38.5), ar[4]); p.line(X(4.5), Y(-34), X(7.5), Y(-38.5), ar[4]); }
-      }
-      if (dir === 1 && o.apron) { const ar = R(o.apron, 6); p.rect(X(-tw + 1.5) | 0, Y(-24) | 0, Math.round((tw * 2 - 3) * s), 2, ar[4]); p.ell(X(0), Y(-23), 2.5, 1.8, ar); }
-      if (dir === 1 && o.tails) p.line(X(0), Y(-22), X(0), Y(-10.5), coat[1]);
-    };
-    const arm = (sx, hx, hy, near) => {
-      const sl = o.sleeve ? R(o.sleeve, 6) : isDress ? R(o.bodice || o.dress, 7) : coat;
-      const c = near ? sl : sl.map(v => v.map(q => q * .86 | 0));
-      if (o.puff) p.ell(X(sx), Y(-35), 4.2 * s, 4.4 * s, c, { rim: .12 });
-      if (o.rolled) { p.cap(X(sx), Y(-37), X((sx + hx) / 2), Y((-37 + hy) / 2), 3 * s, 2.7 * s, c, { rim: .12 }); p.cap(X((sx + hx) / 2), Y((-37 + hy) / 2), X(hx), Y(hy), 2.5 * s, 2.1 * s, sk, { rim: .1 }); }
-      else p.cap(X(sx), Y(-36.5), X(hx), Y(hy), 2.9 * s, 2.4 * s, c, { rim: .12, amb: .3 });
-      p.ell(X(hx), Y(hy + 1.6), 2.5 * s, 2.5 * s, o.gloves ? R(o.gloves, 5) : sk, { rim: .08 });
-    };
+    const p = new G.Pix(FW, FH), side = dir >= 2, lg = p.lg = dir === 3 ? -1 : 1, walk = f < 6 && !sit, ph = walk ? f / 6 * Math.PI * 2 : 0, sw = walk ? Math.sin(ph) : 0, cw = walk ? Math.cos(ph) : 0;
+    const bob = walk ? (Math.abs(sw) > .5 ? 0 : -1) : 0, ub = (sit ? f % 2 : f === 7) ? 1 : 0, dn = o.short || 0, D = sit ? 11 : 0, X = x => 20.5 + x, Y = y => FOOT + y + (y < -26 ? bob + ub + D + dn : y <= -20 ? bob + dn : y < -8 ? bob : 0), P = a => a.map(([x, y]) => [X(x), Y(y)]), FL = a => a.map(([x0, y0, x1, y1, d, w]) => [X(x0), Y(y0), X(x1), Y(y1), d, w]);
+    const sk = R(o.skin, 7, .74, .7), coat = R(o.coat, 8), legs = R(o.legs, 7), shoe = R(o.shoes, 6), woman = !!o.dress, wd = o.wide || 0;
+    const hand = (x, y) => { p.rect(Math.round(X(x) - 1.5), Math.round(Y(y)), 3, 3, (i, j) => sk[Math.max(1, 5 - (i - Math.round(X(x) - 1.5)) - (j - Math.round(Y(y)) > 1 ? 1 : 0))]); p.set(X(x) - 1.5 + 2, Y(y) + 2, sk[1]); };
+    /* Beine */
+    const footF = (x, l) => { const y = FOOT - l; p.poly([[X(x - 2), y - 3], [X(x + 2), y - 3], [X(x + 2.6), y], [X(x - 2.6), y]], shoe, { dith: 0, sh: (a, b, u) => .5 - u * .2 + (b < y - 2 ? .2 : 0) }); };
+    const legsF = () => { for (const s of [-1, 1]) { const l = Math.max(0, s * sw) * 3.4, x = s * 3.3, top = -26 + dn; footF(x + s * .3, l); cloth(p, [[X(x - 2.7), Y(top)], [X(x + 2.6), Y(top)], [X(x + 2.1), FOOT - 14 - l * .4], [X(x + 2.2), FOOT - 2.6 - l], [X(x - 2.2), FOOT - 2.6 - l], [X(x - 2.3), FOOT - 14 - l * .4]], legs, { b: .5 - l * .03, folds: [[X(x + .4), FOOT - 24, X(x + .2), FOOT - 4, .08, 1.2]] });
+      if (o.boots) { const bt = R(o.boots, 7), y0 = FOOT - 14 - l; cloth(p, [[X(x - 2.8), y0], [X(x + 2.7), y0], [X(x + 2.1), y0 + 11.5], [X(x + 2.6), y0 + 14], [X(x - 2.6), y0 + 14], [X(x - 2.1), y0 + 11.5]], bt, { b: .46, k: .24, folds: [[X(x - .6), y0 + 8, X(x + 1.4), y0 + 10, .16, 1.4]] }); p.rect(Math.round(X(x - 2.8)), Math.round(y0), 5, 1, bt[5]); p.set(X(x - 1), y0 + 5, bt[6]); p.set(X(x - 1), y0 + 6, bt[6]); } } };
+    const legS = (s, near) => { const st = s * sw * 6.2, l = Math.max(0, s * cw) * (walk ? 3.2 : 0), hx = 0, fx = walk ? st : s * .9, kx = (hx + fx) / 2 + (walk ? l * .7 + .6 : .4), ky = FOOT - 14 - l * .3, fy = FOOT - 3 - l, d = near ? 0 : -.16, lr = legs; const up = o.boots ? R(o.boots, 7) : lr;
+      limb(p, X(hx), FOOT - 26 + dn, X(kx), ky, 3.5, 2.6, lr, { b: .52 + d }); limb(p, X(kx), ky, X(fx), fy, o.boots ? 2.8 : 2.5, 2.1, up, { b: .5 + d }); if (o.boots) p.rect(Math.round(X(kx) - 3), Math.round(ky), 6, 1, up[near ? 5 : 3]);
+      p.poly([[X(fx - 2.4), fy], [X(fx + 1.8), fy], [X(fx + 5), fy + 2], [X(fx + 5), fy + 3], [X(fx - 2.6), fy + 3]], o.boots ? up : shoe, { dith: 0, sh: (a, b) => (b < fy + 1 ? .62 : .4) + d }); };
+    // Sitzen: von vorn verkürzte Schenkel, von der Seite waagrecht; Füße immer am Boden
+    const shins = () => { for (const s of [-1, 1]) { const x = s * 3.8, bt = o.boots ? R(o.boots, 7) : legs; footF(x + s * .3, 0); cloth(p, [[X(x - 2.4), FOOT - 11], [X(x + 2.4), FOOT - 11], [X(x + 2.1), FOOT - 2.6], [X(x - 2.1), FOOT - 2.6]], bt, { b: .44 }); } };
+    const lap = () => { for (const s of [-1, 1]) { const x = s * 4; cloth(p, [[X(x - 3.2), FOOT - 15], [X(x - 2), FOOT - 17], [X(x + 2), FOOT - 17], [X(x + 3.2), FOOT - 15], [X(x + 3), FOOT - 10], [X(x + 1.6), FOOT - 8.6], [X(x - 1.6), FOOT - 8.6], [X(x - 3), FOOT - 10]], legs, { b: s < 0 ? .66 : .56, fall: .26 }); } };
+    const legSit = near => { const d = near ? 0 : -.16, o2 = near ? 0 : 1.6, bt = o.boots ? R(o.boots, 7) : legs; limb(p, X(-2), FOOT - 13, X(9 + o2), FOOT - 12.4, 3.8, 3.1, legs, { b: .56 + d }); limb(p, X(9.4 + o2), FOOT - 11, X(9 + o2), FOOT - 3, 2.6, 2, bt, { b: .5 + d }); p.poly([[X(6.8 + o2), FOOT - 3], [X(11 + o2), FOOT - 3], [X(14 + o2), FOOT - 1], [X(14 + o2), FOOT], [X(6.6 + o2), FOOT]], o.boots ? bt : shoe, { dith: 0, sh: (a, b) => (b < FOOT - 2 ? .62 : .4) + d }); };
+    const sleeve = R(o.sleeve || o.coat, 8);
+    const arm = (sx, ex, ey, hx, hy, b = .54) => { limb(p, X(sx), Y(-40 + (o.drop || 0)), X(ex), Y(ey), 2.7, 2.3, sleeve, { b }); if (o.rolled) { limb(p, X(ex), Y(ey), X(hx), Y(hy), 1.9, 1.5, sk, { b: b + .04 }); p.rect(Math.round(X(ex) - 2), Math.round(Y(ey)), 4, 2, sleeve[5]); } else limb(p, X(ex), Y(ey), X(hx), Y(hy), 2.3, 1.9, sleeve, { b: b - .02, crease: .08 }); };
+    /* Kopf */
     const head = () => {
-      const hc = side ? .8 : 0, cy = -47.5, rx = 7.6 * s * hs, ry = 8.4 * s * hs;
-      const HX = x => 20 + (hc + x * hs) * s, HY = y => FOOT + (cy + y * hs) * s + bob + ub;
-      // Haare hinten
-      if (o.hairStyle === 'braids' && dir !== 0) { for (const sx of side ? [-5] : [-4, 4]) for (let i = 0; i < 6; i++) p.ell(HX(sx), HY(6 + i * 2.6), 2.2, 1.8, hair, { rim: .15 }); }
-      if (o.hairStyle === 'bun' && dir === 1) p.ell(HX(0), HY(-5), 5.5 * s, 4.6 * s, hair, { rim: .15 });
-      p.cap(X(side ? 0 : 0), Y(-37), X(side ? .4 : 0), Y(-41), 2.5 * s, 2.5 * s, sk);
-      p.ell(HX(0), HY(0), rx, ry, sk, { rim: .1, amb: .35 });
-      // Ohren
-      if (!side) { p.ell(HX(-7.6), HY(1), 1.6, 2.4, sk); p.ell(HX(7.6), HY(1), 1.6, 2.4, sk); } else p.ell(HX(-1.5), HY(1), 1.8, 2.5, sk, { rim: .2 });
-      if (dir === 0) {
-        // Augen
-        const IR = G.hex(o.eyes || '#4a6aa8'); for (const ex of [-3.1, 3.1]) { const x = Math.round(HX(ex)) - 1, y = Math.round(HY(1.2)); p.rect(x, y - 2, 2, 4, EYE); p.rect(x, y + 1, 2, 1, IR); p.set(x + (ex < 0 ? 1 : 0), y - 1, WHITE); p.set(x + (ex < 0 ? 0 : 1), y, G.shade(IR, 1.25)); if (o.lashes) p.set(x + (ex < 0 ? -1 : 2), y - 2, EYE); p.rect(x - (ex < 0 ? 1 : 0), y - 4, 3, 1, G.shade(o.brow || o.hair || '#4a2e1c', .75)); }
-        if (o.glasses) { const gc = [206, 204, 214]; for (const ex of [-3.1, 3.1]) { const x = Math.round(HX(ex)) - 1, y = Math.round(HY(1.2)); p.set(x - 1, y + 2, gc); p.set(x + 2, y + 2, gc); p.rect(x, y + 2, 2, 1, gc); } p.set(Math.round(HX(0)), Math.round(HY(1.2)), gc); }
-        p.set(Math.round(HX(0)), Math.round(HY(3.5)), G.shade(o.skin, .8)); p.set(Math.round(HX(.5)), Math.round(HY(3.5)), G.shade(o.skin, .9));
-        if (!o.beard) p.rect(Math.round(HX(-1.2)), Math.round(HY(5.8)), 3, 1, G.shade(o.lip || '#b05a50', 1));
-        for (const cx of [-5, 5]) p.rect(Math.round(HX(cx)) - 1, Math.round(HY(4.2)), 3, 2, [240, 130, 130], 120);
-      }
-      if (side) {
-        const x = Math.round(HX(3.6)), y = Math.round(HY(1.2)); p.rect(x, y - 2, 2, 4, EYE); p.rect(x, y + 1, 2, 1, G.hex(o.eyes || '#4a6aa8')); p.set(x + 1, y - 1, WHITE); p.rect(x - 1, y - 3, 3, 1, G.shade(o.hair || '#4a2e1c', .8));
-        p.rect(Math.round(HX(7.2)), Math.round(HY(2)), 1, 2, sk[3]); if (!o.beard) p.rect(Math.round(HX(5.2)), Math.round(HY(5.8)), 2, 1, G.shade(o.lip || '#b05a50', 1));
-        p.rect(Math.round(HX(3.6)), Math.round(HY(4.2)), 3, 2, [240, 130, 130], 120);
-      }
-      // Frisuren
-      const hst = o.hairStyle || 'short', top = y => (x, yy) => yy < HY(y);
-      if (dir === 1) { // Hinterkopf
-        if (hst === 'scarf') { const sc = R(o.scarf, 7); p.poly([[HX(-7.5), HY(1)], [HX(7.5), HY(1)], [HX(8.2), HY(6)], [HX(0), HY(17)], [HX(-8.2), HY(6)]], sc, { sh: (x, y, u, t) => .62 - Math.abs(u) * .2 - t * .16 + Math.sin(x * 1.3) * .05, rim: .12 }); p.ell(HX(0), HY(-1), rx + 1, ry + .6, sc, { rim: .1 }); flowers(HX(0), HY(1), rx, ry * 1.2); }
-        else if (hst !== 'bald') p.ell(HX(0), HY(-1), rx + .8, ry + .5, hair, { rim: .15, clip: top(hst === 'short' ? 5.5 : 7), spec: .25 });
-        else p.ell(HX(0), HY(0), rx + .6, ry, hair, { clip: (x, y) => y > HY(-1) && y < HY(5), rim: .15 });
-        if (hst === 'bun') p.ell(HX(0), HY(-3), 4.6, 4, hair, { rim: .15, spec: .3 });
-        if (hst === 'braids') { for (const sx of [-4, 4]) p.ell(HX(sx), HY(-6), 2.6, 2, R(o.bow, 5)); }
-      } else if (!side) {
-        if (hst === 'short') { p.ell(HX(0), HY(-3), rx + .7, ry - 1.5, hair, { clip: (x, y) => y < HY(-2.5) + Math.abs(x - HX(0)) * .35 || Math.abs(x - HX(0)) > rx - 1.5 && y < HY(1.5), rim: .15, spec: .3 }); }
-        if (hst === 'bald') { p.ell(HX(-6.6), HY(.5), 2.2, 4, hair, { rim: .15 }); p.ell(HX(6.6), HY(.5), 2.2, 4, hair, { rim: .15 }); p.ell(HX(-2), HY(-5.4), 2.6, 1.6, R(o.skin, 6), { v: .95 }); }
-        if (hst === 'bun') { p.ell(HX(0), HY(-9.5), 4.4, 3.4, hair, { rim: .15, spec: .3 }); p.ell(HX(0), HY(-3), rx + .9, ry - 1.2, hair, { clip: (x, y) => y < HY(-3.5) + Math.abs(x - HX(0)) * .5 || Math.abs(x - HX(0)) > rx - 1 && y < HY(3), rim: .15, spec: .3 }); }
-        if (hst === 'braids') { p.ell(HX(0), HY(-3), rx + .7, ry - 1.5, hair, { clip: (x, y) => y < HY(-3) + Math.abs(x - HX(0)) * .3 || Math.abs(x - HX(0)) > rx - 1.2 && y < HY(2), rim: .15, spec: .3 }); for (const sx of [-7.6, 7.6]) for (let i = 0; i < 5; i++) p.ell(HX(sx), HY(4 + i * 2.6), 2.1, 1.7, hair, { rim: .15 }); for (const sx of [-5, 5]) p.ell(HX(sx), HY(-7), 2.8, 2.1, R(o.bow, 5), { rim: .1 }); }
-        if (hst === 'scarf') { const sc = R(o.scarf, 7), face = (x, y) => ((x + .5 - HX(0)) / (rx - 1.6)) ** 2 + ((y + .5 - HY(1.6)) / (ry - 2)) ** 2 < 1; p.ell(HX(0), HY(-.6), rx + 1.6, ry + 1.4, sc, { clip: (x, y) => !face(x, y), rim: .1 }); for (let a = 3.5; a < 5.95; a += .08) p.set(Math.round(HX(0) + Math.cos(a) * (rx - 2.2) - .5), Math.round(HY(1.6) + Math.sin(a) * (ry - 2.6) - .5), G.shade(o.hair, 1)); flowers(HX(0), HY(-6), rx * .8, ry * .35); p.poly([[HX(-1), HY(9)], [HX(-5), HY(14)], [HX(-1.6), HY(14.4)], [HX(0), HY(10)]], sc, { sh: 'cyl', rim: .1 }); p.poly([[HX(1), HY(9)], [HX(4.6), HY(13.6)], [HX(1.4), HY(14.6)], [HX(0), HY(10)]], sc, { sh: 'cyl', rim: .1 }); p.ell(HX(0), HY(9.2), 2.2, 1.6, sc, { spec: .3 }); }
-      } else { // Seite
-        if (hst === 'short') p.ell(HX(-.6), HY(-2.5), rx + .6, ry - 1.2, hair, { clip: (x, y) => y < HY(-2.5) || x < HX(-1) && y < HY(4), rim: .15, spec: .3 });
-        if (hst === 'bald') p.ell(HX(-3), HY(1), 4.5, 4, hair, { clip: (x, y) => x < HX(-1) && y > HY(-2), rim: .15 });
-        if (hst === 'bun') { p.ell(HX(-1), HY(-2.5), rx + .8, ry - 1, hair, { clip: (x, y) => y < HY(-3) || x < HX(-.5) && y < HY(5), rim: .15, spec: .3 }); p.ell(HX(-6.5), HY(-5), 4, 3.8, hair, { rim: .15 }); }
-        if (hst === 'braids') { p.ell(HX(-.6), HY(-2.5), rx + .6, ry - 1.4, hair, { clip: (x, y) => y < HY(-2.5) || x < HX(-1) && y < HY(3), rim: .15, spec: .3 }); for (let i = 0; i < 6; i++) p.ell(HX(-4.5), HY(5 + i * 2.6), 2.1, 1.7, hair, { rim: .15 }); p.ell(HX(-3), HY(-7), 3, 2.2, R(o.bow, 5)); }
-        if (hst === 'scarf') { const sc = R(o.scarf, 7), face = (x, y) => x > HX(1.2) - Math.max(0, (y - HY(4)) * .5) && y > HY(-4.2) - (HX(8) - x) * .28; p.poly([[HX(-8), HY(0)], [HX(1), HY(5)], [HX(0), HY(10)], [HX(-6), HY(13.5)], [HX(-9), HY(9)]], sc, { sh: (x, y, u, t) => .6 - t * .2 + Math.sin(y * .9 + x * .5) * .05, rim: .12 }); p.ell(HX(-.9), HY(-.8), rx + 1.3, ry + 1.2, sc, { clip: (x, y) => !face(x, y), rim: .1 }); flowers(HX(-3), HY(-1), rx * .8, ry * .9); p.poly([[HX(2.4), HY(8)], [HX(5.8), HY(8.4)], [HX(6.4), HY(13)], [HX(3), HY(12.4)]], sc, { sh: 'cyl', rim: .1 }); }
-      }
-      // Bärte
-      if (o.beard === 'kaiser' && dir !== 1) { const b = R(o.beardColor || '#e8e4dc', 5); if (!side) { p.ell(HX(-5.4), HY(5), 3, 4.6, b, { rim: .12 }); p.ell(HX(5.4), HY(5), 3, 4.6, b, { rim: .12 }); p.poly([[HX(-5), HY(4.4)], [HX(5), HY(4.4)], [HX(3), HY(6.4)], [HX(0), HY(5.6)], [HX(-3), HY(6.4)]], b, { v: .8 }); } else { p.ell(HX(.5), HY(5.5), 3.4, 4.4, b, { rim: .12 }); p.poly([[HX(3), HY(4.2)], [HX(8.2), HY(4.4)], [HX(7), HY(6)], [HX(3), HY(6.2)]], b, { v: .8 }); } }
-      if (o.beard === 'full' && dir !== 1) { const b = R(o.beardColor || o.hair, 6); if (!side) { p.ell(HX(0), HY(6.5), 7.4, 5.8, b, { rim: .14, clip: (x, y) => y > HY(3.2) || Math.abs(x - HX(0)) > 5.6 }); p.ell(HX(0), HY(10.5), 4.6, 3.4, b, { rim: .14 }); p.rect(Math.round(HX(-1.2)), Math.round(HY(5.6)), 3, 1, G.shade(o.lip || '#a85a50', .9)); } else { p.ell(HX(2.6), HY(6.5), 5.6, 5.4, b, { rim: .14, clip: (x, y) => y > HY(3.5) || x < HX(1.5) }); p.ell(HX(4.2), HY(10), 3.6, 3, b, { rim: .14 }); } }
-      if (o.beard === 'mustache' && dir !== 1) { const b = R(o.beardColor || o.hair, 5); if (!side) p.poly([[HX(-3.4), HY(4.6)], [HX(3.4), HY(4.6)], [HX(3), HY(6)], [HX(0), HY(5.2)], [HX(-3), HY(6)]], b, { v: .5 }); else p.poly([[HX(4.5), HY(4.4)], [HX(8), HY(4.6)], [HX(7.5), HY(6)], [HX(4.5), HY(5.8)]], b, { v: .5 }); }
-      // Hüte
-      if (o.hat === 'bowler') { const hc2 = R(o.hatColor || '#2a2420', 6); p.ell(HX(side ? -.5 : 0), HY(-5.2), rx + 3.4, 2.4, hc2, { flat: true, rim: .15 }); p.ell(HX(side ? -.5 : 0), HY(-8.5), rx - .6, ry - 3.2, hc2, { clip: (x, y) => y < HY(-5.5), rim: .15, spec: .7 }); p.rect(Math.round(HX(-6.4)), Math.round(HY(-6.6)), Math.round(12.8 * hs), 1, G.shade(o.band || '#5a2a2a', 1)); }
-      if (o.hat === 'kepi') { const hc2 = R(o.hatColor || '#2a3450', 6); p.ell(HX(side ? -.3 : 0), HY(-6.5), rx - .2, 4.4, hc2, { clip: (x, y) => y < HY(-3.6), rim: .15 }); p.rect(Math.round(HX(side ? -7 : -7.2)), Math.round(HY(-5)), Math.round(14.4 * hs), 2, G.shade(o.band || '#b83030', 1)); if (dir === 0) p.ell(HX(0), HY(-3.2), rx - 1, 1.6, R('#1a1a20', 4), { flat: true }); if (side) p.poly([[HX(4), HY(-3.8)], [HX(10), HY(-3)], [HX(9.5), HY(-2.2)], [HX(4), HY(-2.6)]], R('#1a1a20', 4), { v: .4 }); }
-      if (o.hat === 'cap') { const hc2 = R(o.hatColor || '#5a5040', 6); p.ell(HX(side ? -.5 : 0), HY(-5), rx + 1.4, ry - 3.6, hc2, { clip: (x, y) => y < HY(-3.6), rim: .15 }); if (dir === 0) p.ell(HX(0), HY(-3.4), rx - .4, 1.8, R(G.dk(o.hatColor || '#5a5040', .7), 4), { flat: true }); if (side) p.poly([[HX(3), HY(-4.4)], [HX(10.5), HY(-3.6)], [HX(9.5), HY(-2.4)], [HX(3), HY(-3)]], hc2, { v: .3 }); }
-      // Streublumen auf dem Kopftuch
-      function flowers(cx, cy, a, b) { const sc = G.hex(o.scarf), on = (x, y) => { const c = p.get(x, y); return c && c[0] - c[1] > (sc[0] - sc[1]) * .35 && c[1] < sc[1] * 2.1; }; for (let i = 0; i < 9; i++) { const q = i * 2.4, d = Math.sqrt((i + .4) / 9), x = Math.round(cx + Math.cos(q) * d * a), y = Math.round(cy + Math.sin(q) * d * b); if (!on(x, y)) continue; p.set(x, y, [244, 206, 110]); for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if ((i + u + v) % 2 && on(x + u, y + v)) p.set(x + u, y + v, [250, 236, 216]); } }
+      const hx = Math.round(20 + (o.hx || 0) * (side ? 1 : 0)), hy = Math.round(Y(-56 + (o.hy || 0))), hc = R(o.hatColor || '#444', 8), hr = R(o.hair, 7, .8);
+      if (dir === 0) { p.rect(hx - 2, hy + 9, 5, 5, (i, j) => sk[j < hy + 12 ? 1 : i < hx ? 3 : 2]); face(p, FRONT, hx - 4, hy, o); if (!woman) { for (const s of [0, 8]) { p.set(hx - 4 + s, hy + 1, hr[2]); p.set(hx - 4 + s, hy + 2, hr[s ? 1 : 3]); } p.set(hx - 5, hy + 3, sk[4]); p.set(hx - 5, hy + 4, sk[3]); p.set(hx + 5, hy + 3, sk[2]); p.set(hx + 5, hy + 4, sk[1]); } }
+      else if (side) { p.rect(hx - 3, hy + 9, 5, 5, (i, j) => sk[j < hy + 12 ? 1 : 2]); face(p, SIDE, hx - 5, hy, o); }
+      else { p.rect(hx - 2, hy + 8, 5, 6, (i, j) => sk[i < hx ? 3 : 2]); p.ell(hx + .5, hy + 4.4, 5, 5.8, hr, { dith: .2, amb: .3, clip: (x, y) => y < hy + 9 }); for (let i = -3; i < 4; i += 2) p.set(hx + i, hy + 8, hr[1]); p.set(hx - 5, hy + 4, sk[4]); p.set(hx + 5, hy + 4, sk[2]); }
+      if (o.bald) { const sh = side ? (x, y) => x < hx + 1 : () => true; for (let y = hy - 1; y < hy + 3; y++) for (let x = hx - 5; x < hx + 6; x++) { const u = (x + (side ? .5 : 0) - hx) / 5.4, v = (y - hy - 3) / 4.6; if (u * u + v * v > 1 || y > hy + (dir === 1 ? 3 : 1)) continue; p.set(x, y, sk[Math.max(1, Math.min(6, Math.round(4.6 - u * 2.2 - v * .8)))]); } if (dir === 1) p.ell(hx + .5, hy + 5, 5.2, 4.4, hr, { dith: .2, amb: .3, clip: (x, y) => y > hy + 2 && y < hy + 8 }); else if (side) { for (const [i, j, c] of [[-5, 2, 4], [-4, 2, 5], [-3, 2, 4], [-5, 3, 4], [-4, 3, 5], [-3, 3, 3], [-5, 4, 3], [-4, 4, 4], [-4, 5, 2], [-3, 4, 2]]) p.set(hx + i, hy + j, hr[c]); } else for (const s of [-5, 5]) for (let j = 1; j < 5; j++) p.set(hx + s, hy + j, hr[s < 0 ? 5 : 3]); }
+      if (o.beard === 'full' && dir !== 1) { const b = R(o.beardColor, 7, .86); p.pid++; const L = o.beardL || 13; for (let y = hy + 6; y < hy + L; y++) for (let x = hx - 6; x < hx + 6; x++) { const j = y - hy, e = side ? x - hx - 1 : x - hx, w = side ? (j < 7 ? 3.4 : j < 11 ? 4 : 4 - (j - 10) * .9) : j < 7 ? 3 : j < 10 ? 4.4 : 4.4 - (j - 9) * .75; if (Math.abs(e) > w || (j === 6 && Math.abs(e) < 1 && !side)) continue; p.set(x, y, j === 8 && Math.abs(e - (side ? 2 : 0)) < 1.5 ? G.mixc(o.lip || '#9a5a50', b[1]) : p.rv(b, .6 - e * .06 * lg - (j - 6) * .03 + (((x * 3 + y) % 4) === 0 ? -.14 : 0), x, y, .2)); } if (!side) for (const s of [-4, 4]) { p.set(hx + s, hy + 5, b[3]); p.set(hx + s, hy + 6, b[3]); } else for (let j = 4; j < 8; j++) p.set(hx - 1, hy + j, b[3]); }
+      if (o.glasses && dir !== 1) { const m = [176, 148, 92]; if (!side) { for (const [i, j] of [[-3, 4], [-1, 4], [1, 4], [3, 4], [0, 3]]) p.set(hx + i, hy + j, m); } else for (const [i, j] of [[1, 4], [3, 4]]) p.set(hx + i, hy + j, m); }
+      if (o.beard === 'mustache' && dir !== 1) { const b = R(o.beardColor, 6); if (!side) { for (const [i, j, c] of [[-3, 7, 3], [-2, 6, 4], [-1, 6, 4], [0, 6, 2], [1, 6, 3], [2, 6, 2], [3, 7, 1], [-2, 7, 3], [-1, 7, 2], [0, 7, 1], [1, 7, 2], [2, 7, 1], [-3, 8, 2], [3, 8, 1]]) p.set(hx + i, hy + j, b[c]); } else for (const [i, j, c] of [[0, 7, 2], [1, 6, 3], [2, 6, 4], [3, 6, 4], [1, 7, 2], [2, 7, 3], [3, 7, 2], [0, 8, 1]]) p.set(hx + i, hy + j, b[c]); }
+      if (o.hat === 'bowler') { const k = side ? -.5 : .5; p.poly([[hx + k - 5, hy], [hx + k - 5, hy - 3], [hx + k - 3.4, hy - 5.6], [hx + k + 3, hy - 5.6], [hx + k + 4.8, hy - 3], [hx + k + 5, hy]], hc, { dith: .2, sh: (x, y, u, t) => .56 - u * lg * .22 - t * .12 + (u * lg < -.2 && u * lg > -.7 && t < .4 ? .14 : 0) }); p.rect(Math.round(hx + k - 5), hy - 1, 10, 1, (i) => G.shade(o.band, i < hx ? 1 : .7)); p.rect(Math.round(hx + k - 7), hy, 15, 1, (i) => hc[(i - hx) * lg < 2 ? 5 : 3]); p.rect(Math.round(hx + k - 6), hy + 1, 13, 1, hc[1]); p.set(hx + k - 8, hy - 1, hc[5]); p.set(hx + k + 8, hy - 1, hc[2]); if (dir !== 1) for (let i = -4; i < 5; i++) { const c = p.get(hx + i, hy + 2); if (c) p.set(hx + i, hy + 2, G.shade(c, .78)); } }
+      if (o.hat === 'cap') { const k = side ? -.5 : .5; cloth(p, [[hx + k - 5.4, hy + 1], [hx + k - 6.2, hy - 1], [hx + k - 4.4, hy - 3.8], [hx + k, hy - 4.8], [hx + k + 4.8, hy - 3.6], [hx + k + 6.2, hy - .6], [hx + k + 5.2, hy + 1]], hc, { b: .58, tex: .1, folds: [[hx + 1, hy - 4, hx + 3, hy, .1, 1.4]] }); p.rect(Math.round(hx + k) - 1, hy - 5, 2, 1, hc[5]); if (dir === 0) { p.rect(hx - 4, hy + 1, 9, 1, hc[2]); p.rect(hx - 3, hy + 2, 7, 1, hc[1]); } if (side) { p.rect(hx + 1, hy + 1, 7, 1, hc[3]); p.rect(hx + 3, hy + 2, 5, 1, hc[1]); } }
+      if (o.hat === 'kepi') { const k = side ? -.5 : .5; cloth(p, [[hx + k - 5, hy + 1], [hx + k - 5.4, hy - 4], [hx + k - 4, hy - 5.4], [hx + k + 4, hy - 5.4], [hx + k + 5.4, hy - 4], [hx + k + 5, hy + 1]], hc, { b: .56, k: .2 }); p.rect(Math.round(hx + k - 5), hy - 1, 10, 2, (i, j) => G.shade(o.band, (i - hx) * lg < 1 ? 1 : .72)); p.rect(Math.round(hx + k - 4), hy - 5, 8, 1, hc[6]); if (dir === 0) { p.set(hx, hy - 3, [214, 176, 92]); p.set(hx + 1, hy - 3, [160, 120, 62]); p.rect(hx - 4, hy + 1, 9, 1, [58, 50, 58]); p.rect(hx - 3, hy + 2, 7, 1, [28, 22, 30]); } if (side) { p.rect(hx + 2, hy + 1, 6, 1, [58, 50, 58]); p.rect(hx + 3, hy + 2, 5, 1, [28, 22, 30]); } }
+      if (woman) { const sc = R(o.scarf, 8, .86), dots = a => { for (const [i, j] of a) if (p.a(hx + i, hy + j)) { p.set(hx + i, hy + j, [226, 190, 120]); p.set(hx + i + 1, hy + j + 1, sc[1]); } };
+        if (dir === 0) { const inF = (x, y) => ((x - hx) / 4.4) ** 2 + ((y - hy - 5) / 5.6) ** 2 < 1 && y > hy + 1; p.pid++; for (let y = hy - 3; y < hy + 16; y++) { const j = y - hy, w = j < 4 ? 6.4 * Math.sqrt(Math.max(0, 1 - ((4 - j) / 7.4) ** 2)) : j < 10 ? 6.4 + (j - 4) * .06 : 6.8 - (j - 10) * 1.15; for (let x = Math.ceil(hx - w); x <= hx + w; x++) { if (inF(x, y)) continue; const u = (x - hx) / 7; p.set(x, y, p.rv(sc, .54 - u * .24 - (j > 9 ? .08 : 0) + ((Math.round(x - hx + (j - 6) * .6 * Math.sign(x - hx)) % 4 === 0 && j > 3) ? -.14 : 0) + (j < -1 ? .06 : 0), x, y, .2)); } } for (let i = -3; i < 4; i++) p.set(hx + i, hy + 2 - (Math.abs(i) < 3 ? 1 : 0) + 1, hr[Math.abs(i) < 2 ? 3 : 2]); p.rect(hx - 1, hy + 12, 3, 2, (i, j) => sc[i < hx ? 6 : 3]); p.line(hx - 1, hy + 14, hx - 3, hy + 18, sc[4]); p.line(hx, hy + 14, hx - 2, hy + 18, sc[5]); p.line(hx + 1, hy + 14, hx + 3, hy + 17, sc[2]); dots([[-4, -1], [0, -2], [4, 0], [-5, 5], [6, 5], [-4, 10], [4, 10]]); }
+        else if (side) { p.pid++; cloth(p, [[hx - 7, hy + 3], [hx - 6, hy - 1], [hx - 2, hy - 3.6], [hx + 1.6, hy - 2.6], [hx + 3, hy + 1], [hx + .5, hy + 4], [hx, hy + 9], [hx + 2.4, hy + 11.6], [hx - 1, hy + 14], [hx - 7, hy + 16], [hx - 9, hy + 11]], sc, { b: .55, folds: [[hx - 3, hy + 2, hx - 6, hy + 14, .13, 1.6], [hx - 1, hy + 5, hx - 2, hy + 13, .1, 1.2]] }); p.line(hx + 1, hy + 12, hx + 3, hy + 15, sc[3]); dots([[-4, 0], [-1, -2], [-6, 6], [-3, 9], [-6, 13], [0, 2]]); }
+        else { cloth(p, [[hx - 6, hy + 4], [hx - 4.6, hy - 1.4], [hx + .5, hy - 3.4], [hx + 5.4, hy - 1.4], [hx + 7, hy + 4], [hx + 7.6, hy + 10], [hx + .5, hy + 20], [hx - 6.8, hy + 10]], sc, { b: .54, folds: [[hx - 2, hy + 5, hx - .5, hy + 17, .12, 1.6], [hx + 3, hy + 4, hx + 1.6, hy + 14, .12, 1.4]] }); dots([[-3, 0], [2, -1], [-4, 6], [1, 5], [4, 8], [-2, 11], [1, 15]]); } }
     };
-
-    // Reihenfolge je Richtung
-    const swing = walk ? Math.sin(ph) : 0, aw = (o.small ? 8 : 9) + wide;
-    if (dir === 0 || dir === 1) {
-      const fl = dir === 0 ? 1 : -1;
-      if (o.hairStyle === 'braids' && dir === 0) { } // vorne gezeichnet
-      if (o.tails && dir === 1) torsoTails();
-      leg(-3.6, -3.8, lA, true); leg(3.6, 3.8, lB, true);
-      if (isDress) skirt();
-      torso();
-      arm(-aw + .5, -aw - .4, -22.5 + swing * 1.6 * fl, true); arm(aw - .5, aw + .4, -22.5 - swing * 1.6 * fl, true);
-      head();
-    } else {
-      arm(-1, -1 + swing * -4, -22.8, false);
-      leg(0, xB, lB, false); leg(0, xA, lA, true);
-      if (isDress) skirt();
-      torso();
-      head();
-      arm(.5, .5 + swing * 4, -22.5, true);
+    /* Kleidung */
+    const vee = () => { const sh = R(o.shirt, 6), v = R(o.vest, 7); p.poly(P([[-3, -44], [3.2, -44], [2.6, -31], [-2.4, -31]]), v, { dith: .1, sh: (x, y, u) => .5 - u * .16 }); p.poly(P([[-2.4, -44.4], [2.6, -44.4], [.2, -37.5]]), sh, { v: .8, dith: 0 }); if (o.bowtie) { for (const i of [-2, -1, 1, 2]) p.set(20 + i, Y(-43), G.shade(o.bowtie, 1.2)); p.set(20, Y(-43), G.shade(o.bowtie, .8)); } else if (o.tie) { p.rect(20, Math.round(Y(-43)), 1, 7, (i, j) => G.shade(o.tie, j < Y(-41) ? 1.15 : .85)); p.set(19, Y(-43), G.shade(o.tie, 1.1)); p.set(21, Y(-43), G.shade(o.tie, .7)); } if (o.chain) for (const [i, j] of [[1, -34], [2, -33], [3, -34]]) p.set(20 + i, Y(j), [222, 184, 96]); for (let k = 0; k < 2; k++) p.set(20, Y(-35 + k * 3), [204, 168, 96]); };
+    const swA = sw * 4;
+    if (woman) {
+      const dr = R(o.dress, 8), bo = R(o.bodice, 7), ap = R(o.apron, 8, .8);
+      const hem = sw * 1.2;
+      if (dir < 2) {
+        for (const s of [-1, 1]) footF(s * 3.4, Math.max(0, s * sw) * 1.6);
+        cloth(p, P([[-6, -27], [6.4, -27], [9.6, -17], [11 + hem, -3], [6, -2], [-6, -2], [-10.6 + hem, -3], [-9.2, -17]]), dr, { b: .5, folds: FL([[-3, -25, -7 + hem, -3, .16, 2], [-1, -24, -2 + hem, -2, .14, 1.8], [2, -25, 3.4 + hem, -2, .14, 2], [4.6, -24, 8 + hem, -3, .14, 1.8]]) });
+        cloth(p, P([[-6.4, -41], [6.8, -41], [8, -37], [6.4, -26.4], [-6, -26.4], [-7.6, -37]]), bo, { b: .48 });
+        if (dir === 0) { cloth(p, P([[-4.4, -28], [4.8, -28], [6.6 + hem, -7], [-6.2 + hem, -7]]), ap, { b: .66, k: .1, folds: FL([[-1.6, -27, -3 + hem, -8, .14, 1.4], [2, -26, 3 + hem, -8, .16, 1.6]]) }); p.rect(Math.round(X(-5)), Math.round(Y(-28)), 11, 1, ap[3]); for (let i = -6; i < 7; i += 2) p.set(X(i + hem), Y(-8), [150, 52, 50]); }
+        else { p.rect(Math.round(X(-6)), Math.round(Y(-28)), 12, 1, ap[5]); p.poly(P([[-2, -28], [.4, -28], [-1, -19]]), ap, { v: .6 }); p.poly(P([[.2, -28], [2.6, -28], [2.4, -20]]), ap, { v: .45 }); }
+        const a = dir === 0 ? [[-1, -8.6, -33, -2, -28], [1, 8.9, -33, 2.2, -28]] : [[-1, -8.8, -33, -6, -27], [1, 9, -33, 6.4, -27]];
+        for (const [s, ex, ey, wx, wy] of a) { const k = walk ? s * sw * .8 : 0; limb(p, X(s * 6.6 + .2), Y(-38), X(ex), Y(ey), 2.9, 2.7, sleeve, { b: s < 0 ? .66 : .52 }); if (dir === 0) limb(p, X(ex), Y(ey), X(wx), Y(wy + k), 2.5, 1.7, sleeve, { b: s < 0 ? .62 : .5, crease: .2 }); }
+        if (dir === 0) { p.rect(18, Math.round(Y(-29.5)), 6, 4, (i, j) => sk[i < 20 ? 4 : i === 21 ? 1 : 3]); p.rect(19, Math.round(Y(-26.5)), 4, 1, sk[2]); }
+      } else {
+        for (const s of [-1, 1]) { const fx = s * sw * 4, l = Math.max(0, s * cw) * (walk ? 1.4 : 0); p.rect(Math.round(X(fx - 2)), FOOT - 3 - l | 0, 6, 3, (i, j) => shoe[j < FOOT - 2 - l ? 4 : 2]); }
+        cloth(p, P([[-5.4, -27], [4.6, -27], [7, -16], [8.6 + hem, -3], [2, -2], [-8.4 + hem, -2.6], [-7.6, -17]]), dr, { b: .5, folds: FL([[-3, -25, -5.4 + hem, -3, .16, 2], [0, -24, 0 + hem, -2, .14, 1.8]]) });
+        cloth(p, P([[2.6, -28], [4.8, -28], [7.2, -16], [8.4 + hem, -7], [4 + hem, -6.4], [3, -17]]), ap, { b: .66, k: .1, folds: FL([[4, -26, 5.8 + hem, -7, .14, 1.4]]) });
+        cloth(p, P([[-4, -41], [3, -41.5], [5.6, -36], [4.6, -26.6], [-5, -26.6], [-7, -34]]), bo, { b: .48 }); p.rect(Math.round(X(-5)), Math.round(Y(-28)), 10, 1, ap[4]);
+        limb(p, X(-1), Y(-38), X(-2), Y(-31), 3, 2.7, sleeve, { b: .62 }); limb(p, X(-2), Y(-31), X(4.4), Y(-28 + sw * .6), 2.5, 1.7, sleeve, { b: .6, crease: .2 }); hand(6.4, -29.5 + sw * .6);
+      }
+      head(); p.inner(.9).outline(.28, [18, 10, 24]); let c = p.canvas(); return dir === 3 ? G.flipX(c) : c;
     }
-    function torsoTails() { }
-    p.inner(.86).outline(.3);
-    let c = p.canvas(); if (dir === 3) c = G.flipX(c); return c;
+    const hm = sit ? -10 : -(o.long || 16), rig = o.behind && !sit, collar = R(o.collarC || G.dk(o.coat, .62), 7), BR = [222, 180, 92], BD = [140, 100, 52], jerkin = o.jerkin, uni = o.uniform;
+    const hemS = () => { const sh = R(o.shirt, 8, .8); if (!side) cloth(p, P([[-6.4, -26.5], [6.8, -26.5], [7.6, hm + 4], [-7.2, hm + 4]]), sh, { b: .58, folds: FL([[-2, -26, -3, hm + 4, .14, 1.6], [3, -26, 4, hm + 4, .14, 1.6]]) }); else cloth(p, P([[-5, -26.5], [5, -26.5], [6, hm + 4], [-6, hm + 4]]), sh, { b: .58, folds: FL([[0, -26, -1, hm + 4, .14, 1.6]]) }); };
+    const arms = back => { for (const s of [-1, 1]) { const k = walk ? s * sw * (back ? 1 : -1) * 1.8 : 0, a = wd * .8; if (sit && !back) { arm(s * (7.4 + a), s * (9.2 + a), -31.5, s * 5.6, -27.4, s < 0 ? .6 : .48); hand(s * 4.8, -27.8); } else if (sit) arm(s * (7.4 + a), s * (9 + a), -31.5, s * 7.6, -27.4, s < 0 ? .58 : .48); else if (rig && !walk) { if (!back) arm(s * 7.6, s * 10.2, -32, s * 6.8, -26.5, s < 0 ? .58 : .46); else arm(s * 7.6, s * 10, -32, s * 2.4, -26, s < 0 ? .58 : .48); } else { arm(s * (7.4 + a), s * (9 + a), -32, s * (8.6 + a), -25 + k, s < 0 ? .58 : .46); hand(s * (8.6 + a), -24 + k); } } if (rig && !walk && back) p.rect(18, Math.round(Y(-27)), 5, 3, (i, j) => sk[i < 21 ? 4 : 2]); };
+    if (!side) {
+      const back = dir === 1, behind = rig && !walk; if (!sit) legsF(); else if (!back) shins();
+      if (behind && !back) arms(false);
+      if (jerkin) hemS();
+      const h2 = jerkin ? (sit ? -27 : -25) : hm, by0 = sit ? -28 : -26, fl = jerkin ? 7 : 9.1, sw2 = jerkin ? 0 : sw * .8; cloth(p, P([[-3.2, -44], [3.6, -44], [7.6 + wd * .6, -42], [8.4 + wd, -37], [6.7 + wd * 1.7, -30], [fl + wd + sw2, h2], [-fl + .4 - wd + sw2, h2], [-6.3 - wd * 1.7, -30], [-8 - wd, -37], [-7.2 - wd * .6, -42]]), coat, { b: .55, tex: o.tweed || 0, folds: FL([[-4.6, -30, -6 + sw2, h2, .13, 1.8], [4, -30, 5.4 + sw2, h2, .13, 2], [-6, -38, -3.4, -31, .08, 1.4], [6, -38, 4, -31, .08, 1.4]]) });
+      if (!back) {
+        if (uni) { p.poly(P([[-3.6, -45.4], [4, -45.4], [3.8, -42.6], [-3.4, -42.6]]), collar, { v: .5, dith: 0 }); p.rect(17, Math.round(Y(-45)), 2, 2, G.shade(o.band, 1)); p.rect(22, Math.round(Y(-45)), 2, 2, G.shade(o.band, .8)); for (const bx of uni === 2 ? [17, 23] : [20]) for (let k = 0; k < 4; k++) { p.set(bx, Y(-41 + k * 3.4), BR); p.set(bx, Y(-41 + k * 3.4) + 1, BD); } p.line(20, Y(-28), 20 + sw2, Y(hm + .6), coat[1]); if (uni === 2) p.line(20, Y(-42), 20, Y(-29), coat[2]); if (o.bag) { p.line(14, Y(-41), 26, Y(-27), R('#6a4028', 6)[3]); p.line(14, Y(-40), 26, Y(-26), R('#6a4028', 6)[1]); if (!sit) { const by = Math.round(Y(-25)); p.rect(24, by, 6, 6, (i, j) => R('#7a4a2e', 6)[j === by ? 5 : j === by + 2 ? 1 : i < 26 ? 4 : 2]); p.set(27, by + 2, BR); } } }
+        else {
+          vee(); if (jerkin) { p.poly(P([[-2.2, -44], [2.6, -44], [2, h2], [-1.6, h2]]), R(o.shirt, 7, .8), { dith: .1, sh: (x, y, u) => .72 - u * .12 }); p.poly(P([[-1.4, -45], [1.8, -45], [.2, -39.5]]), sk, { v: .42, dith: 0 }); for (let y = -39; y < -26; y += 3) { p.set(20, Y(y), G.shade(o.trim || '#a03c38', 1)); p.set(21, Y(y + 1), G.shade(o.trim || '#a03c38', .8)); } if (o.fur) { const fr = R(o.fur, 6); for (let y = -44; y < -25; y++) { p.set(17, Y(y), fr[(y & 1) ? 5 : 4]); p.set(23, Y(y), fr[(y & 1) ? 3 : 2]); } for (let x = -7; x < 8; x++) p.set(20 + x, Y(by0) + 2, fr[x < 0 ? 4 : 2]); } p.rect(14, Math.round(Y(by0)), 13, 2, (i, j) => G.shade(o.belt || '#6a3a28', i < 19 ? 1.1 : .8)); }
+          else { p.poly(P([[-3.4, -44.2], [-1.6, -44], [-.4, -34], [-.2, -31], [-4, -37]]), collar, { v: .56, dith: 0 }); p.poly(P([[3.8, -44.2], [2, -44], [.9, -34], [.7, -31], [4.4, -37]]), collar, { v: .36, dith: 0 });
+            if (!sit) { p.line(20, Y(-31), 20 + sw2, Y(hm + .6), coat[1]); p.line(19, Y(-30), 19 + sw2, Y(hm + .6), coat[5]); for (let k = 0; k < 3; k++) p.set(22, Y(-29 + k * 4), collar[1]); for (const s of [-1, 1]) { const x = s < 0 ? 14 : 23; p.rect(x, Math.round(Y(-24)), 4, 1, coat[1]); p.rect(x, Math.round(Y(-25)), 4, 1, coat[s < 0 ? 6 : 4]); } } }
+        }
+        if (sit) lap();
+      } else { p.poly(P([[-3.6, -44.6], [4, -44.6], [5, -42.4], [.2, -41.4], [-4.6, -42.4]]), jerkin ? coat : collar, { v: .5, dith: 0 }); p.line(20, Y(-41), 20, Y(-30), coat[2]); if (!jerkin) { p.rect(16, Math.round(Y(-30)), 9, 1, coat[2]); p.rect(16, Math.round(Y(-31)), 9, 1, coat[6]); p.set(17, Y(-30), uni ? BR : collar[1]); p.set(23, Y(-30), uni ? BR : collar[1]); if (!sit) p.line(20, Y(-26), 20 + sw2, Y(hm + .6), coat[1]); } else { p.rect(14, Math.round(Y(by0)), 13, 2, (i) => G.shade(o.belt || '#6a3a28', i < 19 ? 1.1 : .8)); if (o.fur) for (let x = -7; x < 8; x++) p.set(20 + x, Y(by0) + 2, R(o.fur, 6)[x < 0 ? 4 : 2]); } }
+      if (!(behind && !back)) arms(back);
+    } else {
+      const behind = rig && !walk, st = o.stoop || 0; if (!behind && !sit) { arm(st * .4, 0 - swA * .5, -32, 1.4 - swA, -25, .36); hand(1.4 - swA, -24); }
+      if (sit) { legSit(false); legSit(true); } else { legS(-1, false); legS(1, true); }
+      if (jerkin && !sit) hemS();
+      const h2 = jerkin ? -25 : hm, fl = jerkin ? 5.2 : 6.8, sw2 = jerkin ? 0 : sw * .8; cloth(p, P(sit && !jerkin ? [[-3.4, -44], [2.4, -44], [4.8, -40], [5.6 + wd, -36], [5 + wd * 2, -29], [2.6, -17], [-.6, -12], [-2, -9], [-6.6, -9], [-5.2, -30], [-6, -37], [-5.2, -42]] : sit ? [[-3.4 + st, -44], [2.4 + st, -44], [4.8 + st, -40], [5.6, -36], [5, -27], [4.6, -15], [-5.6, -14], [-5.2, -30], [-6, -37], [-5.2 + st * .4, -42]] : [[-3.4 + st, -44], [2.4 + st, -44], [4.8 + st * .8, -40], [5.6 + wd + st * .4, -36], [4.8 + wd * 2, -30], [fl + wd + Math.abs(sw2) * 1.4, h2], [-fl - Math.abs(sw2) * 1.2, h2], [-5, -30], [-6 - st * .4, -37], [-5.2 + st * .4, -42]]), coat, { b: .55, tex: o.tweed || 0, folds: FL([[-2, -30, -4, h2, .14, 1.8], [2.6, -29, 3.6, h2, .12, 1.8]]) });
+      if (uni) { p.poly(P([[-2.6, -45.4], [3, -45.4], [3.4, -42.8], [-2.8, -42.8]]), collar, { v: .5, dith: 0 }); p.rect(21, Math.round(Y(-45)), 2, 2, G.shade(o.band, .9)); for (let k = 0; k < 4; k++) p.set(X(4 + (k ? 1 : 0)), Y(-41 + k * 3.4), BR); if (o.bag && !sit) { p.line(18, Y(-43), 24, Y(-30), R('#6a4028', 6)[2]); } }
+      else if (jerkin) { if (o.fur) { const fr = R(o.fur, 6); for (let y = -43; y < -26; y++) p.set(X(4.6 + st * .5), Y(y), fr[(y & 1) ? 4 : 3]); for (let x = -5; x < 6; x++) p.set(20 + x, Y(sit ? -27 : -25), fr[3]); } if (!sit) p.rect(15, Math.round(Y(-26)), 11, 2, (i) => G.shade(o.belt || '#6a3a28', i < 20 ? 1.1 : .8)); }
+      else { p.poly(P([[.6, -45], [3, -44.4], [4.6, -36], [3.6, -36], [1, -41]]), collar, { v: .46, dith: 0 }); p.rect(Math.round(X(.6)), Math.round(Y(-45)), 2, 2, R(o.shirt, 6)[3]); if (!sit) p.rect(Math.round(X(.6)), Math.round(Y(-23)), 4, 1, coat[1]); }
+      if (sit) { arm(-.6 + st * .4, -1.4, -31.5, 4.4, -28.4, .6); hand(5.8, -29); }
+      else if (behind) { limb(p, X(-1), Y(-40), X(-4.4), Y(-32), 2.8, 2.4, sleeve, { b: .6 }); limb(p, X(-4.4), Y(-32), X(-6), Y(-27), 2.3, 1.9, sleeve, { b: .56, crease: .1 }); hand(-6.4, -27); } else { arm(-.6 + st * .4, -1.2 + swA * .5, -32, .6 + swA, -24.8, .6); hand(.8 + swA, -24); }
+      if (o.bag && !sit) { const by = Math.round(Y(-25)); p.rect(21, by, 5, 6, (i, j) => R('#7a4a2e', 6)[j === by ? 5 : j === by + 2 ? 1 : i < 23 ? 4 : 2]); }
+    }
+    head(); p.inner(.9).outline(.28, [18, 10, 24]); const c = p.canvas(); return dir === 3 ? G.flipX(c) : c;
   }
+
   G.charSheet = (o, opt = {}) => {
-    const [c, x] = G.cv(FW * COLS, FH * 4);
-    for (let d = 0; d < 4; d++) for (let f = 0; f < COLS; f++) x.drawImage(draw(o, d === 3 ? 3 : d, f, opt.sit), f * FW, d * FH);
+    o = Object.assign({ skin: '#c89470', hair: '#4a3828', eyes: '#5a5a4a', coat: '#555555', legs: '#3a3638', shoes: '#2e221e', shirt: '#d8d0bc', vest: '#5a4a3a', hatColor: '#3a3438', band: '#3a3438' }, o); o.beardColor = o.beardColor || o.hair; const [c, x] = G.cv(FW * COLS, FH * 4);
+    for (let d = 0; d < 4; d++) for (let f = 0; f < COLS; f++) x.drawImage(draw(o, d, f, opt.sit), f * FW, d * FH);
     return c;
   };
   // Katze (Mourek): 4 Laufbilder + Sitzen, nach rechts; links gespiegelt
@@ -183,17 +142,16 @@
     }
     return c;
   };
-  // Wien, Bahn und Turzany
+  // Wien, Bahn und Turzany. long: Saumhöhe, hy/hx/stoop: Kopfhaltung, behind: Hände im Rücken, jerkin: ärmellose Weste über dem Hemd
   G.CAST = {
-    player: { skin: '#f0bc94', hair: '#6a4024', eyes: '#5a7a3a', coat: '#8a5e3a', legs: '#5e4632', vest: '#c89a3e', tie: '#b8323a', shirt: '#f6f0e2', hat: 'bowler', hatColor: '#3a2e2a', band: '#a83a3a', shoes: '#3a2418' },
-    graf: { skin: '#eab08e', hair: '#e0dcd4', eyes: '#4a5a7a', hairStyle: 'bald', beard: 'mustache', beardColor: '#eeeae4', coat: '#26242e', legs: '#3a3a44', vest: '#6a6a74', chain: true, tails: true, shirt: '#faf6ee', bowtie: '#26242e', shoes: '#18141a', glasses: true },
-    wechsler: { skin: '#e8b090', hair: '#2a2220', eyes: '#5a4a32', beard: 'full', beardColor: '#3a2e28', hat: 'bowler', hatColor: '#1a1618', band: '#1a1618', coat: '#22222a', legs: '#2a2a30', vest: '#3a3440', shirt: '#f2ece0', tie: '#2a2430', shoes: '#16121a', chain: true },
-    ostrowski: { skin: '#dca484', hair: '#5a4a3a', eyes: '#6a6a5a', beard: 'mustache', beardColor: '#6a5a48', hat: 'cap', hatColor: '#3e4634', coat: '#4a5240', legs: '#2a2420', vest: '#6a5a3e', shirt: '#e8e2d2', tie: '#2a2a2a', shoes: '#1e1612' },
-    stationmaster: { skin: '#e8a888', hair: '#8a6a4a', eyes: '#4a5a6a', beard: 'mustache', beardColor: '#9a7a52', hat: 'kepi', hatColor: '#2a3050', band: '#b83030', coat: '#2e3656', legs: '#2a2e40', shirt: '#f0ece2', tie: '#1a1a22', chain: true, shoes: '#18141a', wide: true },
-    conductor: { skin: '#eab094', hair: '#3a2a20', eyes: '#4a4a3a', beard: 'mustache', hat: 'kepi', hatColor: '#3a3a44', band: '#c8a040', coat: '#3a3a48', legs: '#30303a', shirt: '#ece6da', tie: '#1a1a22', shoes: '#18141a' },
-    baeuerin: { skin: '#d89c7c', hair: '#8a8278', eyes: '#4a3a2a', hairStyle: 'scarf', scarf: '#a03a30', dress: '#4a3a4a', bodice: '#3a3036', apron: '#e8dcc0', sleeve: '#ece4d2', shoes: '#2a1e18', lip: '#9a5a50' },
-    dido: { skin: '#d49a7a', hair: '#ece8e0', eyes: '#5a6a6a', beard: 'full', beardColor: '#f0ece4', hat: 'bowler', hatColor: '#2a2420', band: '#7a2a2a', coat: '#8a6a44', sleeve: '#e8e0cc', rolled: true, legs: '#d8d0bc', vest: '#8a6a44', shirt: '#ece4d0', shoes: '#5a4030' },
-    vasyl: { skin: '#e2a47e', hair: '#c8a060', eyes: '#5a6a8a', hat: 'cap', hatColor: '#4a4234', coat: '#3a3228', sleeve: '#ece6d4', rolled: true, legs: '#cfc6b0', vest: '#3a3228', shirt: '#ece6d4', shoes: '#3a2a1e', small: true },
+    player: { skin: '#d8a684', hair: '#5a3c28', eyes: '#6a7a4a', coat: '#94694a', collarC: '#54382c', legs: '#4e453f', vest: '#8a7044', tie: '#8e2f34', shirt: '#e2dac8', hat: 'bowler', hatColor: '#40322e', band: '#7e3030', shoes: '#33241e', long: 16 },
+    graf: { skin: '#d2a184', hair: '#d8d2c6', eyes: '#5a6a80', bald: true, beard: 'mustache', beardColor: '#dcd6ca', glasses: true, coat: '#34303a', collarC: '#24202a', legs: '#4a4650', vest: '#6c6a74', chain: true, shirt: '#e6dfd0', bowtie: '#2a262e', shoes: '#221c22', long: 13, hy: 1, hx: 1, stoop: 1 },
+    wechsler: { skin: '#d2a080', hair: '#32282a', eyes: '#5e4c36', beard: 'full', beardColor: '#40332e', beardL: 15, hat: 'bowler', hatColor: '#26222a', band: '#39333c', coat: '#302d38', collarC: '#211e27', legs: '#33313a', vest: '#4a4252', shirt: '#ded6c6', tie: '#3a3240', chain: true, shoes: '#1e1a20', long: 9, wide: .8 },
+    ostrowski: { skin: '#c89470', hair: '#4e4034', eyes: '#76785c', beard: 'mustache', beardColor: '#5c4a3a', hat: 'cap', hatColor: '#4a5038', coat: '#565c42', collarC: '#3a4a34', legs: '#4a4238', boots: '#3a2a22', shoes: '#3a2a22', vest: '#6e5c40', shirt: '#d8d0bc', tie: '#33302e', long: 20, tweed: .1, hy: -1, behind: true },
+    stationmaster: { skin: '#d49c7c', hair: '#86684a', eyes: '#56646e', beard: 'mustache', beardColor: '#94765a', hat: 'kepi', hatColor: '#323a5a', band: '#a03a34', coat: '#3a4464', collarC: '#2a3048', legs: '#343850', shirt: '#ded6c6', uniform: 2, shoes: '#221c22', long: 20, wide: 1.6 },
+    conductor: { skin: '#d2a082', hair: '#40322a', eyes: '#56543e', beard: 'mustache', beardColor: '#4a3a30', hat: 'kepi', hatColor: '#42424c', band: '#b08e48', coat: '#474754', collarC: '#32323c', legs: '#3a3a44', shirt: '#ded6c6', uniform: 1, bag: true, shoes: '#221c22', long: 20 },
+    baeuerin: { skin: '#c08a68', hair: '#8a8478', eyes: '#5a4632', scarf: '#8e3a30', dress: '#544454', bodice: '#40343a', apron: '#d2c4a4', sleeve: '#d2c8b2', shoes: '#33261f', lip: '#8a5248', brow: '#6a6058', coat: '#40343a', legs: '#333333', hy: 4, hx: 1 },
+    dido: { skin: '#bd8c6c', hair: '#d8d2c4', eyes: '#66746e', beard: 'full', beardColor: '#dcd6c8', beardL: 16, hat: 'bowler', hatColor: '#3a302c', band: '#7a302e', coat: '#8c6a48', jerkin: true, fur: '#d6c6a4', trim: '#96403a', belt: '#5e3a2a', sleeve: '#d4cab4', shirt: '#d4cab4', legs: '#b9ae98', shoes: '#5a4232', long: 16, short: 2, hy: 3, hx: 3, stoop: 2.4 },
+    vasyl: { skin: '#cf9c76', hair: '#b08a58', eyes: '#60728c', hat: 'cap', hatColor: '#564c3e', coat: '#4c4034', jerkin: true, belt: '#8a3a32', sleeve: '#d8cfba', rolled: true, shirt: '#d8cfba', legs: '#a89c84', boots: '#46342a', shoes: '#46342a', long: 17, short: 3 },
   };
-
 })();

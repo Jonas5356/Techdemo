@@ -34,8 +34,9 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | --- | --- |
 | `js/core.js` | Farbrampen, Dithering und ein Pixel-Maler mit schattierten Grundformen |
 | `js/state.js` | Spielzustand, Merker, Tageszeiten, Gutachten, Wörterbuch, Speichern |
-| `js/chars.js` | Figuren (40×68 Pixel, 4 Richtungen, Lauf- und Atembilder, Sitzhaltung) und Besetzung |
-| `js/portraits.js` | Dialog-Porträts (64×72 Pixel) mit Sprech- und Blinzelbild |
+| `js/chars.js` | Figuren (40×68 Pixel, gut fünf Köpfe hoch, 4 Richtungen, Lauf- und Atembilder, Sitzhaltung, eigene Haltung je Figur) und Besetzung |
+| `js/portraits.js` | Dialog-Porträts (96×112 Pixel) mit Sprech- und Blinzelbild, entpackt aus `js/portraits_data.js` |
+| `js/portraits_data.js` | Fertig gemalte Porträts als Palette und Lauflängen, erzeugt mit `tools/portraits/bake.js` |
 | `js/art_room.js` | Böden, Wände, Teppiche, Wandschmuck |
 | `js/art_props.js` | Möbel und Requisiten in 3/4-Sicht |
 | `js/art_upstairs.js` | Aus der Ebersthal-Demo, als Bibliothek erhalten: Möbel und Spielzeug im Obergeschoss, Treppenschacht, Betten, Waschtisch, Schaukelpferd, Spielzeugeisenbahn |
@@ -51,5 +52,6 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/audio.js` | Synthetisierter Klang über Web Audio |
 | `tools/preview.html` | Vorschau aller Figuren-Sprites |
 | `tools/portraits.html` | Vorschau aller Porträts |
+| `tools/portraits/` | Malt die Porträts: `relief.js` (Gesichtszüge je Figur), `tusche.js` (gezeichneter Stil und Farben), `bake.js` (`node tools/portraits/bake.js [Figur …]`) |
 
-Alle Grafiken und Klänge werden beim Start im Code erzeugt; es gibt keine Bilddateien. Jeder Sprite lässt sich später durch eine eigene Grafik ersetzen.
+Alle Grafiken und Klänge entstehen im Code; es gibt keine Bilddateien. Nur die Porträts sind vorab gemalt, weil das einige Sekunden je Figur dauert. Jeder Sprite lässt sich später durch eine eigene Grafik ersetzen.
