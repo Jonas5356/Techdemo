@@ -51,7 +51,10 @@
   };
 
   /* ---------- Hlyboke ---------- */
-  const SITZEN = [{ if: 'nacht1', then: [{ ask: [['Eine Stunde sitzen bleiben', [{ pass: 60 }, [I, 'Die Schatten sind weitergewandert. Sonst hat sich nichts bewegt.']], true], ['Bis zum Abend bleiben', [{ pass: 'abend' }, [I, 'Hinter den Fenstern werden Lichter angezündet, eines nach dem anderen, von Osten nach Westen.']], true, S => S.clock < 1050 && S.clock >= 300], ['Warten, bis es Nacht ist', [{ pass: 'nacht' }, [I, 'Die Lichter gehen aus, alle zugleich. Auf jeder Schwelle brennt jetzt eine Kerze.']], true, S => S.time !== 'nacht'], ['Bis zum Morgen bleiben', [{ do: () => G.sleep() }, { sync: true }, { pass: 1 }, [I, 'Sie müssen eingeschlafen sein. Jemand hat Ihnen eine Decke über die Schultern gelegt.']], true, S => S.time === 'nacht'], ['Nur kurz rasten', [], true]] }] }];
+  // Bank zum Warten: Texte für eine Stunde, Abend, Nacht und Morgen
+  const warten = (t1, tA, tN, tM) => [{ if: 'nacht1', then: [{ ask: [['Eine Stunde sitzen bleiben', [{ pass: 60 }, [I, t1]], true], ['Bis zum Abend bleiben', [{ pass: 'abend' }, [I, tA]], true, S => S.clock < 1050 && S.clock >= 300], ['Warten, bis es Nacht ist', [{ pass: 'nacht' }, [I, tN]], true, S => S.time !== 'nacht'], ['Bis zum Morgen bleiben', [{ do: () => G.sleep() }, { sync: true }, { pass: 1 }, [I, tM]], true, S => S.time === 'nacht'], ['Nur kurz rasten', [], true]] }] }];
+  G.VAL = { spr, deko, forest, rows, warten };
+  const SITZEN = warten('Die Schatten sind weitergewandert. Sonst hat sich nichts bewegt.', 'Hinter den Fenstern werden Lichter angezündet, eines nach dem anderen, von Osten nach Westen.', 'Die Lichter gehen aus, alle zugleich. Auf jeder Schwelle brennt jetzt eine Kerze.', 'Sie müssen eingeschlafen sein. Jemand hat Ihnen eine Decke über die Schultern gelegt.');
   const ANKUNFT = [
     { walk: ['me', [[27.4, 13.6]]], speed: 1.6 }, { face: ['me', 3] }, { face: [OS, 3] }, [I, 'Das ganze Dorf steht auf dem Platz. Niemand hat gerufen, und niemand spricht.'],
     { walk: [HR, [[26.1, 13.6]]], speed: 1 }, { face: [HR, 2] }, [I, 'Ein alter Mann tritt vor. Er hat den Hut abgenommen und hält Ihnen auf einem bestickten Tuch ein Brot hin, darauf ein Häufchen Salz.'],
@@ -87,8 +90,7 @@
       { rect: [19.6, 29.5, 3.6, .5], map: true, if: 'nacht1', no: [[OS, 'Dort sind nur Äcker.']] }],
     onEnter: [[I, 'Unter Ihnen liegt Hlyboke. Strohdächer, eine Holzkirche, ein Bach. Auf den Hängen färbt sich der Wald.'], [OS, 'Hinunter zum Platz, Herr Hollerer. Man hat sich vorbereitet.']],
     triggers: [
-      { id: 'ankunft_dorf', if: '!nacht1', zone: [27.2, 9.6, 6.6, 7], steps: ANKUNFT },
-      { id: 'morgen_dorf', if: 'nacht1', idle: 1.2, steps: [{ if: S => S.room === 'dorf', then: [[OS, 'Guten Morgen, Herr Hollerer. Sie sehen müde aus.'], { do: (S, api) => api.toast('Sie können das Tal jetzt frei erkunden. K öffnet die Karte.') }] }] }],
+      { id: 'ankunft_dorf', if: '!nacht1', zone: [27.2, 9.6, 6.6, 7], steps: ANKUNFT }],
     obj: [
       // Nordseite
       { t: 'hut', x: 1.6, z: 9, w: 6, d: 2.4, seed: 1, door: 2.7, win: [.9, 4, 5.2], white: [3.4, 2.5], porch: [1.7, 1.9], smoke: 1, noGrass: true, castH: 60, say: 'Das Haus des Dorfältesten. Auf die Tür ist mit Kreide ein Kreuz gezeichnet, frisch, über den Resten vieler älterer.' },

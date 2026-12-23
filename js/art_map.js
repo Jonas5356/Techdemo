@@ -29,6 +29,7 @@
     k: { r: R('#5e4232', 8), surf: 'grass', tex: 'soil' },
     n: { r: R('#5e5a3c', 8), dry: R('#745a3e', 8, .8, .8), surf: 'grass', tex: 'needles' },
   };
+  MAT.y = { r: R('#565c62', 9, .9), surf: 'stone', tex: 'alt' }; // älteres Pflaster, siehe G.kyk in art_castle.js
   A.MAT = MAT;
 
   // geglättete Linie durch Punkte: liefert [x, z, Normale x, Normale z, Anteil 0..1]
@@ -66,7 +67,7 @@
     }
   };
   // Punkte im Wasser, auf denen später Glanzlichter treiben (dir: Fließrichtung je Abschnitt)
-  const flowPts = (room, K) => { const { W, H, d } = room, out = [], g = G.rng(41), s = (d.strokes || []).find(q => q.ch === 'w'); if (!s) return out; const c = curve(s.pts, .25); for (let k = 0; k < c.length * 1.3; k++) out.push({ i: g() * c.length, o: (g() - .5) * s.w * T * .62, s: .5 + g() * .8, l: 2 + g() * 4 | 0 }); return { c, pts: out, back: s.back || [2, 2] }; };
+  const flowPts = (room, K) => { const { W, H, d } = room, out = [], g = G.rng(41), s = (d.strokes || []).find(q => q.ch === 'w' && q.pts && !q.still); if (!s) return out; const c = curve(s.pts, .25); for (let k = 0; k < c.length * 1.3; k++) out.push({ i: g() * c.length, o: (g() - .5) * s.w * T * .62, s: .5 + g() * .8, l: 2 + g() * 4 | 0 }); return { c, pts: out, back: s.back || [2, 2] }; };
 
   A.mapGround = room => {
     const d = room.d, { W, H } = room, ox = room.sx(0), fy = room.sy(0), M = d.map, rows = M.length, cols = M[0].length, pad = d.mapPad || {};
@@ -117,6 +118,7 @@
           return p.rv(m.r, v, x, y, .55);
         }
         case 'soil': { const rw = mod(y - fy + Math.sin(x * .03) * 1.5, 9); return p.rv(m.r, .34 + Math.sin(rw / 9 * Math.PI) * .36 + (n - .5) * .3 + (h1 < .06 ? .2 : h1 > .93 ? -.15 : 0), x, y, .45); }
+        case 'alt': { const lo = fbm(x / 9, y / 8, 88); if (lo > .6) return p.rv(MAT.s.r, .5 + (n - .5) * .3 + (h1 < .14 ? .2 : 0), x, y, .5); return p.rv(m.r, G.kyk(x, y * 1.35) + (lo > .57 ? -.12 : 0), x, y, .4); }
         case 'needles': { const dry = fbm(x / 20, y / 16, 11); let v = .4 + (n - .5) * .5 + (h1 < .1 ? .2 : h1 > .9 ? -.2 : 0); if (fbm(x / 15, y / 11, 43) > .6) return p.rv(MAT.t.r, v + .05, x, y, .6); return p.rv(dry > .55 ? m.dry : m.r, v, x, y, .6); }
         case 'ballast': return p.rv(m.r, .32 + h1 * .42 + (n - .5) * .2 - (hash(x - 1, y - 1, 9) > .8 ? .12 : 0), x, y, .2);
         case 'gravel': { let v = .55 + (n - .5) * .3; if (h1 < .14) v += .2; else if (h1 > .86) v -= .2; return p.rv(m.r, v, x, y, .5); }

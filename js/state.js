@@ -7,7 +7,7 @@
   G.flag = k => !!G.S.flags[k];
   G.set = (k, v = true) => { G.S.flags[k] = v; };
   G.newGame = () => { G.S = fresh(); };
-  G.save = () => { try { localStorage.setItem(KEY, JSON.stringify(G.S)); } catch (e) { /* privater Modus */ } };
+  G.save = () => { if (G.freeRoam) return; try { localStorage.setItem(KEY, JSON.stringify(G.S)); } catch (e) { /* privater Modus */ } };
   G.hasSave = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   G.load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { G.S = Object.assign(fresh(), s); return true; } } catch (e) { } return false; };
   G.wipe = () => { try { localStorage.removeItem(KEY); } catch (e) { } };

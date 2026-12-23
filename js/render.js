@@ -112,8 +112,8 @@
         if (o.t === 'stairs' || o.t === 'herd') it.shadow = o.t === 'stairs';
         if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y, q.s || 1]); it.over = (ctx, t) => { for (const [px, py, sc] of pts) for (let k = 0; k < 9; k++) { const ph = (t * .09 + k / 9) % 1, r = (2 + ph * 7) * sc; ctx.fillStyle = `rgba(246,242,240,${.55 * sc * (1 - ph) * Math.min(1, ph * 6)})`; ctx.beginPath(); ctx.arc(Math.round(px + ph * 34 + Math.sin(t * .8 + k) * 2), Math.round(py - ph * 70 * (.5 + sc / 2)), r, 0, 6.3); ctx.fill(); } }; }
         if (pr.panes && pr.panes.length) { // Fenster, hinter denen abends Licht brennt
-          const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); if (!G.dark || G.late) return; pr.panes.forEach(([a, b, w, h], k) => { const f = .8 + Math.sin(t * 7 + k * .1 + x) * .06; ctx.fillStyle = `rgba(255,${176 + (k & 1) * 14},86,${f})`; ctx.fillRect(x + a, y + b, w, h); }); };
-          for (let k = 0; k < pr.panes.length; k += 4) room.lights.push({ x: x + pr.panes[k][0] + 6, y: y + pr.panes[k][1] + 14, r: 58, col: 'rgba(255,176,90,', on: true, k: .75, flick: true, dusk: 'abend' });
+          const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); if (!G.dark) return; (G.late ? pr.panes.late || [] : pr.panes).forEach(([a, b, w, h], k) => { const f = .8 + Math.sin(t * 7 + k * .1 + x) * .06; ctx.fillStyle = `rgba(255,${176 + (k & 1) * 14},86,${f})`; ctx.fillRect(x + a, y + b, w, h); }); };
+          for (let k = 0; k < pr.panes.length; k += 4) room.lights.push({ x: x + pr.panes[k][0] + 6, y: y + pr.panes[k][1] + 14, r: 58, col: 'rgba(255,176,90,', on: true, k: .75, flick: true, dusk: pr.panes.late && pr.panes.late[0] === pr.panes[k] ? 1 : 'abend' });
         }
         if (pr.panes && pr.panes.fire) room.lights.push({ x: x + pr.panes.fire[0], y: y + pr.panes.fire[1], r: 80, col: 'rgba(255,130,50,', on: true, k: 1.1, fire: true });
         if (pr.jet) { const j = pr.jet, jx = x + j.x, jy = y + j.y, by = y + j.bowl, wy = y + j.cy; it.over = (ctx, t) => {
@@ -127,7 +127,7 @@
         if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true });
       }
-      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, castH: o.castH, tag: o.tag, show: o.show });
+      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, noShade: !!o.noShade, castH: o.castH, tag: o.tag, show: o.show });
       room.items.push(it);
       if (o.say !== undefined || o.act || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], item: it }));
     }
@@ -182,7 +182,7 @@
     }
     for (const it of list) {
       if (it.actor) { const a = it.actor; s.drawImage(a.sheet, a.sx, a.sy, G.FW, G.FH, Math.round(room.sx(a.x)) - 20, Math.round(room.sy(a.z)) - G.FOOT, G.FW, G.FH); continue; }
-      if (it.under) it.under(s, t); const pl = actors[0], hid = it.c && it.c.height > 60 && it.c.width > 40 && it.key > pl.z && pl === G.player && room.d.ext && covers(it, room.sx(pl.x), room.sy(pl.z) - 26); if (hid) s.globalAlpha = .45; if (it.c) s.drawImage(it.c, it.x, it.y); s.globalAlpha = 1; if (it.over) it.over(s, t);
+      if (it.under) it.under(s, t); const pl = actors[0], hid = pl && it.c && it.c.height > 60 && it.c.width > 40 && it.key > pl.z && pl === G.player && room.d.ext && covers(it, room.sx(pl.x), room.sy(pl.z) - 26); if (hid) s.globalAlpha = .45; if (it.c) s.drawImage(it.c, it.x, it.y); s.globalAlpha = 1; if (it.over) it.over(s, t);
     }
     // Vordergrund: Seitenwände, Schnittkante vorne
     drawWalls(room);

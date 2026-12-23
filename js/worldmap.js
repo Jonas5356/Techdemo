@@ -1,13 +1,13 @@
 'use strict';
 /* Talkarte: gezeichnete Übersicht im Stil einer kolorierten Handzeichnung. Orte, Wege mit Gehzeiten, Wegsuche.
-   open: Bedingung, unter der ein Ort betreten werden kann; room: Bereich in G.ROOMS; sleep: vorläufig nur zum Übernachten. */
+   open: Bedingung, unter der ein Ort betreten werden kann; room: Bereich in G.ROOMS. */
 (() => {
   const R = G.ramp, { hash, fbm } = G.noise, W = 256, H = 168; G.MAPW = W; G.MAPH = H;
   G.PLACES = {
     pforte: { name: 'Talpforte', x: 122, y: 24, room: 'talpforte', open: 'im_dorf', lab: [12, -3] },
     dorf: { name: 'Hlyboke', x: 118, y: 74, room: 'dorf', open: 'im_dorf', lab: [-15, 13] },
     felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, open: () => false, lab: [-12, 11] },
-    schloss: { name: 'Das Schloss', label: 'SCHLOSS', x: 166, y: 82, open: 'frei', sleep: true, lab: [-14, 13] },
+    schloss: { name: 'Das Schloss', label: 'SCHLOSS', x: 166, y: 82, room: 'schloss', open: 'frei', lab: [-14, 13] },
     lager: { name: 'Holzfällerlager', label: 'HOLZLAGER', x: 50, y: 62, open: () => false, lab: [-18, 12] },
     alm: { name: 'Die Alm', label: 'ALM', x: 218, y: 56, open: () => false, lab: [-6, 11] },
     klause: { name: 'Die Klause', label: 'KLAUSE', x: 38, y: 126, open: () => false, lab: [-12, 12] },

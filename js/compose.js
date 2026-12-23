@@ -62,7 +62,7 @@
       const m = tx.getImageData(0, 0, tc.width, tc.height).data;
       for (let y = 0; y < tc.height; y++) for (let x = 0; x < tc.width; x++) {
         const a = m[(y * tc.width + x) * 4 + 3]; if (a < 90) continue; const X = x0 + x, Y = y0 + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-        const pi = Y * W + X, o = own[pi]; if (o === idx || shd[pi]) continue; if (!ground(o) && items[o].key <= it.key + .05) continue;
+        const pi = Y * W + X, o = own[pi]; if (o === idx || shd[pi]) continue; if (!ground(o) && (items[o].key <= it.key + .05 || items[o].noShade)) continue;
         shd[pi] = 1; mul(pi * 4, SHC);
       }
     });

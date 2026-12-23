@@ -311,7 +311,7 @@
     const pl = G.PLACES[M.sel], here = M.sel === room.d.valley, r = here ? null : G.route(room.d.valley, M.sel), S = G.S; let sub, btn = '', can = false;
     if (here) sub = `Hier sind Sie. Tag ${S.day}, ${G.TIMES[S.time].label}.`;
     else if (!cond(pl.open)) sub = pl.shut || 'Dieser Bereich ist noch nicht gebaut.';
-    else { sub = `${G.duration(r.min)} zu Fuß. Ankunft: ${G.TIMES[G.timeAt((S.clock + r.min) % 1440)].label}.`; if (pl.sleep) sub = 'Dieser Bereich ist noch nicht gebaut. Vorläufig können Sie hier nur übernachten.'; btn = pl.sleep ? 'Übernachten' : 'Hingehen'; can = true; }
+    else { sub = `${G.duration(r.min)} zu Fuß. Ankunft: ${G.TIMES[G.timeAt((S.clock + r.min) % 1440)].label}.`; btn = 'Hingehen'; can = true; }
     $('mname').textContent = pl.name; $('msub').textContent = sub; $('mgo').textContent = btn; $('mgo').hidden = !can;
   }
   function mapPick(id) { if (M.go || !id) return; if (M.sel !== id) G.au.blip(); M.sel = id; mapInfo(); }
@@ -324,7 +324,7 @@
     G.drawMap($('mc').getContext('2d'), time, room.d.valley, M.sel, g ? { r: g.r, u: Math.min(1, g.t / g.secs) } : null);
     if (!g || g.t < g.secs) return; const pl = G.PLACES[g.to]; M.go = null;
     G.advance(g.r.min); $('tmap').classList.remove('open');
-    if (pl.sleep) { G.sleep(); G.S.companion = null; G.set('nacht1'); const b = G.ROOMS.dorf; travel('dorf', b.arrive.schloss, { quiet: true, card: 'Am nächsten Morgen.\nTag ' + G.S.day }); return; }
+    if (g.to === 'schloss' && !G.flag('nacht1')) { G.sleep(); G.S.companion = null; G.set('nacht1'); travel('schloss', G.ROOMS.schloss.arrive.nacht, { quiet: true, card: 'Am nächsten Morgen.\nTag ' + G.S.day }); return; }
     travel(pl.room, G.ROOMS[pl.room].arrive[g.from] || G.ROOMS[pl.room].arrive.any, { quiet: true });
   }
   function mapDir(dx, dy) { const a = G.PLACES[M.sel]; let b = null, bd = 1e9; for (const [id, q] of Object.entries(G.PLACES)) { const x = q.x - a.x, y = q.y - a.y, al = x * dx + y * dy; if (id === M.sel || al <= 4) continue; const s = Math.hypot(x, y) + Math.abs(x * dy - y * dx) * 1.2; if (s < bd) { bd = s; b = id; } } mapPick(b); }
@@ -344,7 +344,7 @@
     };
     for (const it of room.inter) { if (!cond(it.if)) continue; const [a, b, w, h] = it.rect; test(Math.max(a, Math.min(player.x, a + w)), Math.max(b, Math.min(player.z, b + h)), it, it.prio); }
     if (!player.seat) for (const q of room.seats) if (cond(q.if)) test(q.x, q.z, { seat: q }, -.05);
-    for (const n of room.npcs) { if (n.hidden || n.path) continue; const dx = n.x - player.x, dz = n.z - player.z, d = Math.hypot(dx, dz) || 1; test(n.x - dx / d * n.r, n.z - dz / d * n.r, { npc: n }, .1, n.def.reach || 0); }
+    for (const n of room.npcs) { if (n.hidden || n.path || (!G.TALK[n.id] && !n.cat)) continue; const dx = n.x - player.x, dz = n.z - player.z, d = Math.hypot(dx, dz) || 1; test(n.x - dx / d * n.r, n.z - dz / d * n.r, { npc: n }, .1, n.def.reach || 0); }
     return best;
   }
   function talkSteps(n) {
@@ -434,9 +434,12 @@
     if (mode !== 'title') return; G.au.init(); $('title').classList.add('gone');
     if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); return; }
     G.newGame(); mode = 'play'; const s = G.START;
+    if (G.freeRoam) { G.S.day = 2; G.setTime('vormittag'); for (const f of ['frei', 'im_dorf', 'nacht1', 'ostrowski', 'vname', 'trig:morgen_schloss', ...Object.keys(G.ROOMS).map(r => 'entered:' + r)]) G.set(f); enter('dorf', G.ROOMS.dorf.arrive.schloss); setTimeout(openMap, 500); return; }
     G.setTime(s.time); showCard(s.card, () => { enter(s.room, s.at); mode = 'play'; });
   }
   $('newBtn').addEventListener('click', () => { G.wipe(); startGame(false); });
+  // Tal erkunden: ohne Prolog mitten hinein, alle gebauten Bereiche offen, eigener Spielstand bleibt unberührt
+  $('valleyBtn').addEventListener('click', () => { G.freeRoam = true; startGame(false); });
   $('contBtn').addEventListener('click', () => startGame(true));
 
   /* ---------- Bewohner und Begleiter ---------- */
