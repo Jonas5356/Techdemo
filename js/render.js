@@ -130,7 +130,7 @@
         if (pr.candle) room.lights.push({ x: x + pr.candle.x, y: y + pr.candle.y, r: pr.candle.r || 62, col: 'rgba(255,176,90,', on: true, k: pr.candle.k || .95, fire: true, nur: true });
         if (pr.flame) { const prev = it.over; it.over = (ctx, t) => { pr.flame(ctx, t, x, y); prev && prev(ctx, t); }; it.dyn = true; }
         if (pr.luft) { const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); pr.luft(ctx, t, x, y); }; } // über dem festen Bild, vor der Lichtkarte
-        if (pr.glow) (room.glows = room.glows || []).push((ctx, t) => pr.glow(ctx, t, x, y)); // nach der Lichtkarte
+        if (pr.glow) (room.glows = room.glows || []).push((ctx, t) => { if (o.show === undefined || G.cond(o.show)) pr.glow(ctx, t, x, y); }); // nach der Lichtkarte
         if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true, tags: pr.fire.tags });
       }

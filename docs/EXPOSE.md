@@ -66,7 +66,7 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 
 **Salomon Wechsler** – der Mitreisende
 - Holzhändler aus Turzany, um die sechzig, spricht Deutsch, Jiddisch, Polnisch und Ruthenisch.
-- Seine Familie hatte bis 1889 die Schenke im Dorf gepachtet und verließ das Tal über Nacht.
+- Seine Familie hatte bis 1863 die Schenke im Dorf gepachtet. Der Großvater verließ das Tal mitten im Winter, mit sieben Kindern auf einem Schlitten.
 - Er rät Hollerer im Zug dringend ab und sagt nicht, warum.
 - *Offen:* Taucht er später wieder auf, etwa als zweite, verlässliche Übersetzungsquelle?
 
@@ -158,7 +158,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | Bereich | Inhalt | Stand |
 | --- | --- | --- |
 | Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
-| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut; Kirche, Mühle und Schmiede auch innen, Schenke und Hütten fehlen |
+| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut; Kirche, Mühle, Schmiede und Schenke auch innen, Hütten fehlen |
 | Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern; später erste Nacht | außen und innen gebaut, ohne Handlung |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
@@ -192,6 +192,8 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Die Schmiede.** An der Wand hängt für jedes Haus ein Riegel, einer trägt als Zeichen Hollerers Hut. Auf Böcken liegt ein Riegel, der für keine Tür im Dorf passt. Das Auftragsbuch besteht nur aus Zeichnungen: Türen, Riegel und ein kleiner Mann als Maß, auf der letzten Seite die Öffnung bei den Schächten mit drei Riegeln, von denen erst einer ausgemalt ist. Ostrowski übersetzt den Satz des Schmieds („Einer ist da. Drei braucht es.“) falsch. Nachts sitzt der Schmied stumm vor dem Amboss. Es klopft dreimal von unten gegen das Eisen, im selben Takt wie das Pochen unter dem Schloss. „Antworten Sie nicht“, sagt er; Ostrowski macht daraus eine Bitte um Ruhe.
 
+**Die Schenke.** Ostrowski lässt Hollerer nicht hinein, angeblich wegen des Dachs; man muss allein kommen. Vorne liegt der Schankraum: Ausschank, eine Tafel mit den erlassenen Schulden der Häuser, ein Loch im Dach und darunter eine junge Birke. Nachts fällt das Mondlicht durch das Loch, und jemand steht darüber. Durch den Staub führt ein ausgetretener Weg in die Stube. Dort lebten die Wechslers mit sieben Kindern, und eines Tages waren es acht. Am Pfosten haben sieben Reihen Kerben einen hebräischen Anfangsbuchstaben, die achte hat keinen; sie wächst schneller, hört 1863 nicht auf und läuft an der Decke weiter. Die Zeichnungen an der Wand erzählen dasselbe: zuerst acht gleich große Kinder, dann ist eines größer als das Haus, zuletzt fährt der Schlitten fort, und das achte steht da und winkt. Es ist geblieben. Sein Hemd ist Streifen um Streifen verlängert, sein Bett besteht aus drei Strohsäcken, und der zehnte Platz am Tisch ist sauber. Abends bringt Vasyl Suppe („Er ist nicht böse. Er ist nur groß.“). Nachts brennen die Kerzen, und das Hemd hängt nicht am Haken. Wer die Nacht auf der Ofenbank verbringt, wird am Morgen selbst gemessen. *Offen:* was das achte Kind mit dem zu tun hat, der unten liegt.
+
 **Die Schächte.** Am Weg steht eine Tafel mit vier Gesellschaften von außerhalb, übereinandergemalt und durchgestrichen, die erste von 1874, die letzte von 1891. Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
 **Ereignisse, die an Wissen hängen statt an Tagen**
@@ -218,7 +220,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
-5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), Kirche, Mühle und Schmiede (fertig), als Nächstes Schenke, Hütten, zuletzt die Stollen.
+5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), Kirche, Mühle, Schmiede und Schenke (fertig), als Nächstes die Hütten, zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
 ## Offene Punkte

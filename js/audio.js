@@ -74,6 +74,7 @@
       if (kind === 'keller' && Math.random() < .3) { const f = 1100 + Math.random() * 500; tone(t, f, .09, .02, 'sine', ambGain, true); tone(t + .05, f * 1.5, .06, .01, 'sine', ambGain, true); } // Tropfen
       if (kind === 'rad') { noise(t, .8, 700, .5, .03, ambGain, 'lowpass'); if (Math.random() < .5) noise(t + .1, .18, 240, 6, .1, ambGain); } // Wasser und Holz
       if (kind === 'mahl') { noise(t, .62, 130, .8, .2, ambGain, 'lowpass'); noise(t + .1, .4, 1100, .7, .022, ambGain); } // Stein auf Stein
+      if (kind === 'dach') { if (Math.random() < .3) noise(t, 1.8, 420, .5, .045, ambGain, 'lowpass'); if (Math.random() < .05) A.creak(); } // Wind im Dach
       if (kind === 'clock') { noise(t, .02, 3500, 6, .08, ambGain); noise(t + .5, .02, 2800, 6, .06, ambGain); }
       if (kind === 'in' && Math.random() < .08) { const f = 3000 + Math.random() * 800; tone(t, f, .06, .006, 'sine', ambGain); tone(t + .12, f * 1.1, .06, .005, 'sine', ambGain); }
     }, kind === 'clock' ? 1000 : 500);
