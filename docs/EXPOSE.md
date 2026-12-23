@@ -253,8 +253,8 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 Das Ende besteht aus zwei getrennten Entscheidungen. Zuerst entscheidet sich am Stichtag, **was im Tal geschieht**. Danach schreibt Hollerer sein Gutachten, und davon hängt ab, **was der Graf tut**. Jede Verbindung hat einen eigenen kurzen Epilog: ein Bild und wenige Sätze.
 
 **Teil 1: Was im Tal geschieht**
-- **Verlängern.** Hollerer wird der neunte Herr. Fünf Menschen gehen hinunter, das Dorf ist sicher und dankbar.
-- **Gehen.** Hollerer reist vor dem Stichtag ab. Es gibt keinen Herrn, das Dorf schickt die fünf selbst, und die Bedrohung bleibt.
+- **Verlängern.** Hollerer wird der neunte Herr. Fünf Menschen gehen hinunter, das Dorf ist sicher und dankbar. Er muss im Tal bleiben, denn ohne Herrn kehrt die Bedrohung zurück.
+- **Gehen.** Hollerer reist vor dem Stichtag ab. Das Dorf schickt die fünf selbst, aber ohne Herrn kann niemand verlängern. Sie gehen umsonst, und die Bedrohung bleibt.
 - **Beenden.** Hollerer steht als Herr mit Ioann an der Öffnung und hat niemanden mitgebracht. Der von Unten kommt und wartet; man sieht ihn nie ganz. Hollerer sagt nicht zu. Dann muss der Durchbruch von innen zugemauert werden. Wer drinnen bleibt, hängt davon ab, wie Hollerer mit den Leuten umgegangen ist: Ostrowski („Das ist meine Mauer“), Ioann oder Hollerer selbst. Schicken darf er niemanden. Am Morgen singt der erste Vogel, und die Vermessung geht auf. Möglich nur mit Wörterbuch, Ioanns Vertrauen, dem ganzen Tagebuch und wenn das Tal Hollerer als Herrn anerkennt.
 
 **Teil 2: Was Hollerer schreibt**
@@ -264,8 +264,8 @@ Das Ende besteht aus zwei getrennten Entscheidungen. Zuerst entscheidet sich am 
 
 | | Eine Zahl | Wertlos | Die Wahrheit |
 | --- | --- | --- | --- |
-| **Verlängern** | Der neue Pakt ist sofort wieder gebrochen. Die fünf sind umsonst gegangen. | Hollerer bleibt für immer. Seine Briefe werden kürzer, die Schrift ist zuletzt nicht mehr seine. | Ein neuer Gutachter fährt im Zug nach Turzany. Ihm gegenüber sitzt Wechsler. |
-| **Gehen** | In Wien liest Hollerer in der Zeitung von einem Unglück in den Karpaten. | Aus dem Tal kommt ein Brief von Ostrowski: Es ist alles gleich geblieben. | Das Gutachten wird ungelesen abgelegt. Die nächste Frist endet 1949. |
+| **Verlängern** | Die Gesellschaft übernimmt das Gut, Hollerer muss gehen. Es wird gegraben, und es gibt keinen Herrn mehr. Die fünf sind umsonst gegangen. | 1949: Hollerer ist über achtzig und lebt allein im großen Haus, wie Onufry. Die nächste Frist läuft ab. | Der Graf schickt einen neuen Gutachter. Im Speisesaal ist für ihn gedeckt, am Platz des Herrn sitzt Hollerer. |
+| **Gehen** | In Wien liest Hollerer in der Zeitung von einem Unglück in den Karpaten. | Aus dem Tal kommt ein Brief von Ostrowski, wortgleich mit denen aus dem Prolog: Es sei alles gleich geblieben. | Hollerer verliert seine Stelle. Jahre später sitzt er im Zug und rät einem Fremden dringend ab, wie einst Wechsler. |
 | **Beenden** | Bohrtürme stehen im Tal. Vor einer zugemauerten Wand halten die Arbeiter an. | Das Tal gehört den Bauern. Im Winter 1914 hängt ein Stellungsbefehl an der Kirche. | Der Graf kommt zum ersten Mal selbst und sieht ein schönes, gewöhnliches Tal. |
 
 Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an seiner Stelle. Der Mann, der alles falsch übersetzt hat, hat dann das letzte Wort.
