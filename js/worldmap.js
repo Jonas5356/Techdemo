@@ -9,7 +9,7 @@
     felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, room: 'felder', open: 'frei', lab: [-12, 11] },
     schloss: { name: 'Das Schloss', label: 'SCHLOSS', x: 166, y: 82, room: 'schloss', open: 'frei', lab: [-14, 13] },
     lager: { name: 'Holzfällerlager', label: 'HOLZLAGER', x: 50, y: 62, room: 'lager', open: 'frei', lab: [-18, 12] },
-    alm: { name: 'Die Alm', label: 'ALM', x: 218, y: 56, open: () => false, lab: [-6, 11] },
+    alm: { name: 'Die Alm', label: 'ALM', x: 218, y: 56, room: 'alm', open: 'frei', lab: [-6, 11] },
     klause: { name: 'Die Klause', label: 'KLAUSE', x: 38, y: 126, room: 'klause', open: 'frei', lab: [-12, 12] },
     minen: { name: 'Die Schächte', label: 'SCHÄCHTE', x: 158, y: 136, open: () => false, lab: [-16, 12] },
   };

@@ -162,9 +162,9 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; später erste Nacht, Ahnengalerie, Jagdbilder | außen gebaut, ohne Handlung und Innenräume |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
-| Alm | Hirten und Schafe, Blick auf die Muster der Felder | als Nächstes |
+| Alm | Hirten und Schafe, Blick auf die Muster der Felder | gebaut, ohne Handlung |
 | Klause | der Einsiedler | gebaut, ohne Handlung |
-| Schächte | die Schächte des Großonkels, Bohrturm, ältere Stollen | offen |
+| Schächte | die Schächte des Großonkels, Bohrturm, ältere Stollen | als Nächstes |
 
 **Der ältere Stein.** Am Schloss ist nur die Schale barock. Darunter und dazwischen steckt ein dunkler, fugenlos gefügter Stein ohne Verwitterung: im Sockel, der nicht zur Front passt und Fenster verschluckt, im Türstock mit den falschen Maßen, im runden Turm ohne Fenster, im Pflaster unter dem Kies, im Steinkreis und in der Treppe in die Erde. Er wird im Spiel nur gezeigt und nie erklärt. In den anderen Bereichen, vor allem in den Schächten, kehrt er wieder.
 
@@ -173,6 +173,8 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 **Der Schlag.** Im Holzfällerlager fallen jeden Tag neunzehn Stämme, alle mit einhundertzwölf Ringen. Nachts stehen die Bäume wieder. Die Männer schlagen im selben Takt; zur alten Tanne mit den Äxten geht keiner.
 
 **Der Kreuzweg.** Vierzehn Stationen führen zur Klause. Von Bild zu Bild wird die Gestalt kleiner und die Öffnung im Berg größer. Nachts brennen dort Kerzen, und es sind fünfzehn. Die Zelle hat ihren Riegel außen, der Spalt ist von innen zugemauert, und die Quelle fließt nachts nach oben. Die Kalkzeichnung am Fels ist dasselbe Muster wie auf den Feldern. Der Einsiedler ist der Einzige im Tal, der sich nicht nach Hollerer umdreht.
+
+**Der Blick von der Alm.** Die Südkante bricht ab, und das Tal liegt von oben da: Äcker, Mahden, Waldränder und Häuser folgen demselben Verlauf, in Ringen um die Steinplatte. Im Nordosten steht der Berg, zu dem alle Schafe des Tals schauen, oben flach, mit einer Öffnung wie auf den Bildern des Kreuzwegs. Bei Tag stehen im See Sterne, nachts ist er schwarz. Nachts stehen die Schafe in einer Reihe auf der Kuppe, und unten leuchtet die Platte.
 
 **Ereignisse, die an Wissen hängen statt an Tagen**
 - Die Kirche mit dem Jüngsten Gericht in der Nahansicht; der Kantor gibt den Schlüssel nicht gleich her.
@@ -197,7 +199,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Karten-Baukasten, Spielzustand, Tageszeit, Speichern, Gutachten, Übersetzungssystem und Nahansicht.
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
-4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager und Klause (fertig), Alm, Schächte.
+4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause und Alm (fertig), Schächte.
 5. **Innenräume:** Schloss, dann Kirche, Mühle, Schenke, Hütten, zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
