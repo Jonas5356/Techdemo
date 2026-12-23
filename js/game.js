@@ -302,7 +302,7 @@
   // Übersicht über das Tal: ein Bereich wird gewählt, der Weg dorthin kostet Zeit
   const M = { sel: null, t: 0, go: null };
   function openMap() {
-    if (mode !== 'play' || !room.d.valley) return; if (room.d.zu && G.S.time === 'nacht') return say([['', room.d.zu]]); if (player.seat) standUp(true);
+    if (mode !== 'play' || !room.d.valley) return; if (room.d.zu && (room.d.zuWenn ? cond(room.d.zuWenn) : G.S.time === 'nacht')) return say([['', room.d.zu]]); if (player.seat) standUp(true);
     mode = 'map'; M.go = null; M.sel = room.d.valley; const c = $('mc'); c.width = G.MAPW; c.height = G.MAPH; mapSize(); $('tmap').classList.add('open'); G.au.sel(); mapInfo();
   }
   function closeMap() { if (M.go) return; $('tmap').classList.remove('open'); mode = 'play'; }
@@ -503,6 +503,7 @@
       for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
       for (const u of room.upd) u(time, dt);
       if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
+      if (room.d.puls && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2]));
       if (time % G.CHOP < dt && mode !== 'title') { let v = 0; for (const n of room.npcs) if (n.def.chop && !n.hidden && !(n.gz > 0)) v = Math.max(v, 1 - Math.hypot(player.x - n.x, player.z - n.z) / 34); if (v) G.au.chop(v * v); }
     }
     typeTick(dt); portraitTick(); mapTick(dt);
@@ -515,7 +516,7 @@
     fadeV += (fadeTo - fadeV) * Math.min(1, dt * 9); if (fadeCb && fadeV < .02) { const c = fadeCb; fadeCb = null; fadeV = 0; c(); }
     if (!room) return;
     camFollow(false);
-    G.lanternAt = G.S.lantern ? [player.x, player.z] : null;
+    G.lanternAt = G.S.lantern || room.d.laterne ? [player.x, player.z] : null;
     G.draw(room, [player, ...room.npcs].filter(a => !a.hidden), time, mode === 'card' ? 0 : fadeV);
     fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · intern ${G.VW}×${G.VHT} · ${room.items.length + room.npcs.length + 1} Sprites · ${G.S.room}`; fpsT = fpsN = 0; }
   }
