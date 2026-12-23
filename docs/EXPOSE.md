@@ -127,6 +127,27 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 - **Herbst 1900: das nächste Opfer ist fällig.** Das Dorf hält Hollerer für den neunten Herrn, der den Pakt verlängern muss. Es rechnet so: Neun sind schon unten, fünf fehlen.
 - **Was der Graf vorhat.** Er will an eine Ölgesellschaft verkaufen und ahnt nicht, was das bedeutet. Damit würde er im Großen wiederholen, was die Glücksritter begonnen haben und was sein Großonkel verhindern wollte.
 
+### Die Leute und die fünf
+
+Zum Dorf gehören Hlyboke und das Oberdorf. Bei der Ankunft stehen über zwanzig Leute auf dem Platz. Acht von ihnen haben einen Namen und ein eigenes Anliegen:
+
+| Person | Was sie will |
+| --- | --- |
+| **Fedir**, Holzfäller | Er will das Tal verlassen und fragt, was der Zug nach Wien kostet. |
+| **Nastja** | Sie will in drei Wochen Petro heiraten. |
+| **Petro** | Er arbeitet die Schulden seines Vaters beim Gut ab, vierzig Tage fehlen noch. |
+| **Hanna**, Witwe | Sie will das Stück Garten zurück, das ihr Nachbar sich genommen hat. |
+| **Oleksa**, ihr Nachbar | Er hat den Grenzstein versetzt und bestreitet es. |
+| **Stepan** | Sein Bruder Jurko ging 1851 mit zwanzig hinunter. Stepan schnitzt alle, die gegangen sind. |
+| **Mykyta** | Er trinkt und stiehlt, niemand steht neben ihm. Er will eine Taschenuhr aus Genf verkaufen, die ihm nicht gehört. |
+| **Danylo**, Hirte | Er lebt allein auf der Alm und zählt die Schafe. Nachts sind es zwei weniger als am Tag. |
+
+Ostrowski übersetzt jeden von ihnen falsch. Wer allein kommt, bekommt das Anliegen mit den Händen gezeigt.
+
+- **Akt 2:** Sie kommen mit ihren Bitten zu Hollerer. Was er entscheidet, verändert, wie sie zu ihm stehen und wie es ihnen geht.
+- **Akt 3:** Das Dorf schlägt fünf Namen vor: Mykyta, Danylo, Hanna, Stepan und Vasyl. Hollerer kann Namen tauschen, aber keinen ersatzlos streichen. Kinder stehen nie zur Wahl.
+- **Reist er ab,** gehen genau diese fünf.
+
 ### Die Regeln
 
 1. 1655 schließt der Herr des Tals einen Pakt mit denen von Unten.
@@ -214,7 +235,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Das Obergeschoss.** In der Ahnengalerie hängen fünf Jagdbilder aus demselben Tal, die Beute ist ab dem zweiten nicht mehr zu sehen: eine Hirschjagd (1704); Hirsch, Hunde und Jäger, die alle auf eine Lücke im Wald starren (1753); ein Netz über dem Steinkreis, unter dem sich nichts zeigt (1802); Jäger an Seilen über dem Einbruch (1851); ein Ring aus Fackeln unter der Erde, die Spieße nach außen (ohne Jahr, auf der Turmwölbung; es ist das kommende Bild, 1900). Dazwischen acht Bildnisse aus zwei Jahrhunderten mit demselben Gesicht und ein leerer Rahmen. Nachts zeigen die Bildnisse den Hinterkopf, und im fünften Bild steht nur noch ein Jäger. Im Arbeitszimmer schreibt eine Nadel im Takt der Platte über dem Schacht, ein Fernrohr zeigt durch ein Loch im Boden, und ein Querschnitt lässt den Turm tiefer reichen als alle Schächte, die dort erst nachträglich in Rot stehen. In einem Fachregal liegen die Gesuche der Ölsucher, quer über jedem steht „Nein“. Das Bett des Großonkels steht mitten im Zimmer in einem Kreis aus Kerzenstummeln; eine zweite Tür mit fünf Riegeln führt nach außen. Nachts brennen die Kerzen, das Bett ist gemacht, und die Riegel sind offen. Das Gästezimmer ist als einziges frisch hergerichtet; nachts steht dort der Stuhl neben dem Bett.
 
-**Der Dachboden.** Aufgang von der Galerie. Neun Koffer von Fremden stehen in einer Reihe, davor neun Paar Stiefel. An jedem Griff hängt ein Schild mit einem Ort und einer Zahl; die Zahlen sind die der Bohrtafel, beim neunten ist die Zeile leer. Jemand hat sich hier oben ein Strohlager gemacht und Striche in den Balken geritzt. Auf einer Staffelei steht das neunte Bildnis, Rock und Krawatte sind fertig, das Gesicht nicht. Der Turm geht durch das Dach weiter. Nachts sind die Koffer offen und die Stiefel fort, neun nasse Spuren führen an den Turm, das Schaukelpferd geht im Takt der Platte, das Bildnis hat Augen, und am Osthang gehen neun Lichter.
+**Der Dachboden.** Aufgang von der Galerie. Hier hatte Onufry seinen Ausguck: ein Strohlager, einen Hocker und ein Fernrohr, das auf den Osthang gerichtet ist. In den Balken hat er Striche geritzt. Auf einer Staffelei steht das neunte Bildnis, Rock und Krawatte sind fertig, das Gesicht nicht. Der Turm geht durch das Dach weiter. Nachts geht das Schaukelpferd im Takt der Platte, das Bildnis hat Augen, und im Fernrohr sieht man am Osthang neun Lichter.
 
 **Der Keller.** Bei Tag steht die Falltür in der Küche offen. Vorn liegt der Vorratskeller aus Ziegeln: Weinfässer mit den Jahreszahlen der Jagdbilder, Eingemachtes und ein Riss in der Wand. Über den Riss hat jemand vier Gipsmarken geklebt, 1874, 1879, 1885 und 1891, die Jahre der Schurftafel. Jede ist gesprungen, jede weiter als die davor. Vor dem Durchgang zum älteren Teil ist Salz gestreut. Dahinter hat der Turm keinen Fuß: Er geht in einem runden Spalt weiter nach unten, aus dem im Takt der Platte Dunst steigt. Ein Steg führt hinüber und endet an der Mauer, dort sind acht Handmulden im Stein. Davor steht ein ausgesessener Steinsitz, daneben ein Block mit acht Gehstöcken und einem leeren neunten Loch: Hier haben die Herren des Tals mit denen von Unten gesprochen, wenn es nötig war. Die Treppe mit den zu hohen Stufen ist die aus dem Hof. Wer abends noch unten ist, bleibt bis zum Morgen eingeschlossen. Nachts ist das Salz in der Mitte fort, neun nasse Spuren führen vom Spalt zur Treppe und hinaus, die Lake in den Gläsern neigt sich, das Seil der Winde ruckt, und es gibt eine neunte Handmulde, in die Hollerers Hand passt.
 
@@ -224,7 +245,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Die Mühle.** Bei Tag dreht sich das Kammrad, greift aber ins Leere: Das Zwischenstück hängt an einem Haken, und zwischen Trichter und Stein hängt ein Spinnennetz. Abends bringt Olena Korn. Nachts steht das Rad, und der Stein dreht sich. Am Morgen sind die Säcke voll Mehl. Das Mehl am Boden liegt in Ringen, deren Mittelpunkt weit draußen im Osten liegt. Die Kerbhölzer zeigen für jedes Haus, dass jede zehnte Kerbe rot ist. Auf dem untersten Holz gibt es nur rote. Sein Zeichen, eine Tür, die sich nach unten verengt, steht auch auf dem Mehlkasten ohne Boden. Einen Müller hat niemand gesehen.
 
-**Die Schmiede.** An der Wand hängt für jedes Haus ein Riegel, einer trägt als Zeichen Hollerers Hut. Auf Böcken liegt ein Riegel, der für keine Tür im Dorf passt. Das Auftragsbuch besteht nur aus Zeichnungen: Türen, Riegel und ein kleiner Mann als Maß, auf der letzten Seite die Öffnung bei den Schächten mit drei Riegeln, von denen erst einer ausgemalt ist. Ostrowski übersetzt den Satz des Schmieds („Einer ist da. Drei braucht es.“) falsch. Nachts sitzt der Schmied stumm vor dem Amboss. Es klopft dreimal von unten gegen das Eisen, im selben Takt wie das Pochen unter dem Schloss. „Antworten Sie nicht“, sagt er; Ostrowski macht daraus eine Bitte um Ruhe.
+**Die Schmiede.** An der Wand hängt für jedes Haus ein Riegel, einer trägt als Zeichen Hollerers Hut. Seit dem Sommer macht der Schmied fast nichts anderes mehr. Das Auftragsbuch besteht nur aus Zeichnungen: früher Hufeisen, Sicheln und Pflüge, auf der letzten Seite 23 Riegel und ein Hut mit einem Kreuz. „Die Türen allein halten nicht. Es braucht einen Herrn“, sagt der Schmied; Ostrowski übersetzt es falsch. Nachts sitzt er stumm vor dem Amboss. Es klopft dreimal von unten gegen das Eisen, im selben Takt wie das Pochen unter dem Schloss. „Antworten Sie nicht“, sagt er; Ostrowski macht daraus eine Bitte um Ruhe.
 
 **Die Schenke.** Ostrowski lässt Hollerer nicht hinein, angeblich wegen des Dachs; man muss allein kommen. Vorne liegt der Schankraum: Ausschank, eine Tafel mit den erlassenen Schulden der Häuser, ein Loch im Dach und darunter eine junge Birke. Nachts fällt das Mondlicht durch das Loch, und jemand steht darüber. Auf dem Ausschank liegt das Fremdenbuch: Name, gekommen, gegangen. Im Oktober 1802 fehlt bei drei Gästen der Tag der Abreise, im Oktober 1851 bei fünf, und jemand hat die leeren Felder in Rot eingekreist. Danach hat niemand mehr etwas eingetragen. Durch den Staub führt ein ausgetretener Weg in die Stube. Dort lebten die Wechslers mit sieben Kindern. Die Kerben am Pfosten hören alle bei 51 auf, der Tisch ist für neun gedeckt, eine Truhe steht halb gepackt da. Am Rechen hängen die Mäntel der fünf Gäste, darunter ihr Gepäck, an jedem Stück ein Zettel vom Oktober 1851. Die Zeichnungen der Kinder erzählen, was sie gesehen haben: fünf Leute mit Hut und Tasche, dann vierzehn mit Lichtern vor einer Öffnung im Berg, zuletzt der Schlitten. Nachts brennen auf dem Tisch zwei Kerzen, der Staub darum ist unberührt, und die Mäntel tropfen.
 
@@ -234,10 +255,14 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 - *Paraska:* Ihr Fenster ist verstopft. Auf dem Webstuhl hat sie in 25 Feldern festgehalten, wer nachts davor steht: zuerst ein Strich, dann etwas mit zu langen Armen, zuletzt ein Mann mit Hollerers Hut. Nachts übt draußen eine Stimme, bis sie „Herr Hollerer“ sagen kann, auf Deutsch. „Gestern hat er Ihren Namen schon gesagt.“
 - *Olena:* Drei Kinder, die nicht sprechen, legen Ringe aus Kieseln mit leerer Mitte. In die Säume ihrer Hemden sind Steine genäht, ihr Bett ist an einen Pflock gebunden, und Rillen im Lehm führen nach Osten. Nachts steht das Bett an der Ostwand, und die Kinder sitzen aufrecht darin. „Sie werden nicht gerufen. Sie gehen von selbst.“
 
+**Das Oberdorf.** Am Hang über der Kirche stehen in drei Stufen noch einmal zehn Häuser, eines davon verlassen und ohne Kreuz an der Tür. Bei Tag sind die meisten auf den Feldern, abends in der Kirche. Zwischen zwei Gärten steht ein Grenzstein in frischer Erde, zwei Schritte daneben ist das Loch, in dem er vorher stand. Betreten kann man Stepans Haus: Auf einem Bord stehen geschnitzte Figuren, vierzehn in jeder Reihe, fünf Reihen. Die oberste ist fast schwarz, in der vierten ist ein junger Mann vom Angreifen ganz blank, in der untersten sind neun fertig und fünf noch Klötze.
+
+**Natur.** Seit gegraben wurde, verfärben sich Bäume ins Violette, am stärksten bei den Schächten und zum Dorf hin schwächer. Auf der Alm hat ein Widder elf Hornwindungen, und bei manchen Schafen wächst die Wolle in Ringen.
+
 **Die Schächte.** Am Weg steht eine Tafel mit vier Gesellschaften von außerhalb, übereinandergemalt und durchgestrichen, die erste von 1874, die letzte von 1891. Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
 **Die Stollen.** Zwei der drei Öffnungen in der Nordwand führen hinein, Ostrowski kommt nicht mit. Der Weg zurück ist immer offen. Hier ist die ganze Vorgeschichte zu sehen: vorn die Glücksritter, dahinter die Siedler, dahinter die von Unten.
-- *Der Stollen:* Vorn stehen die Zimmerungen der vier Gesellschaften, jede mit Firmentafel. An den Stempeln steht die Entfernung: 31, 58, 84, dann nur noch 112. Ein Tisch ist für neun gedeckt, in den Näpfen steht Öl; nachts sind sie leer und warm. Am Ende steht eine Mauer mit der Inschrift „Anno 1655“ und dem Bergmannszeichen auf dem Kopf, also stillgelegt. Die Glücksritter haben sie durchgebrochen. Im Schichtbuch gehen seit dem 15. Oktober 1891 jeden Tag neun hinein und keiner heraus, bis gestern. Nachts kommt eine frische Zeile dazu: zehn.
+- *Der Stollen:* Vorn stehen die Zimmerungen der vier Gesellschaften, jede mit Firmentafel. An den Stempeln steht die Entfernung: 31, 58, 84, dann nur noch 112. Neun Koffer stehen in einer Reihe, davor neun Paar Stiefel; an den Griffen hängen Schilder mit Ort und Zahl. An einem Stempel steckt eine Wegskizze, die den Schleichweg über den Berg zeigt, gezeichnet von jemandem, der das Tal kennt. Ein Tisch ist für neun gedeckt, in den Näpfen steht Öl; nachts sind sie leer und warm. Am Ende steht eine Mauer mit der Inschrift „Anno 1655“ und dem Bergmannszeichen auf dem Kopf, also stillgelegt. Die Glücksritter haben sie durchgebrochen. Im Schichtbuch gehen seit dem 15. Oktober 1891 jeden Tag neun hinein und keiner heraus, bis gestern. Nachts kommt eine frische Zeile dazu: zehn.
 - *Der alte Bau:* Das Bergwerk der ersten Siedler hinter der Mauer, mit Schlägel und Eisen gehauen, mit rostroten Erzgängen, Laufbohlen und einem Karren aus Holz. Vierzehn Paar Werkzeuge liegen ordentlich nebeneinander, als hätten alle zugleich aufgehört. Ein Relief zeigt den Pakt in fünf Bildern: Siedler graben; aus dem Dunkel kommen drei Finger; der Herr legt die Hand auf den Stein, von der anderen Seite liegt eine größere darauf; das Tal im Ring, davor Reiter und der Schnitter, die nicht hineinkommen; vierzehn vor einer Öffnung, daneben sieben mal sieben Striche. Nachts brennen vierzehn Talglampen, und auf dem letzten Bild geht jemand mit Hut voran. Am Ende hört der gehauene Fels auf, der glatte Stein beginnt; davor lehnen neun stumpf geschliffene Keilhauen der Glücksritter, und der Stein hat keinen Kratzer.
 - *Der runde Gang:* Glatt, mit drei Rillen, die ohne Absatz durchlaufen. Eine Kreiderechnung sucht das passende Werkzeug; am Ende stehen drei Finger, so groß wie der Mann daneben. Nach Osten führt der Gang zweimal in sich selbst. Die Pfeile zum Ausgang werden mehr, neben den neun Stiefelspuren läuft eine, die Hollerers Fuß gleicht, und durch einen Theodolit sieht man jemanden mit Hut und Laterne von hinten. Beim dritten Mal drückt der Turm aus dem Schloss in den Gang. Nachts hat er eine Öffnung und führt in den Schlosskeller. Neun Lichter gehen nachts immer ein Stück voraus.
 - *Unter dem Einbruch:* Der Steinring von außen, jetzt von unten. In der Mitte ein Ölspiegel, der im selben Takt steigt und sinkt; das Bohrseil hängt hinein. Hier fand die Jagd statt: ein zerrissenes Netz, vierzehn Spieße, deren Spitzen vom Loch weg zeigen, und eine Tafel mit fünf Zeilen (1704, 1753, 1802, 1851, eine ohne Jahr). Links stehen immer vierzehn Striche, die rechte Hälfte, für die Rückkehrer, ist leer. Im Öl spiegeln sich am Tag neun Lampen, die am Rand nicht stehen. Nachts stehen die Lampen da, und im Öl sieht man zehn Männer mit Hut.
@@ -253,7 +278,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 Das Ende besteht aus zwei getrennten Entscheidungen. Zuerst entscheidet sich am Stichtag, **was im Tal geschieht**. Danach schreibt Hollerer sein Gutachten, und davon hängt ab, **was der Graf tut**. Jede Verbindung hat einen eigenen kurzen Epilog: ein Bild und wenige Sätze.
 
 **Teil 1: Was im Tal geschieht**
-- **Verlängern.** Hollerer wird der neunte Herr. Fünf Menschen gehen hinunter, das Dorf ist sicher und dankbar. Er muss im Tal bleiben, denn ohne Herrn kehrt die Bedrohung zurück.
+- **Verlängern.** Hollerer wird der neunte Herr. Die fünf, die er bestimmt hat, gehen hinunter, das Dorf ist sicher und dankbar. Er muss im Tal bleiben, denn ohne Herrn kehrt die Bedrohung zurück.
 - **Gehen.** Hollerer reist vor dem Stichtag ab. Das Dorf schickt die fünf selbst, aber ohne Herrn kann niemand verlängern. Sie gehen umsonst, und die Bedrohung bleibt.
 - **Beenden.** Hollerer steht als Herr mit Ioann an der Öffnung und hat niemanden mitgebracht. Der von Unten kommt und wartet; man sieht ihn nie ganz. Hollerer sagt nicht zu. Dann muss der Durchbruch von innen zugemauert werden. Wer drinnen bleibt, hängt davon ab, wie Hollerer mit den Leuten umgegangen ist: Ostrowski („Das ist meine Mauer“), Ioann oder Hollerer selbst. Schicken darf er niemanden. Am Morgen singt der erste Vogel, und die Vermessung geht auf. Möglich nur mit Wörterbuch, Ioanns Vertrauen, dem ganzen Tagebuch und wenn das Tal Hollerer als Herrn anerkennt.
 
@@ -282,23 +307,14 @@ Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an sei
 5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), das ganze Dorf (fertig), die Stollen (fertig). Danach an den Pakt angepasst: alter Bau von 1655, Schenke, Jahreszahlen (fertig).
 6. **Die Geschichte in das fertige Tal einfügen,** in Schritten, die jeder für sich spielbar sind:
    1. Tag 2 im Schloss, Auftragsliste und Abendbrief (fertig).
-   2. Spiel an die beschlossene Geschichte anpassen (siehe unten), dann Vermessung, Alm, erstes Tagebuch.
+   2. Spiel an die beschlossene Geschichte anpassen (fertig), dann Vermessung, Alm, erstes Tagebuch.
    3. Wörterbuch, Wechsler an der Talpforte, Einsiedler.
    4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis.
    5. Die Jagd und das Ende in zwei Teilen.
    6. Gesamttest.
 
-## Im Spiel noch anzupassen
-
-Die Ortsbeschreibungen oben zeigen den gebauten Stand. Nach den Beschlüssen zur Geschichte ändert sich:
-
-- **Dachboden:** Koffer und Stiefel der neun kommen in den Stollen, dazu die Wegskizze. Der Dachboden wird Onufrys Ausguck zum Osthang; die nassen Spuren fallen weg. Das Briefthema zum Gepäck zieht mit um.
-- **Schmiede und Schächte:** Der große Riegel, seine Seite im Auftragsbuch, der Satz „Drei braucht es“ und die Haken im runden Gang fallen weg. Die Riegel an den Haustüren bleiben; es gibt sie seit dem Sommer.
-- **Natur:** mehr verfärbte Bäume und Tiere, die seltsam aussehen.
-
 ## Offene Punkte
 
-- Wer sind die fünf, die Hollerer bestimmen soll?
 - Sagt Hollerer dem Dorf vorher, dass er den Pakt beenden will? Vorschlag: Der Spieler entscheidet.
 - Welche Aufgabe behält Wechsler, wenn Ioann ehrlich übersetzt? Vorschlag: Er bringt das Wörterbuch und weiß, was außerhalb bekannt ist.
 - Sprachprüfung der ruthenischen und polnischen Sätze durch jemanden, der die Sprachen spricht, wäre gut.

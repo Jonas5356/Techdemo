@@ -53,10 +53,10 @@
   /* ---------- Hlyboke ---------- */
   // Bank zum Warten: Texte für eine Stunde, Abend, Nacht und Morgen
   const warten = (t1, tA, tN, tM) => [{ if: () => G.flag('nacht1') && G.flag('rundgang'), then: [{ ask: [['Eine Stunde sitzen bleiben', [{ pass: 60 }, [I, t1]], true], ['Bis zum Abend bleiben', [{ pass: 'abend' }, [I, tA]], true, S => S.clock < 1050 && S.clock >= 300], ['Warten, bis es Nacht ist', [{ pass: 'nacht' }, [I, tN]], true, S => S.time !== 'nacht'], ['Bis zum Morgen bleiben', [{ do: () => G.sleep() }, { sync: true }, { pass: 1 }, [I, tM]], true, S => S.time === 'nacht'], ['Nur kurz rasten', [], true]] }] }];
-  G.VAL = { spr, deko, forest, rows, warten };
+  G.VAL = { spr, deko, forest, rows, warten, GEMUESE: (...a) => GEMUESE(...a) };
   const SITZEN = warten('Die Schatten sind weitergewandert. Sonst hat sich nichts bewegt.', 'Hinter den Fenstern werden Lichter angezündet, eines nach dem anderen, von Osten nach Westen.', 'Die Lichter gehen aus, alle zugleich. Auf jeder Schwelle brennt jetzt eine Kerze.', 'Sie müssen eingeschlafen sein. Jemand hat Ihnen eine Decke über die Schultern gelegt.');
   const ANKUNFT = [
-    { walk: ['me', [[27.4, 13.6]]], speed: 1.6 }, { face: ['me', 3] }, { face: [OS, 3] }, [I, 'Das ganze Dorf steht auf dem Platz. Niemand hat gerufen, und niemand spricht.'],
+    { walk: ['me', [[27.4, 13.6]]], speed: 1.6 }, { face: ['me', 3] }, { face: [OS, 3] }, [I, 'Der Platz ist voller Leute. Niemand hat gerufen, und niemand spricht.'],
     { walk: [HR, [[26.1, 13.6]]], speed: 1 }, { face: [HR, 2] }, [I, 'Ein alter Mann tritt vor. Er hat den Hut abgenommen und hält Ihnen auf einem bestickten Tuch ein Brot hin, darauf ein Häufchen Salz.'],
     [HR, 'Вітаємо вас, вельможний пане. Хліб-сіль.', uk('Der Dorfälteste, Hryts. Er begrüßt den neuen Herrn.')], { set: 'name:' + HR },
     [ME, 'Sagen Sie ihm, dass ich nicht der Herr bin. Ich bin hier, um zu schätzen.'], [OS, 'Пан дякує.', uk()], [I, 'Hryts beugt sich über Ihre Hand und küsst sie, bevor Sie sie zurückziehen können.'],

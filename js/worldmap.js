@@ -6,6 +6,7 @@
   G.PLACES = {
     pforte: { name: 'Talpforte', x: 122, y: 24, room: 'talpforte', open: 'im_dorf', lab: [12, -3] },
     dorf: { name: 'Hlyboke', x: 118, y: 74, room: 'dorf', open: 'im_dorf', lab: [-15, 13] },
+    oberdorf: { name: 'Oberdorf', x: 97, y: 51, room: 'oberdorf', open: 'frei', lab: [-16, 9] },
     felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, room: 'felder', open: 'frei', lab: [-12, 11] },
     schloss: { name: 'Das Schloss', label: 'SCHLOSS', x: 166, y: 82, room: 'schloss', open: 'frei', lab: [-14, 13] },
     lager: { name: 'Holzfällerlager', label: 'HOLZLAGER', x: 50, y: 62, room: 'lager', open: 'frei', lab: [-18, 12] },
@@ -16,6 +17,7 @@
   // Wege: von, nach, Minuten zu Fuß, Stützpunkte
   const WAYS = [
     ['pforte', 'dorf', 50, [[122, 24], [116, 38], [124, 54], [118, 74]]],
+    ['dorf', 'oberdorf', 10, [[118, 74], [110, 68], [104, 58], [97, 51]]],
     ['dorf', 'schloss', 25, [[118, 74], [134, 78], [150, 74], [166, 82]]],
     ['dorf', 'felder', 15, [[118, 74], [112, 88], [96, 104]]],
     ['dorf', 'lager', 70, [[118, 74], [96, 76], [74, 62], [50, 62]]],
@@ -59,6 +61,7 @@
     const wall = R('#e8d8b4', 5), red = R('#a04a3a', 5), str = R('#b08c4a', 5), gy = R('#7a7078', 6), house = (x, y, w, c = str) => { p.poly([[x - 1, y], [x + w + 1, y], [x + w - 1, y - 4], [x + 1, y - 4]], c); p.rect(x, y, w, 3, wall[3]); p.rect(x + (w >> 1), y + 1, 1, 2, ink); };
     { const { x, y } = G.PLACES.pforte; for (const s of [-1, 1]) { p.poly([[x + s * 5, y + 5], [x + s * 15, y + 5], [x + s * 11, y - 9], [x + s * 7, y - 5]], gy); } p.rect(x - 4, y - 3, 1, 8, ink); p.rect(x + 4, y - 3, 1, 8, ink); p.rect(x - 5, y - 4, 11, 1, ink); }
     { const { x, y } = G.PLACES.dorf; house(x - 13, y - 2, 6); house(x - 9, y + 5, 7); house(x + 3, y + 5, 6); house(x + 6, y - 3, 5); p.rect(x - 3, y - 3, 6, 5, R('#8a6a50', 5)[3]); p.poly([[x - 5, y - 3], [x + 4, y - 3], [x, y - 10]], gy); p.rect(x, y - 15, 1, 5, ink); p.rect(x - 1, y - 13, 3, 1, ink); }
+    { const { x, y } = G.PLACES.oberdorf; house(x - 11, y + 2, 6); house(x - 2, y + 3, 6); house(x + 6, y - 1, 5); house(x - 6, y - 5, 5); house(x + 2, y - 7, 5); }
     { const { x, y } = G.PLACES.schloss; p.ell(x, y + 5, 15, 4, gr, { v: .5 }); p.rect(x - 11, y - 5, 22, 9, (i, j) => wall[(i - x + 11) % 4 === 1 && (j - y + 5) % 4 === 1 ? 0 : 3]); p.poly([[x - 13, y - 5], [x + 13, y - 5], [x + 9, y - 10], [x - 9, y - 10]], red); for (const s of [-12, 9]) { p.rect(x + s, y - 8, 4, 12, wall[2]); p.poly([[x + s - 1, y - 8], [x + s + 5, y - 8], [x + s + 2, y - 15]], red); } p.rect(x - 1, y, 3, 4, ink); }
     { const { x, y } = G.PLACES.lager; house(x - 7, y - 1, 6, R('#8a6a48', 5)); for (let k = 0; k < 5; k++) p.ell(x + 4 + (k % 3) * 3 + (k > 2 ? 1.5 : 0), y + 2 - (k > 2 ? 3 : 0), 1.7, 1.7, R('#c09a68', 5), { rim: .4 }); }
     { const { x, y } = G.PLACES.alm; house(x - 3, y, 6, R('#8a6a48', 5)); for (const [a, b] of [[-9, 3], [-7, 0], [6, 3], [9, 1]]) { p.rect(x + a, y + b, 3, 2, [238, 232, 214]); p.set(x + a + 3, y + b, ink); } }

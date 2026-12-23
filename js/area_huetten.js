@@ -7,6 +7,8 @@
   const haus = o => ({ valley: 'dorf', cap: '#33261f', doorWood: '#5a3e2c', D: 7.5, H: 5.4, amb: 'fire', amb2: { hell: [150, 134, 134], abend: [112, 88, 94], nacht: [54, 48, 72] }, ...o });
   const tuer = (at, spawn, wer, text) => ({ wall: 's', at, to: 'dorf', spawn, if: hell, no: [{ face: [wer, 0] }, ...satz(text)] }), fenster = at => ({ wall: 'n', at, s: 'huette', y: 3, say: null }), tag = at => [at + 1.2, 1.6, 1.6, 0xe8dcc0, .8, 7, 'tag', 1];
 
+  G.HAUS = { haus, fenster, tag, je };
+
   // Hryts: neun Herren, neun Brote
   G.ROOMS.h_hryts = haus({
     name: 'Haus des Dorfältesten', W: 12.5, floor: 'lehm_hryts', paper: 'hrytswand', klopf: [6, 7, 16, 'knock'],
