@@ -80,7 +80,7 @@
       if (o.rect) { room.exits.push(Object.assign({}, o)); continue; }
       let rect;
       if (o.wall === 'n') { const c = C('door', () => G.ART.deco.door(null, true)); b.drawImage(c, Math.round(sx(o.at) - c.width / 2), FY - c.height); rect = [o.at - .5, 0, 1, .55]; }
-      else if (o.wall === 's') { rect = [o.at - .6, d.D - .5, 1.2, .6]; room.fg.push({ gap: true, x0: sx(o.at - .75), x1: sx(o.at + .75) }); if (o.stein) { b.drawImage(C('schwelle', () => G.pix(44, 16, p => p.rect(0, 0, 44, 16, (i, j) => p.rv(G.ramp('#4c5258', 10, .9), .5 - j * .012 + (i < 2 || i > 41 || j < 2 ? .16 : 0), i, j)))), Math.round(sx(o.at) - 22), sy(d.D) - 14); } else { b.fillStyle = 'rgba(90,60,36,.9)'; b.fillRect(sx(o.at - .6), sy(d.D) - 14, 1.2 * T, 14); } }
+      else if (o.wall === 's') { const b2 = o.breit || .75; rect = [o.at - b2 + .15, d.D - .5, b2 * 2 - .3, .6]; room.fg.push({ gap: true, x0: sx(o.at - b2), x1: sx(o.at + b2) }); if (o.breit) { } else if (o.stein) { b.drawImage(C('schwelle', () => G.pix(44, 16, p => p.rect(0, 0, 44, 16, (i, j) => p.rv(G.ramp('#4c5258', 10, .9), .5 - j * .012 + (i < 2 || i > 41 || j < 2 ? .16 : 0), i, j)))), Math.round(sx(o.at) - 22), sy(d.D) - 14); } else { b.fillStyle = 'rgba(90,60,36,.9)'; b.fillRect(sx(o.at - .6), sy(d.D) - 14, 1.2 * T, 14); } }
       else {
         rect = [o.wall === 'w' ? 0 : d.W - .55, o.at - .5, .55, 1]; room.fg.push({ door: true, side: o.wall, y0: sy(o.at - .6), y1: sy(o.at + .6) });
         const lf = C('leaf' + o.wall, () => G.PROP.doorLeaf({ side: o.wall, wood: d.doorWood })), zl = o.at - .62;
@@ -282,7 +282,7 @@
     const gaps = room.fg.filter(g => g.gap); let x0 = 0;
     for (const g of gaps.concat([{ x0: W, x1: W }])) {
       if (g.x0 > x0) p.rect(x0, bottom, Math.round(g.x0 - x0), SOUTH, (i, j) => { const v = j - bottom; return p.rv(cr, (v < 1 ? .92 : v < 3 ? .72 : v > SOUTH - 2 ? .15 : .5) + (i % 24 === 0 ? -.08 : 0), i, j, .3); });
-      if (g.x0 < W) { p.rect(Math.round(g.x0), bottom, Math.round(g.x1 - g.x0), SOUTH, (i, j) => { const v = j - bottom; return v > SOUTH - 5 ? G.shade(p.rv(fl, .3, i, j), .35 + (SOUTH - v) * .1) : p.rv(fl, .58 + ((i - g.x0) % 4 === 0 ? -.15 : 0) + (v === 0 ? .2 : 0), i, j); }); for (const xx of [Math.round(g.x0) - 3, Math.round(g.x1)]) p.rect(xx, bottom - 2, 3, SOUTH + 2, (i, j) => p.rv(st, i === xx ? .95 : i === xx + 1 ? .7 : .4, i, j)); }
+      if (g.x0 < W && d.schwelle) { const sw = G.ramp(d.schwelle, 9, .9); p.rect(Math.round(g.x0), bottom, Math.round(g.x1 - g.x0), SOUTH, (i, j) => p.rv(sw, .6 - (j - bottom) * .035 + (G.noise.fbm(i / 7, j / 4, 77) - .5) * .4, i, j)); } else if (g.x0 < W) { p.rect(Math.round(g.x0), bottom, Math.round(g.x1 - g.x0), SOUTH, (i, j) => { const v = j - bottom; return v > SOUTH - 5 ? G.shade(p.rv(fl, .3, i, j), .35 + (SOUTH - v) * .1) : p.rv(fl, .58 + ((i - g.x0) % 4 === 0 ? -.15 : 0) + (v === 0 ? .2 : 0), i, j); }); for (const xx of [Math.round(g.x0) - 3, Math.round(g.x1)]) p.rect(xx, bottom - 2, 3, SOUTH + 2, (i, j) => p.rv(st, i === xx ? .95 : i === xx + 1 ? .7 : .4, i, j)); }
       x0 = g.x1;
     }
     p.outline(.35);

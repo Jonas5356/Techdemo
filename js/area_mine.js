@@ -1,8 +1,9 @@
 'use strict';
-/* Die Schächte: Bohrturm über einem Einbruch, Handschächte im Ring darum, drei Stollen in der Nordwand. Menschenleer.
+/* Die Schächte: Bohrturm über einem Einbruch, Handschächte im Ring darum, drei Stollen in der Nordwand; zwei davon führen hinein (area_stollen.js). Menschenleer.
    Dass hier jemand war, sieht man nur an den Lampen: am Tag hängen sie da, abends brennen sie, nachts sind sie fort. Noch ohne Handlung. */
 (() => {
   const { spr, deko, rows, warten } = G.VAL, I = '', nacht = S => S.time === 'nacht', abend = S => S.time === 'abend', { hash } = G.noise, L = (p, x) => G.kante(p, x);
+  const OS = 'ostrowski', allein = S => S.companion !== OS, MIT = [[OS, 'Da gehe ich nicht hinein, Herr Hollerer.'], { ask: [['Allein hineingehen', [[OS, 'Dann bin ich vor der Dunkelheit im Haus. Seien Sie es auch.'], { companion: null }], true], ['Draußen bleiben', [], true]] }];
   const WAND = [[-3, 7.8], [4, 8.6], [10, 8.3], [18, 8.5], [24, 8.1], [29.6, 8.6], [35, 8.2], [39, 6.6], [42, 3], [44.6, -3], [46, -5], [59, -5]];
   const WEG = [[-3, 27], [6, 27], [14, 28.8], [22, 29.4], [30, 29], [38, 27.8], [43.6, 22.6], [46.4, 16], [48.6, 9], [48.6, 0], [48.6, -4]], QUER = [[8.4, 9], [13, 11.4], [21, 13.2], [30, 14], [38, 15.4], [45.8, 17.4]], OELWEG = [[14, 28.8], [16.4, 31.6], [18, 36]];
   const nah = (x, z, pts) => { let m = 99; for (let k = 1; k < pts.length; k++) { const [a, b] = pts[k - 1], [c, d] = pts[k], u = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - u * (c - a), z - b - u * (d - b))); } return m; };
@@ -23,7 +24,8 @@
       { ch: 'S', poly: [[2.6, 9], [13, 9.4], [15, 14], [14.4, 21], [8, 22.6], [2, 21]], rag: 18 }, { ch: 'S', poly: [[34, 9], [43.6, 9], [44, 13.6], [35, 13.8]], rag: 16 }, { ch: 'S', poly: [[43, 32], [55, 31.4], [55.6, 38], [44, 38]], rag: 16 }, { ch: 'S', poly: [[15.4, 8], [22, 8], [22, 10.4], [16, 10.8]], rag: 14 },
       { ch: 'e', pts: WEG, w: 1.7 }, { ch: 'e', pts: QUER, w: 1.2 }, { ch: 'e', pts: [[47.4, 13.6], [50, 14.5], [54, 14.4]], w: 1 }, { ch: 'e', pts: OELWEG, w: 1.2 }, { ch: 'y', pts: [[29.6, 7.6], [29.5, 12], [29.7, 19]], w: 2.6 }, { ch: 'y', pts: [[21.6, 20], [22.4, 24.6]], w: 1.2 }, { ch: 'y', pts: [[36.8, 24], [37.4, 21.6]], w: 1.3 }],
     arrive: { schloss: [48.6, 1.8, 0], felder: [1.4, 27, 2], any: [48.6, 1.8, 0] },
-    doors: [{ rect: [47, 0, 3.2, .5], map: true }, { rect: [0, 25.4, .5, 3.2], map: true }],
+    doors: [{ rect: [47, 0, 3.2, .5], map: true }, { rect: [0, 25.4, .5, 3.2], map: true },
+      { rect: [7.5, 8.5, 1.8, .55], to: 'st_holz', spawn: [2.6, 5.9, 1], if: allein, no: MIT }, { rect: [28.5, 8.7, 2.2, .65], to: 'st_gang', spawn: [8, 5.7, 1], if: allein, no: MIT }],
     solids: Array.from({ length: 98 }, (_, k) => { const x = -3 + k * .5; return [x, -3, .5, Math.max(0, L(WAND, x + .25) + 2.9)]; }).filter(r => r[3] > 0 && r[0] < 46).concat(loch),
     obj: [
       { t: 'cliff', x: -3, z: -5, w: 49, d: 15, seed: 21, top: null, bot: WAND, flat: true, deep: true, keyZ: -5, low: true, noGrass: true, shadow: false, solid: false, sol: [], alt: [[29.6, 3.6, 7, 6], [17, 5, 3, 2.4], [40, 1, 2.6, 2]] },

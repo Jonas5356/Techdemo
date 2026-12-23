@@ -84,7 +84,7 @@
     if (ex.msg) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; say([['', ex.msg]]); return; }
     if (ex.steps) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; run(ex.steps); return; }
     if (ex.nachts && G.S.time === 'nacht') ex = Object.assign({}, ex, ex.nachts); // manche Tür führt nachts woandershin
-    travel(ex.to, ex.spawn, ex);
+    travel(ex.to, typeof ex.spawn === 'function' ? ex.spawn(player) : ex.spawn, ex);
   }
   /* ---------- Sitzen ---------- */
   // Sitzplätze: obj.seat = { id, x, z, dir, keyOff, stand: [x, z], onSit, if } oder room.d.seats

@@ -61,6 +61,7 @@
   A.chop = (v = 1) => { if (!ac || v < .03) return; noise(t0(), .06, 900, 1.6, .34 * v); noise(t0(), .11, 260, 2, .5 * v, out, 'lowpass'); noise(t0() + .33, .1, 420, 1.4, .07 * v, verb); };
   A.amboss = (v = 1) => { if (!ac || v < .03) return; for (let i = 0; i < 3; i++) { noise(t0() + i * .55, .09, 210, 2, .42 * v, out, 'lowpass'); tone(t0() + i * .55, 196, .5, .035 * v, 'triangle', out, true); tone(t0() + i * .55, 523, .3, .014 * v, 'sine', out, true); } }; // dreimal, von unten
   A.stimme = () => { if (!ac) return; [[92, .3], [78, .42], [84, .36]].forEach(([f, d], i) => { const t = t0() + .1 + i * .62; tone(t, f, d, .16, 'sawtooth', verb); tone(t + .03, f * 1.5, d, .05, 'triangle', verb); noise(t, d, 420, 3, .05, verb); }); }; // Silben, die noch nicht sitzen
+  A.haue = (v = 1) => { if (!ac || v < .03) return; for (let i = 0; i < 9; i++) { const t = t0() + i * .62 + (i % 3) * .03; noise(t, .05, 1500, 7, .1 * v); noise(t, .16, 210, 2, .14 * v, out, 'lowpass'); } }; // Hauen auf Stein, weit weg
   A.knock = () => { if (!ac) return; for (let i = 0; i < 3; i++) noise(t0() + i * .26, .07, 240, 2.5, .5, out, 'lowpass'); };
   // Umgebungsgeräusche je Raum
   let sm = 0;

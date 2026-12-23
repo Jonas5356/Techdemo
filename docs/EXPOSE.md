@@ -164,7 +164,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
 | Alm | Hirten und Schafe, Blick auf die Muster der Felder | gebaut, ohne Handlung |
 | Klause | der Einsiedler | gebaut, ohne Handlung |
-| Schächte | die Schächte der Glücksritter, Bohrturm, ältere Stollen | gebaut, ohne Handlung |
+| Schächte | die Schächte der Glücksritter, Bohrturm, ältere Stollen, auch innen | gebaut, ohne Handlung |
 
 **Der ältere Stein.** Am Schloss ist nur die Schale barock. Darunter und dazwischen steckt ein dunkler, fugenlos gefügter Stein ohne Verwitterung: im Sockel, der nicht zur Front passt und Fenster verschluckt, im Türstock mit den falschen Maßen, im runden Turm ohne Fenster, im Pflaster unter dem Kies, im Steinkreis und in der Treppe in die Erde. Er wird im Spiel nur gezeigt und nie erklärt. In den anderen Bereichen, vor allem in den Schächten, kehrt er wieder.
 
@@ -202,6 +202,11 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Die Schächte.** Am Weg steht eine Tafel mit vier Gesellschaften von außerhalb, übereinandergemalt und durchgestrichen, die erste von 1874, die letzte von 1891. Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
+**Die Stollen.** Zwei der drei Öffnungen in der Nordwand führen hinein, Ostrowski kommt nicht mit. Der Weg zurück ist immer offen.
+- *Der Stollen:* Vorn stehen die Zimmerungen der vier Gesellschaften, jede mit Firmentafel. An den Stempeln steht die Entfernung: 31, 58, 84, dann nur noch 112. Ein Tisch ist für neun gedeckt, in den Näpfen steht Öl; nachts sind sie leer und warm. Neun Keilhauen sind stumpf geschliffen, der Stein dahinter hat keinen Kratzer. Im Schichtbuch gehen seit dem 15. Oktober 1891 jeden Tag neun hinein und keiner heraus, bis gestern. Nachts kommt eine frische Zeile dazu: zehn.
+- *Der runde Gang:* Glatt, mit drei Rillen, die ohne Absatz durchlaufen. Eine Kreiderechnung sucht das passende Werkzeug; am Ende stehen drei Finger, so groß wie der Mann daneben. Nach Osten führt der Gang zweimal in sich selbst. Die Pfeile zum Ausgang werden mehr, neben den neun Stiefelspuren läuft eine, die Hollerers Fuß gleicht, und durch einen Theodolit sieht man jemanden mit Hut und Laterne von hinten. Beim dritten Mal drückt der Turm aus dem Schloss in den Gang. Nachts hat er eine Öffnung und führt in den Schlosskeller. Neun Lichter gehen nachts immer ein Stück voraus.
+- *Unter dem Einbruch:* Der Steinring von außen, jetzt von unten. In der Mitte ein Ölspiegel, der im selben Takt steigt und sinkt; das Bohrseil hängt hinein. Hier fand die Jagd statt: ein zerrissenes Netz, vierzehn Spieße, deren Spitzen vom Loch weg zeigen, und eine Tafel mit fünf Zeilen (1702, 1748, 1791, 1836, eine ohne Jahr). Links stehen immer vierzehn Striche, rechts dreizehn, zehn, sechs, einer, keiner. Im Öl spiegeln sich am Tag neun Lampen, die am Rand nicht stehen. Nachts stehen die Lampen da, und im Öl sieht man zehn Männer mit Hut.
+
 **Ereignisse, die an Wissen hängen statt an Tagen**
 - Die Kirche mit dem Jüngsten Gericht in der Nahansicht (gebaut); der Kantor gibt den Schlüssel nicht gleich her.
 - Fund des Wörterbuchs.
@@ -226,7 +231,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
-5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), das ganze Dorf (fertig), zuletzt die Stollen.
+5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), das ganze Dorf (fertig), die Stollen (fertig). Als Nächstes die Handlung.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
 ## Offene Punkte
