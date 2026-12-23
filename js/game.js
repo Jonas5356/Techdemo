@@ -123,7 +123,7 @@
     $('opts').innerHTML = ''; D.opts = null; $('tr').textContent = ''; $('tr').classList.remove('on');
     for (;;) {
       while (D.stack.length && D.stack[D.stack.length - 1].i >= D.stack[D.stack.length - 1].steps.length) D.stack.pop();
-      if (!D.stack.length) { $('dlg').classList.remove('open'); if (mode === 'dialog' || mode === 'cut') mode = 'play'; if (room) room.idleT = 0; G.merke(G.S); const cb = D.onEnd; D.onEnd = null; G.save(); cb && cb(); return; }
+      if (!D.stack.length) { $('dlg').classList.remove('open'); if (mode === 'dialog' || mode === 'cut') mode = 'play'; if (room) room.idleT = 0; G.nachtragen(G.S); G.merke(G.S); const cb = D.onEnd; D.onEnd = null; G.save(); cb && cb(); return; }
       const top = D.stack[D.stack.length - 1], st = top.steps[top.i++];
       if (!st) continue;
       if (Array.isArray(st)) { line(st); return; }
@@ -152,7 +152,7 @@
       }
       if (st.blende) { $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0; fadeCb = () => { st.blende(G.S, api); camFollow(true); fadeTo = 1; mode = 'dialog'; next(); }; return; } // kurz abblenden und umstellen
       if (st.lantern !== undefined) { G.S.lantern = st.lantern; continue; }
-      if (st.learn) { let n = 0; for (const [w, l, de] of st.learn) if (G.learn(w, l, de)) n++; if (n) toast(`${n} ${n === 1 ? 'neues Wort' : 'neue Wörter'} im Wörterbuch`); continue; }
+      if (st.learn) { let n = 0; for (const [w, l, de, x] of st.learn) if (G.learn(w, l, de, x) && !x) n++; if (n) toast(`${n} ${n === 1 ? 'neues Wort' : 'neue Wörter'} im Wörterbuch`); continue; }
       if (st.note) { if (G.note(st.note)) toast('Ins Gutachten eingetragen: ' + st.note.name + G.abgehakt(st.note.id)); continue; }
       if (st.if !== undefined) { D.stack.push({ steps: cond(st.if) ? st.then || [] : st.else || [], i: 0 }); continue; }
       if (st.do) { st.do(G.S, api); continue; }
@@ -175,15 +175,16 @@
     $('txt').innerHTML = gloss(D.full);
     const trs = Object.assign({}, o.trs || {}); if (o.tr) trs[o.by || 'ostrowski'] = o.tr;
     const by = Object.keys(trs).filter(present).sort((a, b) => (comp && comp.id === b) - (comp && comp.id === a));
-    if (by.length) { const k = by[0]; $('tr').innerHTML = `<b>${G.NAMES[k]} übersetzt:</b> »${esc(trs[k])}«`; $('tr').classList.add('on'); }
-    else if (D.cur[0] !== 'me' && !G.S.flags['hint:' + o.lang]) { G.S.flags['hint:' + o.lang] = 1; $('tr').innerHTML = `<i>Sie verstehen kein Wort. Das war ${LANG[o.lang] || 'fremd'}.</i>`; $('tr').classList.add('on'); }
+    const u = by.length ? G.uebersetzt(D.full, by[0], trs[by[0]]) : null; if (D.cur[0] !== 'me') G.mitschreiben(G.S, D.cur[0], D.full, u && by[0], u && (u.weg ? '-' : u.text));
+    if (u) { $('tr').innerHTML = `<b>${G.NAMES[by[0]]}${u.weg ? '' : ' übersetzt'}:</b> »${esc(u.text)}«`; $('tr').classList.add('on'); }
+    else if (D.cur[0] !== 'me' && !o.still && !G.S.flags['hint:' + o.lang]) { G.S.flags['hint:' + o.lang] = 1; $('tr').innerHTML = `<i>Sie verstehen kein Wort. Das war ${LANG[o.lang] || 'fremd'}.</i>`; $('tr').classList.add('on'); }
   }
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // bekannte Wörter im Original hervorheben, mit Bedeutung
   function gloss(text) {
-    const ws = Object.keys(G.S.words).sort((a, b) => b.length - a.length); let h = esc(text);
-    for (const w of ws) { const re = new RegExp(`(^|[^\\p{L}])(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=[^\\p{L}]|$)`, 'giu'); h = h.replace(re, (m, a, b) => `${a}<span class="kw" title="${esc(G.S.words[w].de)}">${b}<sup>${esc(G.S.words[w].de)}</sup></span>`); }
-    return h;
+    const m = {}; for (const [w, v] of Object.entries(G.S.words)) for (const f of G.formen(w)) if (!m[f.toLowerCase()] || v.de) m[f.toLowerCase()] = v;
+    const ws = Object.keys(m).sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (!ws.length) return esc(text);
+    return esc(text).replace(new RegExp(`(^|[^\\p{L}’])(${ws.join('|')})(?=[^\\p{L}’]|$)`, 'giu'), (q, a, b) => { const v = m[b.toLowerCase()], de = esc(v.de || (v.x === 2 ? '?' : 'gestrichen')); return `${a}<span class="kw${v.x ? ' weg' : ''}" title="${de}">${b}<sup>${de}</sup></span>`; });
   }
   const seenKey = (st, o) => 'seen:' + (st.id || '') + '|' + o[0];
   function ask(st) {
@@ -281,10 +282,13 @@
   function renderBook() {
     const S = G.S, b = $('bookBody');
     document.querySelectorAll('#book .tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === bookTab));
-    $('tabRund').hidden = !G.flag('rundgang'); $('tabSkiz').hidden = !G.skizzen(S).length;
+    $('tabRund').hidden = !G.flag('rundgang'); $('tabSkiz').hidden = !G.skizzen(S).length; $('tabMit').hidden = !G.schriften(S).length;
     if (bookTab === 'rund') {
       const punkt = r => { const n = r.was.filter(G.hat).length; return `<div class="punkt${n === r.was.length ? ' fertig' : ''}"><img src="${G.rundgangBild(r.id)}" alt=""><div><b>${r.name}</b>${r.was.map(w => { const e = S.notes.find(q => q.id === w); return `<p class="${e ? 'da' : ''}">${esc((e || G.POSTEN[w]).name)}</p>`; }).join('')}</div><span>${n} von ${r.was.length}</span></div>`; };
       b.innerHTML = `<h2>Rundgang</h2><p class="sub">Nach dem Zettel von Feliks Ostrowski. Eine Zeile ist nicht zu lesen.</p>` + G.RUNDGANG.map(punkt).join('') + (S.briefe.length ? '<h3>Briefe nach Wien</h3>' + S.briefe.map(q => `<div class="row"><div><b>${esc(G.briefKurz(q))}</b>${q.antwort ? `<p>Antwort: ${esc(q.antwort.join(' · '))}</p>` : ''}</div><span>Tag ${q.tag}</span></div>`).join('') : '');
+    } else if (bookTab === 'mit') {
+      const f = (wer, t) => t ? `<p><b>${esc(wer)}</b> ${t === '-' ? 'hat nicht übersetzt.' : `»${esc(t)}«`}</p>` : '';
+      b.innerHTML = '<h2>Mitschrift</h2><p class="sub">Nach dem Gehör aufgeschrieben.</p>' + G.gruppen(S).map(([k, es]) => `<h3>${esc(k)}</h3>` + es.map(e => `<div class="satz"><div lang="${G.SAETZE[e.o].lang}">${gloss(e.o)}</div>${f('Ostrowski:', e.f.ostrowski)}${f('Ostrowski, später:', e.f.spaeter)}${f('Wechsler:', e.f.wechsler)}${f('Vater Ioann:', e.f.ioann)}</div>`).join('')).join('');
     } else if (bookTab === 'skiz') {
       b.innerHTML = '<h2>Skizzen</h2>'; for (const [id, name] of G.skizzen(S)) { const h = document.createElement('h3'), c = document.createElement('canvas'), v = G.VIEWS[id].paint(); h.textContent = name; c.width = v.width; c.height = v.height; c.getContext('2d').drawImage(v, 0, 0); c.className = 'skizze'; c.style.width = v.width * Math.max(1, Math.floor((b.clientWidth - 20) / v.width)) + 'px'; b.append(h, c); }
     } else if (bookTab === 'gut') {
@@ -292,7 +296,7 @@
       b.innerHTML = `<h2>Gutachten über das Gut Hlyboke</h2><p class="sub">Erstellt im Auftrag Sr. Hochgeboren Graf Teodor Wyszomirski · ${G.TIMES[S.time].label}${S.day ? ', Tag ' + S.day : ''}</p>` + (secs || '<p class="empty">Noch keine Einträge. Untersuchen Sie, was zum Gut gehört.</p>') + `<div class="sum"><span>Summe der Schätzungen</span><b>${G.kronen(G.total())}</b></div>`;
     } else {
       const ws = Object.entries(S.words);
-      b.innerHTML = `<h2>Wörterbuch</h2><p class="sub">Was Sie verstanden zu haben glauben.</p>` + (ws.length ? ['uk', 'pl'].map(l => { const e = ws.filter(([, v]) => v.lang === l); return e.length ? `<h3>${l === 'uk' ? 'Ruthenisch' : 'Polnisch'}</h3>` + e.map(([w, v]) => `<div class="row"><div><b lang="${l}">${esc(w)}</b></div><span>${esc(v.de)}</span></div>`).join('') : ''; }).join('') : '<p class="empty">Noch leer.</p>');
+      b.innerHTML = `<h2>Wörterbuch</h2><p class="sub">Was Sie verstanden zu haben glauben.</p>` + (ws.length ? ['uk', 'pl'].map(l => { const e = ws.filter(([, v]) => v.lang === l); return e.length ? `<h3>${l === 'uk' ? 'Ruthenisch' : 'Polnisch'}</h3>` + e.map(([w, v]) => `<div class="row"><div><b lang="${l}">${esc(w)}</b></div><span${v.x ? ' class="weg"' : ''}>${esc(v.de || (v.x === 2 ? 'ausgeschabt' : 'durchgestrichen'))}</span></div>`).join('') : ''; }).join('') : '<p class="empty">Noch leer.</p>');
     }
   }
   document.querySelectorAll('#book .tab').forEach(t => t.addEventListener('click', () => { bookTab = t.dataset.tab; renderBook(); }));
@@ -369,7 +373,7 @@
     if (it.npc) {
       const n = it.npc, steps = talkSteps(n);
       n.talkN++; n.talking = true;
-      if (!n.cat && !n.sit) { const dx = player.x - n.x, dz = player.z - n.z; n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1); n.moving = false; frame(n); }
+      if (!n.cat && !n.sit && !n.def.starr) { const dx = player.x - n.x, dz = player.z - n.z; n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1); n.moving = false; frame(n); }
       if (n.cat) { G.au.purr(); n.moving = false; n.wait = 4; frame(n); }
       run(steps, () => { n.talking = false; n.wait = 2 + Math.random() * 2; });
       return;
@@ -415,7 +419,7 @@
     if (mode === 'map') { const v = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k]; if (v) return mapDir(...v); }
     if (k === 'n' || k === 'i') return pressed('book');
     if (k === 'escape') return pressed('esc');
-    if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { const tabs = ['rund', 'gut', 'skiz', 'wort'].filter(t => t === 'rund' ? G.flag('rundgang') : t !== 'skiz' || G.skizzen(G.S).length), d = k === 'arrowleft' || k === 'a' ? tabs.length - 1 : 1; bookTab = tabs[(tabs.indexOf(bookTab) + d) % tabs.length]; renderBook(); return; }
+    if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { const tabs = ['rund', 'gut', 'skiz', 'mit', 'wort'].filter(t => t === 'rund' ? G.flag('rundgang') : t === 'mit' ? G.schriften(G.S).length : t !== 'skiz' || G.skizzen(G.S).length), d = k === 'arrowleft' || k === 'a' ? tabs.length - 1 : 1; bookTab = tabs[(tabs.indexOf(bookTab) + d) % tabs.length]; renderBook(); return; }
     if (mode === 'dialog' && D.opts) {
       if (k === 'arrowup' || k === 'w') { D.sel = (D.sel + D.opts.length - 1) % D.opts.length; markOpt(); G.au.blip(); return; }
       if (k === 'arrowdown' || k === 's') { D.sel = (D.sel + 1) % D.opts.length; markOpt(); G.au.blip(); return; }
@@ -442,7 +446,7 @@
   /* ---------- Start ---------- */
   function startGame(cont) {
     if (mode !== 'title') return; G.au.init(); $('title').classList.add('gone');
-    if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); if (G.flag('nacht1') && !G.flag('rundgang') && room.d.ext) toast('Im Schloss wartet man mit dem Frühstück auf Sie.'); return; }
+    if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; G.nachtragen(G.S); enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); if (G.flag('nacht1') && !G.flag('rundgang') && room.d.ext) toast('Im Schloss wartet man mit dem Frühstück auf Sie.'); return; }
     G.newGame(); mode = 'play'; const s = G.START;
     if (G.freeRoam) { G.S.day = 2; G.S.flags.rundgang_tag = 2; G.setTime('vormittag'); for (const f of ['frei', 'im_dorf', 'nacht1', 'rundgang', 'ostrowski', 'vname', 'trig:morgen_schloss', ...Object.keys(G.ROOMS).map(r => 'entered:' + r)]) G.set(f); enter('dorf', G.ROOMS.dorf.arrive.schloss); setTimeout(openMap, 500); return; }
     G.setTime(s.time); showCard(s.card, () => { enter(s.room, s.at); mode = 'play'; });

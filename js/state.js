@@ -2,7 +2,7 @@
 /* Spielzustand: Merker, Tag und Tageszeit, Begleiter, Gutachten, Wörterbuch. Wird im Browser gespeichert. */
 (() => {
   const KEY = 'tycha-save-1';
-  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, briefe: [], entwurf: null, neu: {}, wege: null, mess: null, lantern: false, clock: 600 });
+  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, briefe: [], entwurf: null, neu: {}, wege: null, mess: null, schrift: {}, lantern: false, clock: 600 });
   G.S = fresh();
   G.flag = k => !!G.S.flags[k];
   G.set = (k, v = true) => { G.S.flags[k] = v; };
@@ -20,7 +20,7 @@
   G.kronen = v => v == null ? '—' : G.zahl(v) + ' K';
 
   // Wörterbuch: Original → Bedeutung, nach Sprache
-  G.learn = (w, lang, de) => { if (G.S.words[w]) return false; G.S.words[w] = { lang, de }; return true; };
+  G.learn = (w, lang, de, x) => { if (G.S.words[w]) return false; G.S.words[w] = x ? { lang, de: '', x } : { lang, de }; return true; }; // x: im Wörterbuch durchgestrichen (1) oder ausgeschabt (2)
 
   // Uhr im Tal: Minuten seit Mitternacht. Sie läuft nicht von selbst, nur Wege und Warten kosten Zeit.
   const HOURS = [[300, 'morgen'], [510, 'vormittag'], [690, 'mittag'], [840, 'nachmittag'], [1050, 'abend'], [1200, 'nacht']], START = { morgen: 420, vormittag: 570, mittag: 720, nachmittag: 930, abend: 1080, nacht: 1290 };

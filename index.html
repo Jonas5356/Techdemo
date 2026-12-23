@@ -70,6 +70,7 @@ button{font:inherit;color:inherit}
 #title.ready #go{opacity:1}#title.ready #load{opacity:0}
 #txt.foreign{font-style:normal;color:#3a2620;letter-spacing:.01em}
 .kw{border-bottom:1px dotted var(--rose);position:relative}.kw sup{font-size:11px;color:var(--rose);margin-left:2px;font-style:italic}
+.kw.weg{border-bottom:0;text-decoration:line-through;text-decoration-color:#7a4a30}.kw.weg sup{text-decoration:none;color:#7a4a30;display:inline-block}
 #tr{display:none;margin:8px 0 0;padding:6px 12px;border-left:3px solid var(--gold);background:rgba(217,180,106,.14);font-size:16px;color:#5e4434}#tr.on{display:block}#tr b{font:700 14px "Cormorant SC",serif;color:#7a1a26;margin-right:4px}
 #book{position:fixed;left:50%;top:50%;width:min(720px,calc(100% - 24px));max-height:calc(100% - 40px);transform:translate(-50%,-50%) scale(.97);opacity:0;pointer-events:none;transition:.2s;display:flex;flex-direction:column;padding:16px 30px 34px}
 #book.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
@@ -80,7 +81,7 @@ button{font:inherit;color:inherit}
 #bookBody h2{margin:6px 0 0;font:700 24px/1.2 "Cormorant SC",serif;color:#3a2620}#bookBody .sub{margin:2px 0 10px;font-style:italic;color:#7a6050;font-size:15px}
 #bookBody h3{margin:16px 0 4px;font:700 17px "Cormorant SC",serif;color:#7a1a26;border-bottom:1px solid rgba(168,122,58,.4)}
 #bookBody .row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .row p{margin:2px 0 0;font-size:15px;color:#6a5444}#bookBody .row>span{white-space:nowrap;font-variant-numeric:tabular-nums}#bookBody .row.nv>span{color:#a08878}
-#book .tab[hidden]{display:none}#bookBody .skizze{display:block;margin:4px auto 14px;image-rendering:pixelated;box-shadow:0 2px 8px rgba(50,30,20,.35)}
+#book .tab[hidden]{display:none}#bookBody .satz{padding:8px 0 9px;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .satz>div{font-size:18px;line-height:1.55;color:#3a2620}#bookBody .satz p{margin:3px 0 0 16px;font-size:16px;color:#5e4434}#bookBody .satz p b{font:700 14px "Cormorant SC",serif;color:#7a1a26;margin-right:3px}#bookBody .row>span.weg{color:#7a4a30;font-style:italic}#bookBody .skizze{display:block;margin:4px auto 14px;image-rendering:pixelated;box-shadow:0 2px 8px rgba(50,30,20,.35)}
 #zahl{position:fixed;left:50%;top:64px;transform:translateX(-50%);min-width:64px;padding:2px 14px;text-align:center;background:rgba(253,246,228,.95);color:var(--ink2);border:1px solid var(--gold2);border-radius:6px;font:700 26px "Cormorant SC",serif;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6}#zahl.on{opacity:1}
 #bookBody .punkt{display:flex;gap:16px;align-items:flex-start;padding:10px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .punkt img{width:72px;height:48px;image-rendering:pixelated;flex:none}#bookBody .punkt>div{flex:1}#bookBody .punkt p{margin:1px 0 0;font-size:15px;color:#8a7868}#bookBody .punkt p.da{color:#3a2620;text-decoration:line-through;text-decoration-color:#7a1a26}#bookBody .punkt>span{white-space:nowrap;color:#6a5444}#bookBody .punkt.fertig b{color:#7a1a26}
 #bookBody .sum{display:flex;justify-content:space-between;margin-top:14px;padding-top:8px;border-top:2px solid var(--gold2);font-size:18px}#bookBody .empty{font-style:italic;color:#8a7060}
@@ -118,7 +119,7 @@ button{font:inherit;color:inherit}
   <div id="stats"></div>
 </div>
 <button id="tact">Sprechen</button>
-<div id="book" class="frame" role="dialog" aria-label="Notizbuch"><nav><button class="tab" id="tabRund" data-tab="rund" hidden>Rundgang</button><button class="tab" data-tab="gut">Gutachten</button><button class="tab" id="tabSkiz" data-tab="skiz" hidden>Skizzen</button><button class="tab" data-tab="wort">Wörterbuch</button><button id="bookClose" aria-label="Schließen">×</button></nav><div id="bookBody"></div></div>
+<div id="book" class="frame" role="dialog" aria-label="Notizbuch"><nav><button class="tab" id="tabRund" data-tab="rund" hidden>Rundgang</button><button class="tab" data-tab="gut">Gutachten</button><button class="tab" id="tabSkiz" data-tab="skiz" hidden>Skizzen</button><button class="tab" id="tabMit" data-tab="mit" hidden>Mitschrift</button><button class="tab" data-tab="wort">Wörterbuch</button><button id="bookClose" aria-label="Schließen">×</button></nav><div id="bookBody"></div></div>
 <div id="view" role="dialog"><figure><canvas id="vc"></canvas><figcaption id="vcap"></figcaption></figure></div>
 <div id="tmap" role="dialog" aria-label="Karte des Tals"><div class="mbox frame"><button id="mclose" aria-label="Karte schließen">×</button><canvas id="mc"></canvas><div class="mfoot"><div><b id="mname"></b><p id="msub"></p></div><button id="mgo">Hingehen</button></div></div></div>
 <div id="toast" role="status"></div>
@@ -171,6 +172,7 @@ button{font:inherit;color:inherit}
 <script src="js/art_story.js"></script>
 <script src="js/art_tal.js"></script>
 <script src="js/art_messen.js"></script>
+<script src="js/art_buch.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/worldmap.js"></script>
 <script src="js/valley.js"></script>
@@ -195,6 +197,8 @@ button{font:inherit;color:inherit}
 <script src="js/natur.js"></script>
 <script src="js/story.js"></script>
 <script src="js/messen.js"></script>
+<script src="js/sprache.js"></script>
+<script src="js/ioann.js"></script>
 <script src="js/abend.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/render.js"></script>

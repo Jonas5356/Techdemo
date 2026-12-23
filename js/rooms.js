@@ -15,7 +15,7 @@
     oel: { id: 'oel', sec: 'Anmerkungen', name: 'Mögliche Ölvorkommen', note: 'Laut Lemberger Geologen könnten ölführende Schichten unter dem Tal liegen. Vertraulich, auch gegenüber dem Verwalter.' },
     kataster: { id: 'kataster', sec: 'Grundlagen', name: 'Katastralmappe von 1852', note: 'Gemeinde Hlyboke, Kreis Stryj. Gutshof, Dorf, Kirche, Schenke, alte Schächte am Osthang. Das obere Tal ist „nicht aufgenommen“.' },
     holz: { id: 'holz_tycha', sec: 'Anmerkungen', name: 'Holz aus dem Tal', note: 'Laut einem Holzhändler aus Drohobycz kauft niemand Holz aus dem Tal der Tycha. Gründe nennt er nicht.' },
-    karte: { id: 'karte_wechsler', sec: 'Anmerkungen', name: 'Visitenkarte von S. Wechsler', note: 'Holzhandel, Drohobycz, Ringplatz 9. „Falls Sie einen Übersetzer brauchen. Einen, dem Sie trauen können.“' },
+    karte: { id: 'karte_wechsler', sec: 'Anmerkungen', name: 'Visitenkarte von S. Wechsler', note: 'Holzhandel, Drohobycz, Ringplatz 9. „Falls Sie es sich anders überlegen.“' },
   };
 
   // Telegrafendrähte am Bahnhof: Mastköpfe [Kachel-x, Bildzeile], dazu das Drahtstück, auf dem eine Krähe sitzt
@@ -232,8 +232,7 @@
     [I, 'Die Bremsen kreischen. Der Wald vor dem Fenster wird langsamer, Stamm für Stamm.'], { brake: true }, { amb: 'in' },
     [KO, 'Turzany! Stacja końcowa! Proszę wysiadać!', pl('Turzany. Endstation. Alle aussteigen.', WE)],
     { pose: [WE, 'stand', 4.55, 2.15, 3, 0] }, { stand: true }, { face: ['me', WE] },
-    [WE, 'Herr Hollerer.'], [I, 'Wechsler hält Ihnen eine Visitenkarte hin.'], [WE, 'Falls Sie einen Übersetzer brauchen. Einen, dem Sie trauen können.'],
-    [WE, 'Ich bin heute Nacht noch in Turzany. Danach in Drohobycz, Ringplatz neun.'],
+    [WE, 'Herr Hollerer.'], [I, 'Wechsler hält Ihnen eine Visitenkarte hin.'], [WE, 'Falls Sie es sich anders überlegen. Der Zug zurück geht morgen früh um sechs.'],
     { set: 'karte' }, { note: NOTE.karte },
     { go: ['bahnhof', 14.4, 1.75, 0], card: 'Turzany. Endstation.\nAm späten Nachmittag.', time: 'nachmittag' },
   ];
@@ -296,7 +295,7 @@
         if (G.flag('ostrowski') && !G.flag('we_os')) return [[I, 'Wechsler steht nicht auf. Er nickt Ostrowski zu, knapp.'], [WE, 'Pan Ostrowski.', { lang: 'pl' }],
           [OS, 'Pan Wechsler. Daleko pan zajechał.', { lang: 'pl' }], [WE, 'Nie tak daleko jak pan, panie Ostrowski. Jutro rano wracam.', { lang: 'pl' }], [OS, 'Szczęśliwej drogi.', { lang: 'pl' }],
           [WE, 'Herr Hollerer. Meine Karte haben Sie.'], { set: 'we_os' }];
-        if (G.flag('ostrowski')) return [[WE, 'Gute Reise, Herr Hollerer. Denken Sie an meine Karte.']];
+        if (G.flag('ostrowski')) return [[WE, 'Gute Reise, Herr Hollerer.']];
         return [[WE, 'Ah, Herr Hollerer. Setzen Sie sich ruhig. Der Tee ist schlecht, aber heiß.'], { id: 'w_saal', ask: [
           ['Nach dem alten Mann fragen', [[WE, 'Er kommt jeden Tag zum Zug, sagt der Vorstand. Seit Jahren. Er steigt nie ein, und es steigt nie jemand für ihn aus.'], [WE, 'Fragen Sie ihn selbst. Ich übersetze.']]],
           ['Nach dem Frachtbuch fragen', [[WE, 'Sie haben es gesehen? Dann wissen Sie jetzt, was ich im Zug gemeint habe.'], [WE, 'Ein ganzes Tal voller Tannen, und seit siebenunddreißig Jahren kein Stamm.']], false, 'frachtbuch'],
