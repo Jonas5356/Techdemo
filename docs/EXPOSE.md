@@ -158,7 +158,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | Bereich | Inhalt | Stand |
 | --- | --- | --- |
 | Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
-| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut; Kirche, Mühle, Schmiede und Schenke auch innen, Hütten fehlen |
+| Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut; alle Häuser auch innen |
 | Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern; später erste Nacht | außen und innen gebaut, ohne Handlung |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, ohne Handlung |
 | Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
@@ -194,6 +194,12 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Die Schenke.** Ostrowski lässt Hollerer nicht hinein, angeblich wegen des Dachs; man muss allein kommen. Vorne liegt der Schankraum: Ausschank, eine Tafel mit den erlassenen Schulden der Häuser, ein Loch im Dach und darunter eine junge Birke. Nachts fällt das Mondlicht durch das Loch, und jemand steht darüber. Durch den Staub führt ein ausgetretener Weg in die Stube. Dort lebten die Wechslers mit sieben Kindern, und eines Tages waren es acht. Am Pfosten haben sieben Reihen Kerben einen hebräischen Anfangsbuchstaben, die achte hat keinen; sie wächst schneller, hört 1863 nicht auf und läuft an der Decke weiter. Die Zeichnungen an der Wand erzählen dasselbe: zuerst acht gleich große Kinder, dann ist eines größer als das Haus, zuletzt fährt der Schlitten fort, und das achte steht da und winkt. Es ist geblieben. Sein Hemd ist Streifen um Streifen verlängert, sein Bett besteht aus drei Strohsäcken, und der zehnte Platz am Tisch ist sauber. Abends bringt Vasyl Suppe („Er ist nicht böse. Er ist nur groß.“). Nachts brennen die Kerzen, und das Hemd hängt nicht am Haken. Wer die Nacht auf der Ofenbank verbringt, wird am Morgen selbst gemessen. *Offen:* was das achte Kind mit dem zu tun hat, der unten liegt.
 
+**Die Hütten.** Vier Bauernhäuser, jedes mit einem eigenen Raum. Bei Tag und am Abend stehen sie offen, die Besitzer sind draußen oder in der Kirche. Nachts sind sie daheim und legen den Riegel vor; wer dann noch drinnen ist, bleibt bis zum Morgen.
+- *Hryts:* Auf einem Bord liegen neun Brote auf neun Tüchern mit den Jahren der neun Herren, das letzte mit 1900. Aus jedem fehlt ein Stück; aus dem neunten nur, wenn Hollerer bei der Ankunft davon gegessen hat. Nachts klopft es im Takt der Platte an der Tür. „Der neunte Herr. Gebe Gott, der letzte.“
+- *Der Kantor:* In seinem Chorbuch werden die Noten von Zeile zu Zeile durch Pausen ersetzt. Im Dorf singt niemand mehr laut, die Glocken und die Drehleier sind stumm gemacht, denn unten hört jemand zu und lernt. Nachts singt der Kantor ohne Ton, von unten summt es, und in den Pausen stehen nasse Noten in fremder Schrift.
+- *Paraska:* Ihr Fenster ist verstopft. Auf dem Webstuhl hat sie in 25 Feldern festgehalten, wer nachts davor steht: zuerst ein Strich, dann etwas mit zu langen Armen, zuletzt ein Mann mit Hollerers Hut. Nachts übt draußen eine Stimme, bis sie „Herr Hollerer“ sagen kann, auf Deutsch. „Gestern hat er Ihren Namen schon gesagt.“
+- *Olena:* Drei Kinder, die nicht sprechen, legen Ringe aus Kieseln mit leerer Mitte. In die Säume ihrer Hemden sind Steine genäht, ihr Bett ist an einen Pflock gebunden, und Rillen im Lehm führen nach Osten. Nachts steht das Bett an der Ostwand, und die Kinder sitzen aufrecht darin. „Er ruft sie nicht. Sie gehen von selbst.“
+
 **Die Schächte.** Am Weg steht eine Tafel mit vier Gesellschaften von außerhalb, übereinandergemalt und durchgestrichen, die erste von 1874, die letzte von 1891. Der Bohrturm steht auf Balken über einem Einbruch. Unter der Erde kommen dort Stufenringe aus dem älteren Stein hervor, ihre Mitte ist ein Loch. Der Dunst darüber, das Öl in der Grube und die Luft an der großen Öffnung heben und senken sich im selben Takt, in dem nachts die Platte auf den Feldern leuchtet. Auf der Bohrtafel steht seit dem vierten Eintrag dieselbe Tiefe, 112 Klafter, so viele, wie jeder Stamm im Schlag Ringe hat. Zu sehen ist nie jemand: Tagsüber hängen neun Grubenlampen an der Hütte, abends brennen sie, nachts sind die Haken leer, die Schächte offen und tief in der Öffnung gehen neun Lichter hintereinander. Nachts bewegt sich auch der Schwengel, obwohl die Dampfmaschine längst verrostet ist.
 
 **Ereignisse, die an Wissen hängen statt an Tagen**
@@ -220,7 +226,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
    - Dazu Prolog, Zug und Bahnhof als erster Test.
 3. **Talkarte, Uhr, Talpforte und Dorf** mit Ankunft am ersten Abend.
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
-5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), Kirche, Mühle, Schmiede und Schenke (fertig), als Nächstes die Hütten, zuletzt die Stollen.
+5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), das ganze Dorf (fertig), zuletzt die Stollen.
 6. **Die Geschichte in das fertige Tal einfügen,** von der ersten Nacht bis zu den Enden.
 
 ## Offene Punkte

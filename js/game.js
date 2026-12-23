@@ -505,7 +505,7 @@
       for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
       for (const u of room.upd) u(time, dt);
       if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
-      if (room.d.klopf && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) G.au.amboss(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
+      if (room.d.klopf && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) (G.au[room.d.klopf[3]] || G.au.amboss)(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
       if (room.d.puls && (!room.d.pulsNachts || G.S.time === 'nacht') && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2]));
       if (time % G.CHOP < dt && mode !== 'title') { let v = 0; for (const n of room.npcs) if (n.def.chop && !n.hidden && !(n.gz > 0)) v = Math.max(v, 1 - Math.hypot(player.x - n.x, player.z - n.z) / 34); if (v) G.au.chop(v * v); }
     }
@@ -534,5 +534,5 @@
     const s = G.START; G.S.time = s.time; enter(s.room, s.at); G.S.room = null; bar.style.width = '100%';
     $('contBtn').hidden = !G.hasSave(); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true;
   })();
-  G.dbg = { hit, run, travel, openMap, mapGo, mapPick, M, rooms, get room() { return room; }, player, enter, get mode() { return mode; }, say, run, travel, openBook, closeBook, openView, get comp() { return comp; }, get cand() { return cand; }, D, sitDown, standUp, who };
+  G.dbg = { hit, findCand, run, travel, openMap, mapGo, mapPick, M, rooms, get room() { return room; }, player, enter, get mode() { return mode; }, say, run, travel, openBook, closeBook, openView, get comp() { return comp; }, get cand() { return cand; }, D, sitDown, standUp, who };
 })();
