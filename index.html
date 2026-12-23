@@ -80,6 +80,7 @@ button{font:inherit;color:inherit}
 #bookBody h2{margin:6px 0 0;font:700 24px/1.2 "Cormorant SC",serif;color:#3a2620}#bookBody .sub{margin:2px 0 10px;font-style:italic;color:#7a6050;font-size:15px}
 #bookBody h3{margin:16px 0 4px;font:700 17px "Cormorant SC",serif;color:#7a1a26;border-bottom:1px solid rgba(168,122,58,.4)}
 #bookBody .row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .row p{margin:2px 0 0;font-size:15px;color:#6a5444}#bookBody .row>span{white-space:nowrap;font-variant-numeric:tabular-nums}#bookBody .row.nv>span{color:#a08878}
+#book .tab[hidden]{display:none}#bookBody .punkt{display:flex;gap:16px;align-items:flex-start;padding:10px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .punkt img{width:72px;height:48px;image-rendering:pixelated;flex:none}#bookBody .punkt>div{flex:1}#bookBody .punkt p{margin:1px 0 0;font-size:15px;color:#8a7868}#bookBody .punkt p.da{color:#3a2620;text-decoration:line-through;text-decoration-color:#7a1a26}#bookBody .punkt>span{white-space:nowrap;color:#6a5444}#bookBody .punkt.fertig b{color:#7a1a26}
 #bookBody .sum{display:flex;justify-content:space-between;margin-top:14px;padding-top:8px;border-top:2px solid var(--gold2);font-size:18px}#bookBody .empty{font-style:italic;color:#8a7060}
 #view{position:fixed;inset:0;display:grid;place-items:center;background:rgba(12,8,16,.86);opacity:0;pointer-events:none;transition:opacity .3s;padding:20px;cursor:pointer}#view.open{opacity:1;pointer-events:auto}
 #view figure{margin:0;text-align:center;max-width:100%}#vc{max-width:min(92vw,900px);max-height:76vh;width:auto;height:auto;box-shadow:0 10px 40px #000}#vcap{margin:12px auto 0;max-width:640px;font-style:italic;color:#e8d8b4}
@@ -115,7 +116,7 @@ button{font:inherit;color:inherit}
   <div id="stats"></div>
 </div>
 <button id="tact">Sprechen</button>
-<div id="book" class="frame" role="dialog" aria-label="Notizbuch"><nav><button class="tab" data-tab="gut">Gutachten</button><button class="tab" data-tab="wort">Wörterbuch</button><button id="bookClose" aria-label="Schließen">×</button></nav><div id="bookBody"></div></div>
+<div id="book" class="frame" role="dialog" aria-label="Notizbuch"><nav><button class="tab" id="tabRund" data-tab="rund" hidden>Rundgang</button><button class="tab" data-tab="gut">Gutachten</button><button class="tab" data-tab="wort">Wörterbuch</button><button id="bookClose" aria-label="Schließen">×</button></nav><div id="bookBody"></div></div>
 <div id="view" role="dialog"><figure><canvas id="vc"></canvas><figcaption id="vcap"></figcaption></figure></div>
 <div id="tmap" role="dialog" aria-label="Karte des Tals"><div class="mbox frame"><button id="mclose" aria-label="Karte schließen">×</button><canvas id="mc"></canvas><div class="mfoot"><div><b id="mname"></b><p id="msub"></p></div><button id="mgo">Hingehen</button></div></div></div>
 <div id="toast" role="status"></div>
@@ -131,6 +132,7 @@ button{font:inherit;color:inherit}
 </div>
 <script src="js/core.js"></script>
 <script src="js/state.js"></script>
+<script src="js/auftrag.js"></script>
 <script src="js/chars.js"></script>
 <script src="js/portraits_data.js"></script>
 <script src="js/portraits.js"></script>
@@ -162,6 +164,7 @@ button{font:inherit;color:inherit}
 <script src="js/art_schenke.js"></script>
 <script src="js/art_huetten.js"></script>
 <script src="js/art_stollen.js"></script>
+<script src="js/art_story.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/worldmap.js"></script>
 <script src="js/valley.js"></script>
@@ -181,6 +184,7 @@ button{font:inherit;color:inherit}
 <script src="js/area_alm.js"></script>
 <script src="js/area_mine.js"></script>
 <script src="js/area_stollen.js"></script>
+<script src="js/story.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/render.js"></script>
 <script src="js/game.js"></script>

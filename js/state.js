@@ -2,7 +2,7 @@
 /* Spielzustand: Merker, Tag und Tageszeit, Begleiter, Gutachten, Wörterbuch. Wird im Browser gespeichert. */
 (() => {
   const KEY = 'tycha-save-1';
-  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, lantern: false, clock: 600 });
+  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, briefe: [], entwurf: null, lantern: false, clock: 600 });
   G.S = fresh();
   G.flag = k => !!G.S.flags[k];
   G.set = (k, v = true) => { G.S.flags[k] = v; };
@@ -16,7 +16,8 @@
   G.SECTIONS = ['Grundlagen', 'Gebäude', 'Grund und Boden', 'Bewegliches', 'Vergleichspreise', 'Anmerkungen'];
   G.note = n => { if (G.S.notes.some(x => x.id === n.id)) return false; G.S.notes.push(Object.assign({ sec: 'Anmerkungen', val: null, day: G.S.day }, n)); return true; };
   G.total = () => G.S.notes.filter(n => n.sec !== 'Vergleichspreise' && typeof n.val === 'number').reduce((a, n) => a + n.val, 0);
-  G.kronen = v => v == null ? '—' : v.toLocaleString('de-AT') + ' K';
+  G.zahl = v => String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+  G.kronen = v => v == null ? '—' : G.zahl(v) + ' K';
 
   // Wörterbuch: Original → Bedeutung, nach Sprache
   G.learn = (w, lang, de) => { if (G.S.words[w]) return false; G.S.words[w] = { lang, de }; return true; };

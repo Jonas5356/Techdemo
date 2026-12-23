@@ -6,15 +6,15 @@
   const wald = S => satz(S.time === 'nacht' ? 'Vor der Scheibe stehen Stämme. Sie sind näher als am Tag.' : 'Die Fichten reichen bis an das Fenster, auch hier oben.');
 
   /* ---------- Ahnengalerie: links beginnt sie um 1660, rechts drückt der Turm herein ---------- */
-  const paar = (at, a, b, iz) => [{ s: 'ahne', v: a, nacht: a + 'u', at, y: 5.02 }, { s: 'ahne', v: b, nacht: b + 'u', at, y: 2.42, iz: iz || 0, steps: S => S.time === 'nacht' ? bild('ahnenn') : bild('ahnen') }];
+  const paar = (at, a, b, iz) => [{ s: 'ahne', v: a, nacht: a + 'u', at, y: 5.02 }, { s: 'ahne', v: b, nacht: b + 'u', at, y: 2.42, iz: iz || 0, steps: S => S.time === 'nacht' ? bild('ahnenn') : bild('ahnen'), note: G.posten('bilder') }];
   G.ROOMS.o_galerie = innen({
     name: 'Ahnengalerie', W: 36.5, D: 7.5, H: 7, floor: 'galerieboden', paper: 'galerie', cap: '#5a3c34', doorWood: '#54321f',
     win: [7.7, 26].map(at => ({ wall: 'n', at, s: 'saal', v: '#6a3a36', y: 3.3, steps: wald })),
-    deco: [{ s: 'jagd', v: 1, at: 2.6, y: 3.4, view: 'jagd1' }, ...paar(5.55, 1, 2), { s: 'jagd', v: 2, at: 10.8, y: 3.4, view: 'jagd2' }, ...paar(13.75, 3, 4), { s: 'jagd', v: 3, at: 16.75, y: 3.4, view: 'jagd3' }, ...paar(19.75, 5, 6), { s: 'jagd', v: 4, at: 22.75, y: 3.4, view: 'jagd4' }, ...paar(28.15, 7, 8), { s: 'ahne', v: 9, at: 35.2, y: 3.4, say: 'Ein leerer Rahmen. Das Messingschild ist schon angeschraubt und noch glatt.' }],
+    deco: [{ s: 'jagd', v: 1, at: 2.6, y: 3.4, view: 'jagd1', note: G.posten('bilder') }, ...paar(5.55, 1, 2), { s: 'jagd', v: 2, at: 10.8, y: 3.4, view: 'jagd2', note: G.posten('bilder') }, ...paar(13.75, 3, 4), { s: 'jagd', v: 3, at: 16.75, y: 3.4, view: 'jagd3', note: G.posten('bilder') }, ...paar(19.75, 5, 6), { s: 'jagd', v: 4, at: 22.75, y: 3.4, view: 'jagd4', note: G.posten('bilder') }, ...paar(28.15, 7, 8), { s: 'ahne', v: 9, at: 35.2, y: 3.4, say: 'Ein leerer Rahmen. Das Messingschild ist schon angeschraubt und noch glatt.' }],
     doors: [{ wall: 's', at: 16.75, stein: true, to: 's_halle', spawn: [9, 1.55, 0] }, { wall: 'w', at: 4.5, to: 'o_arbeit', spawn: [13, 5, 3] }, { wall: 'e', at: 4.5, to: 'o_gast', spawn: [1, 5, 2] }, { wall: 's', at: 32, to: 'd_boden', spawn: [2.75, 8.6, 0] }],
     obj: [
       { t: 'turmbauch', x: 29.4, z: 0, w: 4.7, d: 1.1, H: 7, noShade: true, shadow: false },
-      { t: 'wandbild', v: 5, r: 2.35, tief: 1.1, x: 29.92, z: 1.1, w: 3.67, d: .05, y: 2.2, solid: false, shadow: false, show: tag, if: tag, view: 'jagd5' }, { t: 'wandbild', v: 6, r: 2.35, tief: 1.1, x: 29.92, z: 1.1, w: 3.67, d: .05, y: 2.2, solid: false, shadow: false, show: nacht, if: nacht, view: 'jagd5n' },
+      { t: 'wandbild', v: 5, r: 2.35, tief: 1.1, x: 29.92, z: 1.1, w: 3.67, d: .05, y: 2.2, solid: false, shadow: false, show: tag, if: tag, view: 'jagd5', note: G.posten('bilder') }, { t: 'wandbild', v: 6, r: 2.35, tief: 1.1, x: 29.92, z: 1.1, w: 3.67, d: .05, y: 2.2, solid: false, shadow: false, show: nacht, if: nacht, view: 'jagd5n', note: G.posten('bilder') },
       { t: 'rug', x: 1.6, z: 3.5, w: 33.2, d: 2, pal: ['#5a2428', '#2e2c3c', '#a8844a', '#7a3430'] },
       { t: 'sprite', s: 'waitBench', x: 8.6, z: 6.2, w: 1.9, d: .4 }, { t: 'laken', art: 'haufen', x: 21.6, z: 6.4, w: 2, d: .8, solid: false, low: true }, { t: 'laken', art: 'sessel', x: 24.6, z: 5.9, w: 1.5, d: .8 }, { t: 'laken', art: 'sessel', x: 4, z: 5.9, w: 1.5, d: .8, show: tag }, { t: 'laken', art: 'gast', x: 29.8, z: 5.9, w: 1.5, d: .8, show: nacht, if: nacht, say: 'Unter dem Laken zeichnen sich Knie ab. Es ist nur der Sessel von drüben.' },
     ],

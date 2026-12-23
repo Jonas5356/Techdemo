@@ -30,7 +30,7 @@
     deco: [{ s: 'verhaengt', at: 11.5, y: 3.2, say: 'Ein Bild unter einem Tuch.' }],
     doors: [{ wall: 'e', at: 5.4, to: 's_halle', spawn: [1, 6.7, 2] }, { wall: 'w', at: 5.4, to: 's_biblio', spawn: [15, 5.4, 3] }],
     obj: [
-      laken('spiegel', 6.6, 1, 1.5, { say: 'Ein Standspiegel. Das Tuch ist mit einer Schnur festgebunden.' }), laken('fluegel', 13, 2.6, 3.4, { d: 1, say: 'Ein Flügel. Unter dem Tuch ist eine Taste gedrückt und kommt nicht wieder hoch.' }), laken('harfe', 11, 1.6, 1.8, { say: 'Eine Harfe. Als Sie das Tuch berühren, antwortet eine Saite.' }),
+      laken('spiegel', 6.6, 1, 1.5, { say: 'Ein Standspiegel. Das Tuch ist mit einer Schnur festgebunden.' }), laken('fluegel', 13, 2.6, 3.4, { d: 1, say: 'Ein Flügel. Unter dem Tuch ist eine Taste gedrückt und kommt nicht wieder hoch.', note: G.posten('salon') }), laken('harfe', 11, 1.6, 1.8, { say: 'Eine Harfe. Als Sie das Tuch berühren, antwortet eine Saite.', note: G.posten('salon') }),
       { t: 'fayence', x: .3, z: 2.4, w: 1.9, d: .8 },
       laken('sofa', 6.6, 3.6, 3.4, { say: 'Ein Sofa. Der Staub auf dem Laken ist so dick, dass man darin schreiben könnte.' }), laken('tisch', 7.2, 7.2, 2.2), laken('sessel', 4.4, 6.8, 1.5),
       laken('sessel', 10.8, 7, 1.5, { show: tag, say: 'Ein Sessel. Auf diesem Laken liegt kein Staub.' }), laken('gast', 10.8, 7, 1.5, { show: nacht, if: nacht, steps: satz('Unter dem Laken sitzt etwas.', 'Sie heben eine Ecke an. Ein leerer Sessel.') }),
@@ -44,8 +44,8 @@
     win: [6, 12].map(at => ({ wall: 'n', at, s: 'hof', v: '#4a5c44', y: 2.75, steps: S => S.time === 'nacht' ? satz('Im Hof steht jemand mit einer Laterne und sieht herüber.') : satz('Vor dem Fenster liegt der Ehrenhof mit dem Brunnenbecken.', 'Sie sind von dort durch das ganze Haus gegangen. Er müsste hinter Ihnen liegen.') })),
     doors: [{ wall: 'e', at: 5.4, to: 's_salon', spawn: [1, 5.4, 2] }],
     obj: [
-      { t: 'buecherwand', x: .1, z: 0, w: 4.6, d: .5, h: 4.9, n: 3, show: tag, verkehrt: [1], say: 'Ein Fach ist verkehrt herum eingeräumt, die Schnitte nach vorn.' }, { t: 'buecherwand', x: .1, z: 0, w: 4.6, d: .5, h: 4.9, n: 3, show: nacht, verkehrt: [0, 1, 2], if: nacht, solid: false, say: 'Alle Bücher stehen verkehrt herum.' },
-      { t: 'buecherwand', x: 13.4, z: 0, w: 2.5, d: .5, h: 4.9, n: 2, stein: [46, 66, 34, 42], say: 'Hinter den Büchern ist keine Wand, sondern der dunkle Stein. Die Bretter sind nach ihm zugeschnitten.' },
+      { t: 'buecherwand', x: .1, z: 0, w: 4.6, d: .5, h: 4.9, n: 3, show: tag, verkehrt: [1], say: 'Ein Fach ist verkehrt herum eingeräumt, die Schnitte nach vorn.', note: G.posten('buecher') }, { t: 'buecherwand', x: .1, z: 0, w: 4.6, d: .5, h: 4.9, n: 3, show: nacht, verkehrt: [0, 1, 2], if: nacht, solid: false, say: 'Alle Bücher stehen verkehrt herum.' },
+      { t: 'buecherwand', x: 13.4, z: 0, w: 2.5, d: .5, h: 4.9, n: 2, stein: [46, 66, 34, 42], say: 'Hinter den Büchern ist keine Wand, sondern der dunkle Stein. Die Bretter sind nach ihm zugeschnitten.', note: G.posten('buecher') },
       { t: 'kaminalt', x: 7.3, z: 0, w: 3.4, d: .6, say: 'Der Kamin ist aus dem dunklen Stein. Die Öffnung wird nach unten schmäler.' },
       spr('buechleiter', 2.4, .6, { w: 1, d: .5 }), { t: 'armchair', x: 7.4, z: 4.1, w: 1.2, d: .6, tall: 26, c: '#4e5a40', seat: { id: 'lesesessel', reach: .5, x: 8, z: 4.42, dir: 0, keyOff: 0, stand: [6.7, 4.9], standDir: 0, onSit: warten('Sie blättern in einem Verzeichnis der Obstbäume. Hinter jeder Sorte steht eine Jahreszahl, die letzte ist 1931.', 'Jemand hat Feuer gemacht, während Sie gelesen haben.', 'Das Feuer ist aus. Die Asche ist zusammengekehrt.', 'Sie wachen über dem Tisch auf. Unter Ihrem Kopf liegt ein Kissen.') } },
       { t: 'rug', x: 4.6, z: 3.6, w: 6.8, d: 4.4, pal: ['#6a2a2a', '#2e3a4a', '#b08a4a', '#8a3a30'] },
@@ -63,8 +63,8 @@
     deco: [{ s: 'verhaengt', at: 11.2, y: 3.75 }, { s: 'verhaengt', at: 12.8, y: 3.75 }, { s: 'verhaengt', at: 14.4, y: 3.75 }],
     doors: [{ wall: 'w', at: 5.8, to: 's_halle', spawn: [17, 6.7, 3] }, { wall: 'e', at: 5.8, to: 's_kueche', spawn: [15.5, 5.6, 3] }],
     obj: [
-      { t: 'turmbauch', x: .9, z: 0, w: 6.6, d: 2.3, H: 5.4, kreide: 1, sol: [[1, 0, 6.4, 1], [1.5, 1, 5.4, .6], [2.4, 1.6, 3.6, .6]], noShade: true, shadow: false, steps: S => S.time === 'nacht' ? satz('Der Stein ist warm.') : satz('Der Turm. Er steht zur Hälfte im Saal, und die Wand ist an ihn herangebaut.', 'Er ist mit Kreidekreuzen bedeckt. Die unteren sind verwischt, die oberen frisch.') },
-      { t: 'anrichte', x: 10.2, z: 0, w: 5.2, d: .6, steps: satz('Silber für vierzig Personen. Es ist geputzt.', 'Darüber hängen drei Bilder, alle unter Tüchern.') },
+      { t: 'turmbauch', x: .9, z: 0, w: 6.6, d: 2.3, H: 5.4, kreide: 1, sol: [[1, 0, 6.4, 1], [1.5, 1, 5.4, .6], [2.4, 1.6, 3.6, .6]], noShade: true, shadow: false, steps: S => S.time === 'nacht' ? satz('Der Stein ist warm.') : satz('Der Turm. Er steht zur Hälfte im Saal, und die Wand ist an ihn herangebaut.', 'Er ist mit Kreidekreuzen bedeckt. Die unteren sind verwischt, die oberen frisch.'), note: G.posten('turm') },
+      { t: 'anrichte', x: 10.2, z: 0, w: 5.2, d: .6, steps: satz('Silber für vierzig Personen. Es ist geputzt.', 'Darüber hängen drei Bilder, alle unter Tüchern.'), note: G.posten('silber') },
       { t: 'festtafel', x: T0[0], z: T0[1], w: T0[2], d: T0[3], noShade: true, steps: S => S.time === 'nacht' ? satz('Es ist für vierzehn gedeckt.') : S.time === 'abend' ? satz('Es ist für eine Person gedeckt.') : satz('Eine Tafel für vierzehn. Das Tischtuch ist frisch gebügelt.') },
       gedeck([[10, .5]], abend), gedeck([...PL.map(x => [x - T0[0], .45]), ...PL.map(x => [x - T0[0], 1.5])], nacht), arm(6.4), arm(9.3), arm(12.2),
       ...PL.map(x => spr('saalstuhl', x - .5, 4.05, { v: 1, w: 1, d: .4, noShade: true })), ...PL.map((x, k) => spr('saalstuhl', x - .5, 7.05, { v: 2, w: 1, d: .4, show: k === 5 ? tag : undefined })), spr('saalstuhl', PL[5] - .3, 7.75, { v: 2, w: 1, d: .4, show: nacht, solid: false }),

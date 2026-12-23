@@ -27,8 +27,8 @@
     obj: [
       { t: 'palace', x: 14, z: 7.6, w: 28, d: 3, sol: [[14, 7, 12.2, 3.6], [29.8, 7, 12.2, 3.6], [26, 7, 4, 3]], noGrass: true, noShade: true, castH: 60,
         steps: S => S.time === 'nacht' ? [[I, 'Das Portal ist verriegelt. Oben brennt in einem der Fenster noch Licht. Es ist eines von den aufgemalten.']]
-          : [[I, 'Über dem Portal steht ANNO 1667. Der Türstock darunter ist aus einem anderen Stein, dunkel und fugenlos. Die Tür ist zu niedrig für ihn und zu breit.'], [I, 'Etliche Fenster sind nur aufgemalt. Wo der Putz abgefallen ist, kommt kein Ziegel zum Vorschein.']] },
-      { t: 'outbuilding', x: 2, z: 11.4, w: 11, d: 3, seed: 3, arches: [2, 4.6, 7.2], open: 4.6, win: [9, 10.1], sag: 4, ivy: .6, noGrass: true, noShade: true, castH: 60, say: 'Die Stallungen. Platz für zwanzig Pferde. In einer Box liegt Stroh.' },
+          : [[I, 'Über dem Portal steht ANNO 1667. Der Türstock darunter ist aus einem anderen Stein, dunkel und fugenlos. Die Tür ist zu niedrig für ihn und zu breit.'], [I, 'Etliche Fenster sind nur aufgemalt. Wo der Putz abgefallen ist, kommt kein Ziegel zum Vorschein.'], { note: G.posten('schloss') }] },
+      { t: 'outbuilding', x: 2, z: 11.4, w: 11, d: 3, seed: 3, arches: [2, 4.6, 7.2], open: 4.6, win: [9, 10.1], sag: 4, ivy: .6, noGrass: true, noShade: true, castH: 60, say: 'Die Stallungen. Platz für zwanzig Pferde. In einer Box liegt Stroh.', note: G.posten('hof') },
       { t: 'chapel', x: 45.6, z: 11, w: 5.4, d: 2.6, sol: [[45.6, 11, 1.7, 2.6], [49.3, 11, 1.7, 2.6], [47.3, 11, 2, 1.8]], noGrass: true, noShade: true, castH: 60, say: 'Die Schlosskapelle. Auf dem Helm steht nur noch der Dorn, das Kreuz fehlt. Die Tür ist aus dem dunklen Stein gehauen und wird nach unten schmäler.' },
       { t: 'outbuilding', x: 44.6, z: 21.6, w: 8, d: 2.6, seed: 8, h: 2.7, door: [4], win: [1.2, 2.5, 5.5, 6.8], lit: [1, 2], chimney: 5.6, smoke: 1, c: '#b8a888', noGrass: true, noShade: true, castH: 60, say: 'Das Gesindehaus. Vier Fenster, und in jedem steht ein Topf mit derselben Pflanze.' },
       // Ehrenhof

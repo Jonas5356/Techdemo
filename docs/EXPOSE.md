@@ -151,6 +151,13 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 - Erster Rundgang durch das Herrenhaus. Viele Türen sind verschlossen; Ostrowski hat die Schlüssel.
 - **Nacht 1:** Geräusche im Haus. Durchs Fenster sieht man Lichter, die sich am Berg entlang bewegen, und am Morgen weiß niemand etwas davon.
 
+**Tag 2 – der Morgen im Schloss**
+- Der Diener klopft und holt Hollerer, ohne dass man ein Wort versteht. Bis nach dem Frühstück lässt man ihn nicht aus dem Haus.
+- Im Speisesaal ist an der langen Tafel für einen gedeckt. Die Stubenmagd bittet ihn, nicht dort zu sitzen, „wo er saß“. Ostrowski übersetzt: „Sie wünscht Ihnen einen guten Appetit.“ Man kann sitzen bleiben (ein Schritt zum Herrn) oder einen Platz weiterrücken.
+- Ostrowski übergibt den **Rundgang**: fünf Tage, fünf Orte, am sechsten Tag Abreise. Eine Zeile ist durchgestrichen. Der Zettel steht danach im Notizbuch und hakt sich mit dem Gutachten ab. Ist alles abgehakt, will Ostrowski anspannen lassen.
+- **Jeden Abend ein Brief** am Schreibtisch im Gästezimmer. Drei Dinge haben Platz; zu den meisten gibt es eine offene und eine beschönigende Fassung, und man kann die Summe nennen oder nicht. Zur Wahl steht nur, was man schon gesehen hat.
+- Drei Tage später liegt eine **Depesche** des Grafen da. Er versteht nicht, was er liest, und will Zahlen. Die erste erwähnt nebenbei, dass der Brief offen angekommen ist.
+
 **Ab dem zweiten Tag – freie Erkundung**
 
 Das Tal besteht aus getrennten Bereichen, von denen jeder größer als ein Bildschirm sein kann. Am Rand eines Bereichs (oder mit der Taste K) öffnet sich die gezeichnete Talkarte. Dort wählt man das Ziel, und jeder Weg kostet Zeit. Eine laufende Uhr gibt es nicht: Zeit vergeht nur durch Wege, Warten und Ereignisse. Man darf auch nachts mit der Laterne hinaus. Die Geschichte geht durch Funde voran, nicht durch einen Kalender; man kann nichts verpassen. Ein Durchgang soll etwa zwei bis drei Stunden dauern.
@@ -242,7 +249,7 @@ Am Schluss steht der Brief an den Grafen. Was Hollerer schreibt und wie er schre
 4. **Das Tal bauen, vor der Geschichte.** Ein Bereich nach dem anderen, zuerst nur als Ort: Schloss außen, Felder, Holzfällerlager, Klause, Alm und Schächte (fertig).
 5. **Innenräume:** Schloss (fertig, mit Dachboden, Keller und Kapelle), das ganze Dorf (fertig), die Stollen (fertig). Danach an den Pakt angepasst: alter Bau von 1655, Schenke, Jahreszahlen (fertig).
 6. **Die Geschichte in das fertige Tal einfügen,** in Schritten, die jeder für sich spielbar sind:
-   1. Tag 2 im Schloss, Auftragsliste und Abendbrief.
+   1. Tag 2 im Schloss, Auftragsliste und Abendbrief (fertig).
    2. Vermessung, Alm, erstes Tagebuch.
    3. Wörterbuch, Wechsler an der Talpforte, Einsiedler.
    4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis.

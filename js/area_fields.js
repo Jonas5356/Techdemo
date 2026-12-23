@@ -34,7 +34,7 @@
     doors: [{ rect: [25.4, 0, 3.4, .5], map: true }, { rect: [0, 13.6, .5, 3.6], map: true }, { rect: [59.5, 14, .5, 3.4], map: true }],
     obj: [
       // Scheunen
-      { t: 'barn', x: 1.6, z: 30.6, w: 10, d: 2.6, gate: 5, open: 1, tally: 1, seed: 2, noGrass: true, noShade: true, castH: 60, steps: [[I, 'Die Tenne des Guts. Das Stroh liegt bis unter das Dach.'], [I, 'Neben dem Tor hängen Kerbhölzer, dreiundzwanzig Stück, eines für jeden Hof. Die obersten Kerben sind frisch. Die untersten sind älter als das Holz der Scheune.']] },
+      { t: 'barn', x: 1.6, z: 30.6, w: 10, d: 2.6, gate: 5, open: 1, tally: 1, seed: 2, noGrass: true, noShade: true, castH: 60, steps: [[I, 'Die Tenne des Guts. Das Stroh liegt bis unter das Dach.'], [I, 'Neben dem Tor hängen Kerbhölzer, dreiundzwanzig Stück, eines für jeden Hof. Die obersten Kerben sind frisch. Die untersten sind älter als das Holz der Scheune.']], note: G.posten('tenne') },
       { t: 'barn', x: 46, z: 36.4, w: 7.6, d: 2, seed: 5, sag: 16, holes: 4, moss: 40, noGrass: true, noShade: true, castH: 60, say: 'Ein alter Schober. Vor das Tor ist ein Balken gelegt, und er liegt außen.' },
       spr('cart2', 11.4, 34.2, { x: 10.6, w: 2.4, d: .5 }), spr('harrow', 1.8, 35.4, { x: .9, w: 2.2, d: .4 }), spr('barrel', 12.3, 32.6, { w: .6, d: .4 }),
       // der große Acker
@@ -53,7 +53,7 @@
       ...[[2.4, 21.8, 1], [4.9, 22.2, 2], [7.2, 21.6, 1], [12.4, 21, 2], [2.6, 24.3, 2]].map(([x, z, v]) => spr('potHeap', x, z, { v, w: .9, d: .3, x: x - .45, noGrass: true })), spr('basket', 4.3, 19.7, { solid: false }), spr('basket', 8.8, 18.9, { solid: false }),
       // Vermessung
       spr('trig', 48.4, 12.6, { x: 47, w: 2.8, d: .5, noShade: true, castH: 40, say: 'Ein Vermessungssignal aus Latten, wie man sie überall in der Monarchie sieht. Das Lot in der Mitte hängt nicht senkrecht. Es zeigt auf den Acker.' }),
-      spr('kkStone', 17.4, 14.9, { w: .5, d: .3, x: 17.2, say: 'Ein Grenzstein des Katasters, KK 51. Drei Schritte weiter steckt derselbe Stein noch einmal, mit derselben Zahl.' }), spr('kkStone', 18.9, 15.1, { w: .5, d: .3, x: 18.7 }), spr('kkStone', 50.9, 37.4, { w: .5, d: .3, x: 50.7 }),
+      spr('kkStone', 17.4, 14.9, { w: .5, d: .3, x: 17.2, say: 'Ein Grenzstein des Katasters, KK 51. Drei Schritte weiter steckt derselbe Stein noch einmal, mit derselben Zahl.', note: G.posten('aecker') }), spr('kkStone', 18.9, 15.1, { w: .5, d: .3, x: 18.7, say: 'Ein Grenzstein des Katasters, KK 51. Drei Schritte daneben steht er noch einmal.', note: G.posten('aecker') }), spr('kkStone', 50.9, 37.4, { w: .5, d: .3, x: 50.7 }),
       spr('wayCross', 25, 11.2, { x: 24.7, w: .6, d: .3, say: 'Ein Feldkreuz. Die Astern davor sind frisch. Im Topf sind weder Wasser noch Erde.' }),
       spr('bench2', 43.4, 20.7, { x: 42.4, w: 1.9, d: .4, noGrass: true }),
       // Heuwiese und Graben mit Kopfweiden

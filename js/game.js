@@ -54,7 +54,7 @@
   }
   function enter(id, sp) {
     if (!rooms[id]) rooms[id] = G.build(id);
-    room = rooms[id]; G.S.room = id;
+    room = rooms[id]; G.S.room = id; G.S.seen[id] = 1;
     if (player.seat) standUp(true);
     player.x = sp[0]; player.z = sp[1]; player.dir = sp[2] ?? 0; player.moving = false; player.hidden = false; player.path = null; frame(player);
     room.idleT = 0; room.seats = room.seats || seatsOf(room.d);
@@ -152,7 +152,7 @@
       }
       if (st.lantern !== undefined) { G.S.lantern = st.lantern; continue; }
       if (st.learn) { let n = 0; for (const [w, l, de] of st.learn) if (G.learn(w, l, de)) n++; if (n) toast(`${n} ${n === 1 ? 'neues Wort' : 'neue Wörter'} im Wörterbuch`); continue; }
-      if (st.note) { if (G.note(st.note)) toast('Ins Gutachten eingetragen: ' + st.note.name); continue; }
+      if (st.note) { if (G.note(st.note)) toast('Ins Gutachten eingetragen: ' + st.note.name + G.abgehakt(st.note.id)); continue; }
       if (st.if !== undefined) { D.stack.push({ steps: cond(st.if) ? st.then || [] : st.else || [], i: 0 }); continue; }
       if (st.do) { st.do(G.S, api); continue; }
       if (st.companion !== undefined) { if (!st.companion && comp) { const nd = (room.d.npc || []).find(n => n.id === comp.id && cond(n.if)); if (nd) { room.cache[nd.key || nd.id] = comp; comp.def = nd; comp.path = null; comp.moving = false; } } G.S.companion = st.companion || null; syncNpcs(); continue; }
@@ -271,7 +271,7 @@
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); G.au.sel(); }
   let bookTab = 'gut', prevMode = 'play';
   function openBook(tab) {
-    if (mode !== 'play' && mode !== 'book') return; if (tab) bookTab = tab;
+    if (mode !== 'play' && mode !== 'book') return; if (tab) bookTab = tab; if (G.flag('rundgang') && !G.flag('buch_rund')) { G.set('buch_rund'); bookTab = 'rund'; }
     if (mode === 'book' && !tab) return closeBook(); prevMode = 'play'; mode = 'book';
     const b = $('book'); b.classList.add('open'); renderBook();
   }
@@ -279,7 +279,11 @@
   function renderBook() {
     const S = G.S, b = $('bookBody');
     document.querySelectorAll('#book .tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === bookTab));
-    if (bookTab === 'gut') {
+    $('tabRund').hidden = !G.flag('rundgang');
+    if (bookTab === 'rund') {
+      const punkt = r => { const n = r.was.filter(G.hat).length; return `<div class="punkt${n === r.was.length ? ' fertig' : ''}"><img src="${G.rundgangBild(r.id)}" alt=""><div><b>${r.name}</b>${r.was.map(w => { const e = S.notes.find(q => q.id === w); return `<p class="${e ? 'da' : ''}">${esc((e || G.POSTEN[w]).name)}</p>`; }).join('')}</div><span>${n} von ${r.was.length}</span></div>`; };
+      b.innerHTML = `<h2>Rundgang</h2><p class="sub">Nach dem Zettel von Feliks Ostrowski. Eine Zeile ist nicht zu lesen.</p>` + G.RUNDGANG.map(punkt).join('') + (S.briefe.length ? '<h3>Briefe nach Wien</h3>' + S.briefe.map(q => `<div class="row"><div><b>${esc(G.briefKurz(q))}</b>${q.antwort ? `<p>Antwort: ${esc(q.antwort.join(' · '))}</p>` : ''}</div><span>Tag ${q.tag}</span></div>`).join('') : '');
+    } else if (bookTab === 'gut') {
       const secs = G.SECTIONS.map(sec => { const ns = S.notes.filter(n => n.sec === sec); if (!ns.length) return ''; return `<h3>${sec}</h3>` + ns.map(n => `<div class="row${n.val == null && sec !== 'Grundlagen' ? ' nv' : ''}"><div><b>${esc(n.name)}</b>${n.note ? `<p>${esc(n.note)}</p>` : ''}</div><span>${sec === 'Grundlagen' && n.val == null ? '' : G.kronen(n.val)}</span></div>`).join(''); }).join('');
       b.innerHTML = `<h2>Gutachten über das Gut Hlyboke</h2><p class="sub">Erstellt im Auftrag Sr. Hochgeboren Graf Teodor Wyszomirski · ${G.TIMES[S.time].label}${S.day ? ', Tag ' + S.day : ''}</p>` + (secs || '<p class="empty">Noch keine Einträge. Untersuchen Sie, was zum Gut gehört.</p>') + `<div class="sum"><span>Summe der Schätzungen</span><b>${G.kronen(G.total())}</b></div>`;
     } else {
@@ -291,7 +295,7 @@
   $('bookClose').addEventListener('click', closeBook);
   let viewCb = null;
   function openView(id, cb) {
-    const v = G.VIEWS[id], c = $('vc'), img = v.img || (v.img = v.paint()); G.S.flags['view:' + id] = 1;
+    const v = G.VIEWS[id], c = $('vc'), img = !v.frisch && v.img || (v.img = v.paint()); G.S.flags['view:' + id] = 1;
     c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
     if (v.pixel) { const k = Math.max(1, Math.floor(Math.min(innerWidth * .9 / img.width, innerHeight * .74 / img.height))); c.style.width = img.width * k + 'px'; c.style.height = img.height * k + 'px'; c.style.imageRendering = 'pixelated'; c.style.maxWidth = 'none'; c.style.maxHeight = 'none'; }
     else { c.style.width = c.style.height = c.style.imageRendering = c.style.maxWidth = c.style.maxHeight = ''; }
@@ -304,7 +308,7 @@
   // Übersicht über das Tal: ein Bereich wird gewählt, der Weg dorthin kostet Zeit
   const M = { sel: null, t: 0, go: null };
   function openMap() {
-    if (mode !== 'play' || !room.d.valley) return; if (room.d.zu && (room.d.zuWenn ? cond(room.d.zuWenn) : G.S.time === 'nacht')) return say([['', room.d.zu]]); if (player.seat) standUp(true);
+    if (mode !== 'play' || !room.d.valley) return; { const h = G.haltImHaus(G.S); if (h) return say([['', h]]); } if (room.d.zu && (room.d.zuWenn ? cond(room.d.zuWenn) : G.S.time === 'nacht')) return say([['', room.d.zu]]); if (player.seat) standUp(true);
     mode = 'map'; M.go = null; M.sel = room.d.valley; const c = $('mc'); c.width = G.MAPW; c.height = G.MAPH; mapSize(); $('tmap').classList.add('open'); G.au.sel(); mapInfo();
   }
   function closeMap() { if (M.go) return; $('tmap').classList.remove('open'); mode = 'play'; }
@@ -326,7 +330,7 @@
     G.drawMap($('mc').getContext('2d'), time, room.d.valley, M.sel, g ? { r: g.r, u: Math.min(1, g.t / g.secs) } : null);
     if (!g || g.t < g.secs) return; const pl = G.PLACES[g.to]; M.go = null;
     G.advance(g.r.min); $('tmap').classList.remove('open');
-    if (g.to === 'schloss' && !G.flag('nacht1')) { G.sleep(); G.S.companion = null; G.set('nacht1'); travel('schloss', G.ROOMS.schloss.arrive.nacht, { quiet: true, card: 'Am nächsten Morgen.\nTag ' + G.S.day }); return; }
+    if (g.to === 'schloss' && !G.flag('nacht1')) { G.sleep(); G.S.companion = null; G.set('nacht1'); travel('o_gast', [7.3, 4.6, 0], { quiet: true, card: 'Am nächsten Morgen.\nTag ' + G.S.day }); return; }
     travel(pl.room, G.ROOMS[pl.room].arrive[g.from] || G.ROOMS[pl.room].arrive.any, { quiet: true });
   }
   function mapDir(dx, dy) { const a = G.PLACES[M.sel]; let b = null, bd = 1e9; for (const [id, q] of Object.entries(G.PLACES)) { const x = q.x - a.x, y = q.y - a.y, al = x * dx + y * dy; if (id === M.sel || al <= 4) continue; const s = Math.hypot(x, y) + Math.abs(x * dy - y * dx) * 1.2; if (s < bd) { bd = s; b = id; } } mapPick(b); }
@@ -407,7 +411,7 @@
     if (mode === 'map') { const v = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k]; if (v) return mapDir(...v); }
     if (k === 'n' || k === 'i') return pressed('book');
     if (k === 'escape') return pressed('esc');
-    if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { bookTab = bookTab === 'gut' ? 'wort' : 'gut'; renderBook(); return; }
+    if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { const tabs = G.flag('rundgang') ? ['rund', 'gut', 'wort'] : ['gut', 'wort'], d = k === 'arrowleft' || k === 'a' ? tabs.length - 1 : 1; bookTab = tabs[(tabs.indexOf(bookTab) + d) % tabs.length]; renderBook(); return; }
     if (mode === 'dialog' && D.opts) {
       if (k === 'arrowup' || k === 'w') { D.sel = (D.sel + D.opts.length - 1) % D.opts.length; markOpt(); G.au.blip(); return; }
       if (k === 'arrowdown' || k === 's') { D.sel = (D.sel + 1) % D.opts.length; markOpt(); G.au.blip(); return; }
@@ -434,9 +438,9 @@
   /* ---------- Start ---------- */
   function startGame(cont) {
     if (mode !== 'title') return; G.au.init(); $('title').classList.add('gone');
-    if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); return; }
+    if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); if (G.flag('nacht1') && !G.flag('rundgang') && room.d.ext) toast('Im Schloss wartet man mit dem Frühstück auf Sie.'); return; }
     G.newGame(); mode = 'play'; const s = G.START;
-    if (G.freeRoam) { G.S.day = 2; G.setTime('vormittag'); for (const f of ['frei', 'im_dorf', 'nacht1', 'ostrowski', 'vname', 'trig:morgen_schloss', ...Object.keys(G.ROOMS).map(r => 'entered:' + r)]) G.set(f); enter('dorf', G.ROOMS.dorf.arrive.schloss); setTimeout(openMap, 500); return; }
+    if (G.freeRoam) { G.S.day = 2; G.S.flags.rundgang_tag = 2; G.setTime('vormittag'); for (const f of ['frei', 'im_dorf', 'nacht1', 'rundgang', 'ostrowski', 'vname', 'trig:morgen_schloss', ...Object.keys(G.ROOMS).map(r => 'entered:' + r)]) G.set(f); enter('dorf', G.ROOMS.dorf.arrive.schloss); setTimeout(openMap, 500); return; }
     G.setTime(s.time); showCard(s.card, () => { enter(s.room, s.at); mode = 'play'; });
   }
   $('newBtn').addEventListener('click', () => { G.wipe(); startGame(false); });
