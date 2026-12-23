@@ -134,7 +134,7 @@
         if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true, tags: pr.fire.tags });
       }
-      Object.assign(it, { low: !!o.low, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, noShade: !!o.noShade, castH: o.castH, tag: o.tag, show: o.show });
+      Object.assign(it, { low: !!o.low, immer: !!o.immer, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, noShade: !!o.noShade, castH: o.castH, tag: o.tag, show: o.show });
       room.items.push(it);
       if (o.say !== undefined || o.act || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], item: it }));
     }
@@ -182,7 +182,7 @@
     // Glanzlichter auf dem Bach; zwischen back[0] und back[1] treiben sie gegen die Strömung
     if (room.flow && room.flow.c) { const F = room.flow, n = F.c.length; for (const q of F.pts) { const u0 = q.i / n, rev = u0 > F.back[0] && u0 < F.back[1], a0 = rev ? F.back[0] * n : 0, a1 = rev ? F.back[1] * n : n, L = a1 - a0, k = (((q.i - a0 + (rev ? -1 : 1) * t * q.s * 5) % L) + L) % L + a0, c = F.c[k | 0]; if (!c) continue; const x = Math.round(room.sx(c[0]) + c[2] * q.o), y = Math.round(room.sy(c[1]) + c[3] * q.o * .8); if (!room.wet(( x - room.sx(0)) / T, (y - 6 - room.sy(0)) / T)) continue; s.fillStyle = `rgba(206,232,236,${.25 + .35 * Math.abs(Math.sin(t * 1.3 + q.i))})`; if (Math.abs(c[2]) > .7) s.fillRect(x, y, 1, q.l); else s.fillRect(x, y, q.l, 1); } }
     // Tiefensortierte Liste
-    const dark = TM === G.TIMES.nacht || TM === G.TIMES.abend, seen = it => !it.c || (it.x < VX + VW + 90 && it.x + it.c.width > VX - 90 && it.y < VY + VHT + 60 && it.y + it.c.height > VY - 40); G.dark = dark; G.late = night;
+    const dark = TM === G.TIMES.nacht || TM === G.TIMES.abend, seen = it => !it.c || it.immer || (it.x < VX + VW + 90 && it.x + it.c.width > VX - 90 && it.y < VY + VHT + 60 && it.y + it.c.height > VY - 40); G.dark = dark; G.late = night;
     const list = room.items.filter(it => (it.show === undefined || G.cond(it.show)) && seen(it)).concat(actors.map(a => ({ key: a.z + (a.keyOff || 0), actor: a })));
     list.sort((a, b) => a.key - b.key);
     // Schatten

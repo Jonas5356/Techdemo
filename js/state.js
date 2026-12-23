@@ -2,7 +2,7 @@
 /* Spielzustand: Merker, Tag und Tageszeit, Begleiter, Gutachten, Wörterbuch. Wird im Browser gespeichert. */
 (() => {
   const KEY = 'tycha-save-1';
-  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, briefe: [], entwurf: null, lantern: false, clock: 600 });
+  const fresh = () => ({ room: null, pos: null, flags: {}, day: 0, time: 'vormittag', companion: null, notes: [], words: {}, seen: {}, herr: 0, briefe: [], entwurf: null, neu: {}, wege: null, mess: null, lantern: false, clock: 600 });
   G.S = fresh();
   G.flag = k => !!G.S.flags[k];
   G.set = (k, v = true) => { G.S.flags[k] = v; };

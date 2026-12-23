@@ -54,7 +54,7 @@
   }
   function enter(id, sp) {
     if (!rooms[id]) rooms[id] = G.build(id);
-    room = rooms[id]; G.S.room = id; G.S.seen[id] = 1;
+    room = rooms[id]; G.S.room = id; G.S.seen[id] = 1; G.messung = null; G.zaehler(''); G.betreten(G.S, id);
     if (player.seat) standUp(true);
     player.x = sp[0]; player.z = sp[1]; player.dir = sp[2] ?? 0; player.moving = false; player.hidden = false; player.path = null; frame(player);
     room.idleT = 0; room.seats = room.seats || seatsOf(room.d);
@@ -123,7 +123,7 @@
     $('opts').innerHTML = ''; D.opts = null; $('tr').textContent = ''; $('tr').classList.remove('on');
     for (;;) {
       while (D.stack.length && D.stack[D.stack.length - 1].i >= D.stack[D.stack.length - 1].steps.length) D.stack.pop();
-      if (!D.stack.length) { $('dlg').classList.remove('open'); if (mode === 'dialog' || mode === 'cut') mode = 'play'; if (room) room.idleT = 0; const cb = D.onEnd; D.onEnd = null; G.save(); cb && cb(); return; }
+      if (!D.stack.length) { $('dlg').classList.remove('open'); if (mode === 'dialog' || mode === 'cut') mode = 'play'; if (room) room.idleT = 0; G.merke(G.S); const cb = D.onEnd; D.onEnd = null; G.save(); cb && cb(); return; }
       const top = D.stack[D.stack.length - 1], st = top.steps[top.i++];
       if (!st) continue;
       if (Array.isArray(st)) { line(st); return; }
@@ -150,6 +150,7 @@
         $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0;
         fadeCb = () => { if (typeof st.pass === 'string') G.setTime(st.pass); else G.advance(st.pass); syncNpcs(); if (room.d.ambNacht) klang(); const s = player.seat; fadeTo = 1; mode = 'dialog'; toast(`Tag ${G.S.day}, ${G.TIMES[G.S.time].label}`); next(); }; return;
       }
+      if (st.blende) { $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0; fadeCb = () => { st.blende(G.S, api); camFollow(true); fadeTo = 1; mode = 'dialog'; next(); }; return; } // kurz abblenden und umstellen
       if (st.lantern !== undefined) { G.S.lantern = st.lantern; continue; }
       if (st.learn) { let n = 0; for (const [w, l, de] of st.learn) if (G.learn(w, l, de)) n++; if (n) toast(`${n} ${n === 1 ? 'neues Wort' : 'neue Wörter'} im Wörterbuch`); continue; }
       if (st.note) { if (G.note(st.note)) toast('Ins Gutachten eingetragen: ' + st.note.name + G.abgehakt(st.note.id)); continue; }
@@ -203,7 +204,7 @@
     ptx.imageSmoothingEnabled = false; ptx.clearRect(0, 0, G.PW, G.PH); ptx.drawImage(G.portrait(ptId), f * G.PW, 0, G.PW, G.PH, 0, 0, G.PW, G.PH);
   }
   const markOpt = () => [...$('opts').children].forEach((b, i) => b.classList.toggle('sel', i === D.sel));
-  function choose(i) { const o = D.opts[i]; G.au.sel(); if (!o[2]) G.S.flags[seenKey(D.askStep, o)] = 1; D.opts = null; D.stack.push({ steps: o[2] ? o[1] : [...o[1], D.askStep], i: 0 }); next(); }
+  function choose(i) { const o0 = D.opts[i], o = typeof o0[1] === 'function' ? [o0[0], o0[1](G.S), o0[2]] : o0; G.au.sel(); if (!o[2]) G.S.flags[seenKey(D.askStep, o)] = 1; D.opts = null; D.stack.push({ steps: o[2] ? o[1] : [...o[1], D.askStep], i: 0 }); next(); }
   function advance() {
     if (D.opts) { choose(D.sel); return; }
     if (D.typing) { D.shown = D.full.length; finishLine(); return; }
@@ -259,16 +260,17 @@
   // Auslöser: { id, if, zone: [x, z, w, h], idle: Sekunden, steps } – jeweils nur einmal
   function triggers() {
     for (const tr of room.d.triggers || []) {
-      if (G.S.flags['trig:' + tr.id] || !cond(tr.if)) continue;
+      const mal = 'trig:' + tr.id + (tr.taeglich ? ':' + G.S.day : ''); if (G.S.flags[mal] || !cond(tr.if)) continue;
       const [a, b, w, h] = tr.zone || [];
       const inZone = tr.zone && player.x > a && player.x < a + w && player.z > b && player.z < b + h, idle = tr.idle !== undefined && room.idleT >= tr.idle;
-      if (tr.zone || tr.idle !== undefined ? inZone || idle : true) { G.S.flags['trig:' + tr.id] = 1; run(tr.steps); return; }
+      if (tr.zone || tr.idle !== undefined ? inZone || idle : true) { G.S.flags[mal] = 1; run(tr.steps); return; }
     }
   }
 
   /* ---------- Hinweise, Notizbuch, Nahansicht ---------- */
   let toastT = null;
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); G.au.sel(); }
+  G.zaehler = t => { const e = $('zahl'); e.textContent = t; e.classList.toggle('on', !!t); }; // kleine Zahl am oberen Rand, während gezählt oder gemessen wird
   let bookTab = 'gut', prevMode = 'play';
   function openBook(tab) {
     if (mode !== 'play' && mode !== 'book') return; if (tab) bookTab = tab; if (G.flag('rundgang') && !G.flag('buch_rund')) { G.set('buch_rund'); bookTab = 'rund'; }
@@ -279,10 +281,12 @@
   function renderBook() {
     const S = G.S, b = $('bookBody');
     document.querySelectorAll('#book .tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === bookTab));
-    $('tabRund').hidden = !G.flag('rundgang');
+    $('tabRund').hidden = !G.flag('rundgang'); $('tabSkiz').hidden = !G.skizzen(S).length;
     if (bookTab === 'rund') {
       const punkt = r => { const n = r.was.filter(G.hat).length; return `<div class="punkt${n === r.was.length ? ' fertig' : ''}"><img src="${G.rundgangBild(r.id)}" alt=""><div><b>${r.name}</b>${r.was.map(w => { const e = S.notes.find(q => q.id === w); return `<p class="${e ? 'da' : ''}">${esc((e || G.POSTEN[w]).name)}</p>`; }).join('')}</div><span>${n} von ${r.was.length}</span></div>`; };
       b.innerHTML = `<h2>Rundgang</h2><p class="sub">Nach dem Zettel von Feliks Ostrowski. Eine Zeile ist nicht zu lesen.</p>` + G.RUNDGANG.map(punkt).join('') + (S.briefe.length ? '<h3>Briefe nach Wien</h3>' + S.briefe.map(q => `<div class="row"><div><b>${esc(G.briefKurz(q))}</b>${q.antwort ? `<p>Antwort: ${esc(q.antwort.join(' · '))}</p>` : ''}</div><span>Tag ${q.tag}</span></div>`).join('') : '');
+    } else if (bookTab === 'skiz') {
+      b.innerHTML = '<h2>Skizzen</h2>'; for (const [id, name] of G.skizzen(S)) { const h = document.createElement('h3'), c = document.createElement('canvas'), v = G.VIEWS[id].paint(); h.textContent = name; c.width = v.width; c.height = v.height; c.getContext('2d').drawImage(v, 0, 0); c.className = 'skizze'; c.style.width = v.width * Math.max(1, Math.floor((b.clientWidth - 20) / v.width)) + 'px'; b.append(h, c); }
     } else if (bookTab === 'gut') {
       const secs = G.SECTIONS.map(sec => { const ns = S.notes.filter(n => n.sec === sec); if (!ns.length) return ''; return `<h3>${sec}</h3>` + ns.map(n => `<div class="row${n.val == null && sec !== 'Grundlagen' ? ' nv' : ''}"><div><b>${esc(n.name)}</b>${n.note ? `<p>${esc(n.note)}</p>` : ''}</div><span>${sec === 'Grundlagen' && n.val == null ? '' : G.kronen(n.val)}</span></div>`).join(''); }).join('');
       b.innerHTML = `<h2>Gutachten über das Gut Hlyboke</h2><p class="sub">Erstellt im Auftrag Sr. Hochgeboren Graf Teodor Wyszomirski · ${G.TIMES[S.time].label}${S.day ? ', Tag ' + S.day : ''}</p>` + (secs || '<p class="empty">Noch keine Einträge. Untersuchen Sie, was zum Gut gehört.</p>') + `<div class="sum"><span>Summe der Schätzungen</span><b>${G.kronen(G.total())}</b></div>`;
@@ -411,7 +415,7 @@
     if (mode === 'map') { const v = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k]; if (v) return mapDir(...v); }
     if (k === 'n' || k === 'i') return pressed('book');
     if (k === 'escape') return pressed('esc');
-    if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { const tabs = G.flag('rundgang') ? ['rund', 'gut', 'wort'] : ['gut', 'wort'], d = k === 'arrowleft' || k === 'a' ? tabs.length - 1 : 1; bookTab = tabs[(tabs.indexOf(bookTab) + d) % tabs.length]; renderBook(); return; }
+    if (mode === 'book' && (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')) { const tabs = ['rund', 'gut', 'skiz', 'wort'].filter(t => t === 'rund' ? G.flag('rundgang') : t !== 'skiz' || G.skizzen(G.S).length), d = k === 'arrowleft' || k === 'a' ? tabs.length - 1 : 1; bookTab = tabs[(tabs.indexOf(bookTab) + d) % tabs.length]; renderBook(); return; }
     if (mode === 'dialog' && D.opts) {
       if (k === 'arrowup' || k === 'w') { D.sel = (D.sel + D.opts.length - 1) % D.opts.length; markOpt(); G.au.blip(); return; }
       if (k === 'arrowdown' || k === 's') { D.sel = (D.sel + 1) % D.opts.length; markOpt(); G.au.blip(); return; }
@@ -507,6 +511,7 @@
     player.idle += dt * 1.2; frame(player);
     if (room) {
       for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
+      if (G.messung && G.messung.tick) G.messung.tick();
       for (const u of room.upd) u(time, dt);
       if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
       if (room.d.klopf && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) (G.au[room.d.klopf[3]] || G.au.amboss)(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
@@ -528,7 +533,7 @@
     fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · intern ${G.VW}×${G.VHT} · ${room.items.length + room.npcs.length + 1} Sprites · ${G.S.room}`; fpsT = fpsN = 0; }
   }
 
-  const api = { travel, toast, openView, get room() { return room; }, player, sitDown, standUp };
+  const api = { travel, toast, openView, get room() { return room; }, player, sitDown, standUp, who, face: (a, b) => { a.dir = typeof b === 'number' ? b : dirTo(b.x - a.x, b.z - a.z); frame(a); }, walk: (w, pts, v) => walkTo(w, pts, 0, v) };
   G.cond = cond;
   addEventListener('resize', G.resize); G.resize();
   const ids = Object.keys(G.CAST), bar = $('bar'); let i = 0;

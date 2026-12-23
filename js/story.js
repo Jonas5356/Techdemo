@@ -68,21 +68,24 @@
   };
 
   /* ---------- Der Abendbrief ---------- */
-  const GEHT = { if: S => mit(S), then: [[OS, 'Gute Nacht, Herr Hollerer.'], { walk: [OS, [[2.4, 5], [1, 5]]], speed: 1.9 }, { sound: 'door' }, { companion: null }] };
-  const nimm = (id, offen) => [{ do: S => { S.entwurf.themen.push({ id, offen }); } }, { sound: 'feder' }, { talk: 'brief' }];
+  const GEHT = { if: S => mit(S), then: [{ if: S => G.abendOffen(S), then: [{ talk: 'abend' }], else: [[OS, 'Gute Nacht, Herr Hollerer.']] }, { walk: [OS, [[2.4, 5], [1, 5]]], speed: 1.9 }, { sound: 'door' }, { companion: null }] };
+  const nimm = (id, offen) => [{ do: S => { S.entwurf.themen.push({ id, offen, text: G.wort(G.thema(id), offen ? 'offen' : 'mild') }); } }, { sound: 'feder' }, { talk: 'brief' }];
+  // Zuerst steht zur Wahl, was heute war; was von früher noch offen ist, kommt über „Etwas anderes“
   T.brief = S => {
-    const n = S.entwurf.themen.length, alle = G.themenOffen(S), wahl = alle.length > 6 ? alle.filter(t => t.id !== 'nichts').slice(-6) : alle; // bei vielen Themen gehen die späteren Funde vor
+    const n = S.entwurf.themen.length, alle = G.themenOffen(S), heute = alle.filter(t => t.id === 'nichts' || G.heute(S, t)), je = 6; let ab = S.entwurf.ab || 0; if (ab >= alle.length) ab = 0;
+    const wahl = ab ? alle.slice(ab, ab + je) : (heute.length ? heute : alle).slice(0, je), weiter = (ab + wahl.length) % alle.length;
     if (n >= 3 || (n && S.entwurf.themen[0].id === 'nichts') || !wahl.length) return [{ talk: 'brief_schluss' }];
     return [[I, ['„Hochgeborener Herr Graf!“ Auf den Bogen passen drei Dinge.', 'Zwei haben noch Platz.', 'Eines hat noch Platz.'][n]], { ask: [
-      ...wahl.map(t => [t.kurz, t.mild ? [{ ask: [[`„${t.offen}“`, nimm(t.id, true), true], [`„${t.mild}“`, nimm(t.id, false), true], ['Doch nicht davon', [{ talk: 'brief' }], true]] }] : nimm(t.id, true), true]),
+      ...wahl.map(t => { const o = G.wort(t, 'offen'), m = t.mild && G.wort(t, 'mild'); return [t.kurz, m ? [{ ask: [[`„${o}“`, nimm(t.id, true), true], [`„${m}“`, nimm(t.id, false), true], ['Doch nicht davon', [{ talk: 'brief' }], true]] }] : nimm(t.id, true), true]; }),
+      ...(alle.length > wahl.length ? [[ab || heute.length ? 'Etwas anderes' : 'Etwas von früher', [{ do: s => { s.entwurf.ab = weiter; } }, { talk: 'brief' }], true]] : []),
       ...(n ? [['Zum Schluss kommen', [{ talk: 'brief_schluss' }], true]] : [])] }];
   };
   T.brief_schluss = () => [{ ask: [
     [`Die Summe nennen: ${G.kronen(G.total())}`, [{ do: S => { S.entwurf.summe = G.total(); } }], true, () => G.total() > 0], ['Keine Zahl nennen', [{ do: S => { S.entwurf.summe = null; } }], true]] },
     { sound: 'feder' }, { view: 'abendbrief' }, { ask: [
-      ['Den Brief verschließen', [{ do: S => { S.briefe.push(Object.assign({ tag: S.day }, S.entwurf)); S.entwurf = null; } }, { stand: true }, [I, 'Sie lassen den Brief auf dem Schreibtisch liegen.']], true],
-      ['Einen neuen Bogen nehmen', [{ do: S => { S.entwurf = { themen: [], summe: null }; } }, { talk: 'brief' }], true]] }];
-  const SCHREIBEN = [GEHT, { do: S => { S.entwurf = { themen: [], summe: null }; } }, { sit: 'schreibtisch' }, { talk: 'brief' }];
+      ['Den Brief verschließen', [{ do: S => { S.briefe.push(Object.assign({ tag: S.day }, S.entwurf, { ab: undefined })); S.entwurf = null; } }, { stand: true }, [I, 'Sie lassen den Brief auf dem Schreibtisch liegen.']], true],
+      ['Einen neuen Bogen nehmen', [{ do: S => { S.entwurf = { themen: [], summe: null, orte: G.wege(S).orte.slice() }; } }, { talk: 'brief' }], true]] }];
+  const SCHREIBEN = [GEHT, { do: S => { S.entwurf = { themen: [], summe: null, orte: G.wege(S).orte.slice() }; } }, { sit: 'schreibtisch' }, { talk: 'brief' }];
   { const g = RO.o_gast, tisch = g.obj.find(o => o.t === 'lesetisch'), alt = tisch.say, bett = g.obj.find(o => o.t === 'bedstead'), schlaf = bett.steps; delete tisch.say;
     const depesche = S => [{ do: q => { q.post = G.depesche(q); } }, { view: 'depesche' }, { do: q => { if (q.post) { if (q.post.mahnung) q.flags.gemahnt = 1; else { q.post.gelesen = true; q.post.antwort = G.depeschenText(q, q.post); } } q.post = null; } }];
     tisch.steps = S => [...(G.depesche(S) ? depesche(S) : []), ...(!F('rundgang') || !dunkel(S) ? G.depesche(S) ? [] : satz(alt) : G.briefHeute(S) ? satz('Der Brief an den Grafen liegt verschlossen auf dem Tisch.') : [{ ask: [['Dem Grafen schreiben', SCHREIBEN, true], ['Später', [], true]] }])];
