@@ -46,10 +46,17 @@
   // Bodenarten als freie Formen: strokes = [{ ch, pts, w }] (Wege, Bach) oder [{ ch, box: [x, z, w, d] }] (Beete, Äcker)
   const strokeMap = (room, at) => {
     const { W, H, d } = room, K = new Uint8Array(W * H), J = new Float32Array(W * H), ox = room.sx(0), fy = room.sy(0);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = fbm(x / 11, y / 10, 3) - .5; J[y * W + x] = j; K[y * W + x] = at(Math.floor((x - ox + j * 16) / T), Math.floor((y - fy + (fbm(x / 9, y / 12, 5) - .5) * 14) / T)).charCodeAt(0); }
+    // Zeilen, in deren Nähe das Raster nur eine Bodenart kennt, brauchen keinen ausgefransten Rand
+    const zeile = iz => { let c = at(0, iz); for (let ix = -4; ix < d.W + 4; ix++) if (at(ix, iz) !== c) return null; return c; }, eins = new Map(), z1 = iz => { if (!eins.has(iz)) eins.set(iz, zeile(iz)); return eins.get(iz); };
+    for (let y = 0; y < H; y++) { const u = z1(Math.floor((y - fy - 8) / T)), glatt = u && u === z1(Math.floor((y - fy + 8) / T)) ? u.charCodeAt(0) : 0; for (let x = 0; x < W; x++) { const j = fbm(x / 11, y / 10, 3) - .5; J[y * W + x] = j; K[y * W + x] = glatt || at(Math.floor((x - ox + j * 16) / T), Math.floor((y - fy + (fbm(x / 9, y / 12, 5) - .5) * 14) / T)).charCodeAt(0); } }
     for (const s of d.strokes) {
       const c = s.ch.charCodeAt(0);
       if (s.box) { const [a, b, w, h] = s.box, x0 = room.sx(a), y0 = room.sy(b), x1 = x0 + w * T, y1 = y0 + h * T, e = s.rag ?? 8; for (let y = Math.max(0, y0 - e | 0); y < Math.min(H, y1 + e); y++) for (let x = Math.max(0, x0 - e | 0); x < Math.min(W, x1 + e); x++) { const j = J[y * W + x] * e * 2; if (x > x0 + j && x < x1 - j && y > y0 - j && y < y1 + j) K[y * W + x] = c; } continue; }
+      if (s.poly) { // Vieleck mit ausgefranstem Rand
+        const P = s.poly.map(([a, b]) => [room.sx(a), room.sy(b)]), e = s.rag ?? 8, xs = P.map(q => q[0]), ys = P.map(q => q[1]), n = P.length;
+        for (let y = Math.max(0, Math.min(...ys) - e | 0); y < Math.min(H, Math.max(...ys) + e); y++) for (let x = Math.max(0, Math.min(...xs) - e | 0); x < Math.min(W, Math.max(...xs) + e); x++) { const j = J[y * W + x] * e * 2, X = x + j, Y = y + J[y * W + Math.max(0, x - 40)] * e * 2; let ins = false; for (let a = 0, b = n - 1; a < n; b = a++) if ((P[a][1] > Y) !== (P[b][1] > Y) && X < (P[b][0] - P[a][0]) * (Y - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) ins = !ins; if (ins) K[y * W + x] = c; }
+        continue;
+      }
       for (const [cx, cz, , , u] of curve(s.pts, .2)) { const r = (s.w2 ? s.w + (s.w2 - s.w) * u : s.w) * T / 2, X = room.sx(cx), Y = room.sy(cz), R2 = r + 7; for (let y = Math.max(0, Y - R2 | 0); y < Math.min(H, Y + R2); y++) for (let x = Math.max(0, X - R2 | 0); x < Math.min(W, X + R2); x++) { const i = y * W + x; if (K[i] !== c && Math.hypot(x - X, y - Y) < r + J[i] * 13) K[i] = c; } }
     }
     return K;
@@ -119,6 +126,7 @@
         }
         case 'soil': { const rw = mod(y - fy + Math.sin(x * .03) * 1.5, 9); return p.rv(m.r, .34 + Math.sin(rw / 9 * Math.PI) * .36 + (n - .5) * .3 + (h1 < .06 ? .2 : h1 > .93 ? -.15 : 0), x, y, .45); }
         case 'alt': { const lo = fbm(x / 9, y / 8, 88); if (lo > .6) return p.rv(MAT.s.r, .5 + (n - .5) * .3 + (h1 < .14 ? .2 : 0), x, y, .5); return p.rv(m.r, G.kyk(x, y * 1.35) + (lo > .57 ? -.12 : 0), x, y, .4); }
+        case 'acker': return G.acker(p, m, d.furrow || ((a, b) => b), X, Z, x, y, h1, n);
         case 'needles': { const dry = fbm(x / 20, y / 16, 11); let v = .4 + (n - .5) * .5 + (h1 < .1 ? .2 : h1 > .9 ? -.2 : 0); if (fbm(x / 15, y / 11, 43) > .6) return p.rv(MAT.t.r, v + .05, x, y, .6); return p.rv(dry > .55 ? m.dry : m.r, v, x, y, .6); }
         case 'ballast': return p.rv(m.r, .32 + h1 * .42 + (n - .5) * .2 - (hash(x - 1, y - 1, 9) > .8 ? .12 : 0), x, y, .2);
         case 'gravel': { let v = .55 + (n - .5) * .3; if (h1 < .14) v += .2; else if (h1 > .86) v -= .2; return p.rv(m.r, v, x, y, .5); }

@@ -22,7 +22,7 @@
   const hit = (x, z, r, self) => {
     const d = room.d; if (x < r || z < r || x > d.W - r || z > d.D - r) return true;
     if (room.wet && (room.wet(x - r * .7, z) || room.wet(x + r * .7, z) || room.wet(x, z - r * .5) || room.wet(x, z + r * .4))) return true;
-    for (const [a, b, w, h] of room.solids) if (x + r > a && x - r < a + w && z + r > b && z - r < b + h) return true;
+    for (const [a, b, w, h, c] of room.solids) if ((!c || cond(c)) && x + r > a && x - r < a + w && z + r > b && z - r < b + h) return true;
     for (const n of room.npcs) if (n !== self && n !== comp && self !== comp && Math.hypot(n.x - x, n.z - z) < r + n.r) return true;
     if (self !== player && self !== comp && Math.hypot(player.x - x, player.z - z) < r + player.r) return true;
     return false;
@@ -456,10 +456,14 @@
       } else n.moving = false;
       return;
     }
+    if (n.def.gaze) { // hält inne, solange Hollerer in der Nähe ist
+      const dx = player.x - n.x, dz = player.z - n.z; if (Math.hypot(dx, dz) < n.def.gaze || (n.def.grp && room.npcs.some(q => q.def.grp === n.def.grp && Math.hypot(player.x - q.x, player.z - q.z) < n.def.gaze))) { n.moving = false; n.gz = 1.2; n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1); return; }
+      if (n.gz > 0) { n.gz -= dt; if (n.gz <= 0) n.dir = n.def.dir ?? 0; n.moving = false; return; }
+    }
     if (n.talking || !n.wander || n.sit) { n.moving = false; return; }
     if (n.wait > 0) { n.wait -= dt; n.moving = false; return; }
     const [tx, tz] = n.wander[n.wi], dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
-    if (d < .06) { n.wi = (n.wi + 1) % n.wander.length; n.wait = 2 + Math.random() * 4; n.moving = false; return; }
+    if (d < .06) { n.wi = (n.wi + 1) % n.wander.length; n.wait = n.def.pause ?? 2 + Math.random() * 4; n.moving = false; return; }
     const s = Math.min(d, n.spd * dt), ox = n.x, oz = n.z; moveA(n, dx / d * s, dz / d * s);
     n.moving = Math.hypot(n.x - ox, n.z - oz) > 1e-4; if (!n.moving) { n.wait = .6; return; }
     n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1);

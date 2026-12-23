@@ -39,6 +39,7 @@
   };
 
   /* ---------- Bojkenhaus: langer Blockbau, das Dach zwei Drittel der Höhe ---------- */
+  G.VART = { thatch, shingle, logs, stones, mossy, WOOD, OLD, STRAW };
   P.hut = o => {
     const w = o.w * T, d = o.d * T, Hf = Math.round((o.h || 2.15) * VH), rise = o.rise ?? 46, seed = o.seed || 1, g = rng(seed * 17 + 3), r = o.old ? OLD : WOOD, rf = o.roof === 'shingle' ? SHING : STRAW, panes = []; let smoke;
     const res = mk(w + 24, d + rise + Hf, (p, X0, Y) => {

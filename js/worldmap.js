@@ -6,7 +6,7 @@
   G.PLACES = {
     pforte: { name: 'Talpforte', x: 122, y: 24, room: 'talpforte', open: 'im_dorf', lab: [12, -3] },
     dorf: { name: 'Hlyboke', x: 118, y: 74, room: 'dorf', open: 'im_dorf', lab: [-15, 13] },
-    felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, open: () => false, lab: [-12, 11] },
+    felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, room: 'felder', open: 'frei', lab: [-12, 11] },
     schloss: { name: 'Das Schloss', label: 'SCHLOSS', x: 166, y: 82, room: 'schloss', open: 'frei', lab: [-14, 13] },
     lager: { name: 'Holzfällerlager', label: 'HOLZLAGER', x: 50, y: 62, open: () => false, lab: [-18, 12] },
     alm: { name: 'Die Alm', label: 'ALM', x: 218, y: 56, open: () => false, lab: [-6, 11] },
