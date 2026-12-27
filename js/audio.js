@@ -64,6 +64,9 @@
   A.haue = (v = 1) => { if (!ac || v < .03) return; for (let i = 0; i < 9; i++) { const t = t0() + i * .62 + (i % 3) * .03; noise(t, .05, 1500, 7, .1 * v); noise(t, .16, 210, 2, .14 * v, out, 'lowpass'); } }; // Hauen auf Stein, weit weg
   A.feder = () => { if (!ac) return; for (let i = 0; i < 7; i++) noise(t0() + i * .11 + (i % 3) * .02, .06 + (i % 2) * .04, 3200 + (i % 3) * 500, 3, .05); };
   A.knock = (v = 1) => { if (!ac) return; for (let i = 0; i < 3; i++) noise(t0() + i * .26, .07, 240, 2.5, .5 * v, out, 'lowpass'); };
+  A.vogel = () => { if (!ac) return; const t = t0() + .1; [[3100, 3900, .09], [3900, 3300, .07], [4200, 4300, .05], [4200, 4300, .05], [3500, 2700, .16], [3000, 4100, .12]].reduce((s, [a, b, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(a, t + s); o.frequency.exponentialRampToValueAtTime(b, t + s + d); env(g, t + s, .01, d, .07); o.connect(g); g.connect(out); g.connect(verb); o.start(t + s); o.stop(t + s + d + .2); return s + d + .09; }, 0); }; // ein Rotkehlchen
+  A.lied = (v = 1) => { if (!ac || v < .03) return; let s = 0; for (const [n, d] of [[57, 1.1], [60, .5], [59, .5], [57, .9], [52, 1.2], [55, .5], [57, .5], [53, 1.6]]) { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), t = t0() + s; o.type = 'triangle'; o.frequency.value = mid(n); l.frequency.value = 5.2; lg.gain.value = 2.4; l.connect(lg); lg.connect(o.frequency); env(g, t, .12, d * 1.1, .09 * v); o.connect(g); g.connect(out); g.connect(verb); o.start(t); l.start(t); o.stop(t + d * 1.4); l.stop(t + d * 1.4); s += d * .82; } }; // jemand singt, weiter hinten
+  A.stein = () => { if (!ac) return; noise(t0(), .3, 700, 1.4, .16); noise(t0() + .24, .12, 180, 2, .5, out, 'lowpass'); }; // Stein auf Mörtel
   // Umgebungsgeräusche je Raum
   let sm = 0;
   A.amb = kind => {

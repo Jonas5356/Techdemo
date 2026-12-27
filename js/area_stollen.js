@@ -101,7 +101,7 @@
       { t: 'bohrseil', x: CX - 4.3, z: 0, w: 8.6, d: CZ + .1, H: RH, ...wand, keyZ: CZ },
       { t: 'ringrand', x: CX - 1.6, z: CZ + LZ + 1, w: 3.2, d: .4, ...boden, keyZ: .02, prio: .6, steps: S => nacht(S) ? [{ view: 'oeln' }, ...satz('Sie sehen sich um. Am Rand stehen nur die Lampen.')] : [{ view: 'oel' }, ...satz('Im Öl spiegeln sich neun Lampen. Am Rand steht keine.')] },
       ...SP.map(([x, zz, v], k) => spr('spiess', x, zz, { v, x: x - .2, w: .4, d: .3, sol: [[x - .2, zz, .4, .26]], ...(k % 3 === 0 || k === 13 ? { say: 'Vierzehn Spieße, in den Stein gesteckt. Die Spitzen zeigen nicht zum Loch. Sie zeigen nach außen.' } : {}) })),
-      ...LAMPEN.map(([x, zz]) => ({ t: 'bodenlampe', x: x - .33, z: zz - .2, w: .66, d: .3, show: nacht, solid: false, sol: [], shadow: false })),
+      ...LAMPEN.map(([x, zz]) => ({ t: 'bodenlampe', x: x - .33, z: zz - .2, w: .66, d: .3, show: S => nacht(S) && !G.ruhig(S), solid: false, sol: [], shadow: false })),
       { t: 'jagdnetz', x: 17.4, z: 0, w: 5.6, d: .5, noShade: true, say: 'Ein Netz aus Seilen, dick wie ein Handgelenk. In der Mitte ist es zerrissen.' },
       spr('kiste', 2.9, 12.4, { v: 2, x: 2.05, w: 1.7, d: .6 }), spr('schutt', 20.6, 13.4, { v: 11, x: 19.6, w: 2, d: .4 }), spr('schutt', 8.4, .9, { v: 5, x: 7.4, w: 2, d: .4 }),
       rand('w', 2.6, 24, RH, 15),

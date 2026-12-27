@@ -2,12 +2,12 @@
 /* Spielfigur, Bewohner, Begleiter, Interaktion, Dialoge mit Übersetzung, Notizbuch, Nahansicht, Speichern, Schleife */
 (() => {
   const $ = id => document.getElementById(id);
-  const rooms = {}, keys = {}, DIRV = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+  let spur = []; const rooms = {}, keys = {}, DIRV = [[0, 1], [0, -1], [1, 0], [-1, 0]];
   let room, mode = 'title', time = 0, last = performance.now(), fadeV = 1, fadeTo = 1, fadeCb = null, stepT = 0, cand = null, comp = null;
 
   /* ---------- Figuren ---------- */
   const sheets = {};
-  const sheetOf = (id, sit) => sheets[id + (sit ? ':sit' : '')] || (sheets[id + (sit ? ':sit' : '')] = id === 'cat' ? G.catSheet() : G.charSheet(G.CAST[id], { sit }));
+  const sheetOf = (id, sit) => sheets[id + (sit ? ':sit' : '')] || (sheets[id + (sit ? ':sit' : '')] = id === 'cat' ? G.catSheet() : G.charSheet(G.CAST[id] || G.NEBEN[id], { sit }));
   function actor(id, o) {
     const isCat = id === 'cat', sheet = sheetOf(id, o.sit);
     return { id, def: o, sheet, sil: G.silhouette(sheet), cat: isCat, sit: !!o.sit, tl: !!o.tl, keyOff: o.keyOff || 0, x: o.x, z: o.z, dir: o.dir || 0, fr: 6, anim: 0, idle: Math.random() * 3, wander: o.wander, wi: 0, wait: o.pause === 0 ? 0 : 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3, sx: 0, sy: 0 };
@@ -23,7 +23,7 @@
     const d = room.d; if (x < r || z < r || x > d.W - r || z > d.D - r) return true;
     if (room.wet && (room.wet(x - r * .7, z) || room.wet(x + r * .7, z) || room.wet(x, z - r * .5) || room.wet(x, z + r * .4))) return true;
     for (const [a, b, w, h, c] of room.solids) if ((!c || cond(c)) && x + r > a && x - r < a + w && z + r > b && z - r < b + h) return true;
-    for (const n of room.npcs) if (n !== self && n !== comp && self !== comp && Math.hypot(n.x - x, n.z - z) < r + n.r) return true;
+    for (const n of room.npcs) if (n !== self && n !== comp && self !== comp && n.zug === undefined && !n.hidden && Math.hypot(n.x - x, n.z - z) < r + n.r) return true;
     if (self !== player && self !== comp && Math.hypot(player.x - x, player.z - z) < r + player.r) return true;
     return false;
   };
@@ -36,8 +36,8 @@
     const before = room.npcs || [];
     room.npcs = [];
     for (const n of room.d.npc || []) {
-      if (!cond(n.if) || n.id === G.S.companion) continue;
-      const ck = n.key || n.id, a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); frame(a); room.npcs.push(a);
+      if (!cond(n.if) || n.id === G.S.companion || G.fehltHeute(G.S, n)) continue;
+      const ck = n.key || n.id, a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); if (n.wo && !a.scripted) [a.x, a.z] = n.wo(G.S); frame(a); room.npcs.push(a);
     }
     if (G.S.companion) {
       let fresh = false;
@@ -51,6 +51,12 @@
       }
       frame(comp); room.npcs.push(comp);
     } else comp = null;
+    // Ein ganzer Zug von Leuten geht in Hollerers Spur: S.zug = [ids]. Wer noch nicht durch die Tür ist, ist nicht zu sehen
+    (G.S.zug || []).forEach((id, k) => {
+      let a = before.find(n => n.zug !== undefined && n.id === id);
+      if (!a || place) { a = room.cache['zug:' + id] || (room.cache['zug:' + id] = actor(id, { x: player.x, z: player.z })); a.hidden = true; a.path = null; a.scripted = false; a.x = player.x; a.z = player.z; a.dir = player.dir; }
+      a.zug = k; a.tl = id === 'ioann'; frame(a); room.npcs.push(a);
+    });
   }
   function enter(id, sp) {
     if (!rooms[id]) rooms[id] = G.build(id);
@@ -59,16 +65,16 @@
     player.x = sp[0]; player.z = sp[1]; player.dir = sp[2] ?? 0; player.moving = false; player.hidden = false; player.path = null; frame(player);
     room.idleT = 0; room.seats = room.seats || seatsOf(room.d);
     G.trainV = room.d.rock ? 1 : 0; G.trainPos = 0; G.trainBrake = false;
-    syncNpcs(true);
+    spur = [[player.x, player.z]]; syncNpcs(true);
     if (room.d.startSeat && !G.flag('entered:' + id)) { const q = room.seats.find(q2 => q2.id === room.d.startSeat); if (q) sitDown(q, true); }
     camFollow(true);
     $('place').innerHTML = room.d.name + (room.d.valley ? `<small>Tag ${G.S.day}, ${G.TIMES[G.S.time].label}</small>` : ''); $('mapBtn').hidden = !room.d.valley; $('place').classList.remove('show'); void $('place').offsetWidth; $('place').classList.add('show');
     klang();
     if (mode === 'title') return;
     savePos(); G.save();
-    if (room.d.onEnter && !G.flag('entered:' + id)) { G.set('entered:' + id); const r0 = room; setTimeout(() => room === r0 && run(r0.d.onEnter), 700); }
+    if (room.d.onEnter && !G.stichZeit(G.S) && !G.flag('entered:' + id)) { G.set('entered:' + id); const r0 = room; setTimeout(() => room === r0 && run(r0.d.onEnter), 700); }
   }
-  function klang() { G.au.amb(G.S.time === 'nacht' && room.d.ambNacht || room.d.amb || (room.d.ext ? 'out' : 'in')); }
+  function klang() { G.au.amb(G.vogelTal(G.S) && room.d.amb === 'tal' ? 'out' : G.S.time === 'nacht' && room.d.ambNacht || room.d.amb || (room.d.ext ? 'out' : 'in')); }
   // Übergang mit Abblende; optional eine Texttafel (z. B. „Zwei Tage später“)
   function travel(to, spawn, o = {}) {
     mode = 'fade'; if (!o.quiet) G.au.door(); fadeTo = 0;
@@ -79,6 +85,7 @@
     };
   }
   function go(ex) {
+    { const st = G.stichTuer && G.stichTuer(G.S, room.d, ex); if (st) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; run(st); return; } }
     if (!cond(ex.if)) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; if (ex.no) run(typeof ex.no === 'string' ? [['', ex.no]] : ex.no); return; }
     if (ex.map) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .5; player.z -= fz * .5; openMap(); return; }
     if (ex.msg) { const [fx, fz] = DIRV[player.dir]; player.x -= fx * .35; player.z -= fz * .35; say([['', ex.msg]]); return; }
@@ -192,7 +199,7 @@
     const opts = st.ask.filter(o => cond(o[3]) && (o[2] || st.keep || !G.S.flags[seenKey(st, o)]));
     if (!opts.length || (opts.every(o => o[2]) && st.auto && opts.length === 1)) return false;
     $('dlg').classList.add('open');
-    $('who').textContent = G.NAMES.me; $('who').style.visibility = 'visible'; $('txt').textContent = ''; setPortrait('player'); D.typing = false; $('more').style.visibility = 'hidden';
+    $('who').textContent = G.NAMES[st.als || 'me']; $('who').style.visibility = 'visible'; $('txt').textContent = ''; setPortrait(st.als || 'player'); D.typing = false; $('more').style.visibility = 'hidden';
     D.opts = opts; D.sel = 0; D.askStep = st;
     $('opts').innerHTML = D.opts.map((o, i) => `<button class="opt" data-i="${i}">${o[0]}</button>`).join('');
     [...$('opts').children].forEach(b => { b.onclick = () => choose(+b.dataset.i); b.onmouseenter = () => { D.sel = +b.dataset.i; markOpt(); }; });
@@ -232,7 +239,7 @@
     if (x === 'me') { const dx = a.x - player.x, dz = a.z - player.z, d = Math.hypot(dx, dz) || 1; pts = [[player.x + dx / d * .8, player.z + dz / d * .8]]; }
     if (a === player && player.seat) standUp(true);
     if (a.sit && a !== player) pose(a, false);
-    a.path = pts; a.scripted = true; a.wspd = speed || 1.6; a.talking = false;
+    if (a.zug !== undefined) a.hidden = false; a.path = pts; a.scripted = true; a.wspd = speed || 1.6; a.talking = false;
   }
   function walkTick(a, dt) {
     const [tx, tz] = a.path[0], dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
@@ -262,6 +269,7 @@
   // Auslöser: { id, if, zone: [x, z, w, h], idle: Sekunden, steps } – jeweils nur einmal
   function triggers() {
     for (const tr of [...(room.d.triggers || []), ...(G.UEBERALL || [])]) {
+      if (G.stichZeit(G.S) && !tr.stich) continue; // am Stichtag und in den Epilogen gelten nur dessen eigene Szenen
       const mal = 'trig:' + tr.id + (tr.taeglich ? ':' + G.S.day : ''); if ((!tr.immer && G.S.flags[mal]) || !cond(tr.if)) continue;
       const [a, b, w, h] = tr.zone || [];
       const inZone = tr.zone && player.x > a && player.x < a + w && player.z > b && player.z < b + h, idle = tr.idle !== undefined && room.idleT >= tr.idle;
@@ -456,10 +464,18 @@
   // Tal erkunden: ohne Prolog mitten hinein, alle gebauten Bereiche offen, eigener Spielstand bleibt unberührt
   $('valleyBtn').addEventListener('click', () => { G.freeRoam = true; startGame(false); });
   $('contBtn').addEventListener('click', () => startGame(true));
+  $('vorBtn').addEventListener('click', () => { G.vorStichtag(); startGame(true); });
 
   /* ---------- Bewohner und Begleiter ---------- */
   function npcTick(n, dt) {
     if (n.path) { walkTick(n, dt); return; }
+    if (n.zug !== undefined && !n.scripted) { // in der Spur: jeder um eine Schrittlänge weiter hinten
+      let rest = (n.zug + 1) * .95, k = spur.length - 1, x = player.x, z = player.z;
+      while (k >= 0) { const [a, b] = spur[k], d = Math.hypot(a - x, b - z); if (d >= rest) { x += (a - x) * rest / d; z += (b - z) * rest / d; rest = 0; break; } rest -= d; x = a; z = b; k--; }
+      if (rest > .01) { if (n.hidden) return; }
+      n.hidden = false; const dx = x - n.x, dz = z - n.z, d = Math.hypot(dx, dz), v = Math.min(d, 5 * dt); n.moving = d > .02 && player.moving; if (d > .001) { n.x += dx / d * v; n.z += dz / d * v; } if (d > 3) { n.x = x; n.z = z; }
+      if (n.moving) { n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1); n.anim += dt * 9; n.fr = (n.anim | 0) % 6; } return;
+    }
     if (n.scripted) { n.moving = false; return; }
     if (n === comp && mode === 'play') { // folgt mit Abstand
       const [fx, fz] = DIRV[player.dir], tx = player.x - fx * .95, tz = player.z - fz * .95, dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
@@ -502,7 +518,7 @@
         ix /= Math.max(1, m); iz /= Math.max(1, m);
         const run = keys.shift || m > 2.2, sp = (run ? 4.4 : 2.7) * dt;
         player.dir = Math.abs(ix) > Math.abs(iz) ? (ix > 0 ? 2 : 3) : (iz > 0 ? 0 : 1);
-        moveA(player, ix * sp, iz * sp); player.moving = true;
+        moveA(player, ix * sp, iz * sp); player.moving = true; { const l = spur[spur.length - 1]; if (Math.hypot(l[0] - player.x, l[1] - player.z) > .12) { spur.push([player.x, player.z]); if (spur.length > 90) spur.shift(); } }
         const before = player.fr; player.anim += dt * (run ? 13 : 9); player.fr = (player.anim | 0) % 6;
         if (player.fr !== before && player.fr % 3 === 1) G.au.step(room.surfAt ? room.surfAt(player.x, player.z) : room.d.floor);
         for (const ex of room.exits) { const [a, b, w, h] = ex.rect; if (player.x > a && player.x < a + w && player.z > b && player.z < b + h) { go(ex); break; } }
@@ -518,10 +534,10 @@
       for (const n of room.npcs) { npcTick(n, dt); n.idle += dt * 1.1; frame(n); }
       if (G.messung && G.messung.tick) G.messung.tick();
       for (const u of room.upd) u(time, dt);
-      if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
+      if (!G.ruhig(G.S)) { if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
       if (room.d.klopf && cond(room.d.klopfWenn) && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) (G.au[room.d.klopf[3]] || G.au.amboss)(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
       if (room.d.tuerklopf && mode !== 'title' && time % 3.2 < dt && cond(room.d.tuerklopf.if)) { const { pts, r } = room.d.tuerklopf, [kx, kz] = pts[Math.floor(time / 3.2) % pts.length], v = 1 - Math.hypot(player.x - kx, player.z - kz) / r; if (v > .05) G.au.knock(v); }
-      if (room.d.puls && cond(room.d.pulsWenn) && (!room.d.pulsNachts || G.S.time === 'nacht') && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2]));
+      if (room.d.puls && cond(room.d.pulsWenn) && (!room.d.pulsNachts || G.S.time === 'nacht') && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2])); }
       if (time % G.CHOP < dt && mode !== 'title') { let v = 0; for (const n of room.npcs) if (n.def.chop && !n.hidden && !(n.gz > 0)) v = Math.max(v, 1 - Math.hypot(player.x - n.x, player.z - n.z) / 34); if (v) G.au.chop(v * v); }
     }
     typeTick(dt); portraitTick(); mapTick(dt);
@@ -535,11 +551,12 @@
     if (!room) return;
     camFollow(false);
     G.lanternAt = G.S.lantern || room.d.laterne ? [player.x, player.z] : null;
+    if (G.stichTakt) G.stichTakt(G.S, time, dt, player); G.laternen = G.lichtzug(G.S, room, player);
     G.draw(room, [player, ...room.npcs].filter(a => !a.hidden), time, mode === 'card' ? 0 : fadeV);
     fpsN++; fpsT += dt; if (fpsT > .5) { $('stats').textContent = `${Math.round(fpsN / fpsT)} fps · intern ${G.VW}×${G.VHT} · ${room.items.length + room.npcs.length + 1} Sprites · ${G.S.room}`; fpsT = fpsN = 0; }
   }
 
-  const api = { travel, toast, openView, get room() { return room; }, player, sitDown, standUp, who, face: (a, b) => { a.dir = typeof b === 'number' ? b : dirTo(b.x - a.x, b.z - a.z); frame(a); }, walk: (w, pts, v) => walkTo(w, pts, 0, v) };
+  const api = { travel, sync: () => syncNpcs(), spur: () => { spur = [[player.x, player.z]]; }, klang: () => klang(), enter: (r, p) => enter(r, p), toast, openView, get room() { return room; }, player, sitDown, standUp, who, face: (a, b) => { a.dir = typeof b === 'number' ? b : dirTo(b.x - a.x, b.z - a.z); frame(a); }, walk: (w, pts, v) => walkTo(w, pts, 0, v) };
   G.cond = cond;
   addEventListener('resize', G.resize); G.resize();
   const ids = Object.keys(G.CAST), bar = $('bar'); let i = 0;
@@ -547,7 +564,7 @@
     G.portrait(ids[i]); sheetOf(ids[i]); i++; bar.style.width = (i / (ids.length + 1) * 100) + '%';
     if (i < ids.length) return setTimeout(prep, 0);
     const s = G.START; G.S.time = s.time; enter(s.room, s.at); G.S.room = null; bar.style.width = '100%';
-    $('contBtn').hidden = !G.hasSave(); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true;
+    $('contBtn').hidden = !G.hasSave(); $('vorBtn').hidden = !G.hatStichtag(); $('title').classList.add('ready'); requestAnimationFrame(loop); window.__ready = true;
   })();
   G.dbg = { hit, findCand, run, travel, openMap, mapGo, mapPick, M, rooms, get room() { return room; }, player, enter, get mode() { return mode; }, say, run, travel, openBook, closeBook, openView, get comp() { return comp; }, get cand() { return cand; }, D, sitDown, standUp, who };
 })();

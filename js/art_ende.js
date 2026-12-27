@@ -104,7 +104,7 @@
   // Ein Rotkehlchen
   S.vogel = () => sprite(11, 10, p => { p.pid++; p.ell(5, 5, 3.6, 3, R('#7a5c44', 8), { v: .6 }); p.ell(3.6, 5.6, 2.3, 2.3, R('#d8743a', 7), { v: .72 }); p.ell(3.4, 2.8, 2, 1.9, R('#7a5c44', 8), { v: .66 }); p.set(3, 2, [24, 18, 24]); p.set(1, 3, [60, 46, 40]); p.line(8, 5, 10, 7, [84, 62, 48]); p.set(4, 8, [70, 52, 44]); p.set(6, 8, [70, 52, 44]); }, 5);
   S.maennlein = () => sprite(10, 18, p => { boden(p, 5, 16, 4, 1.4, 60); p.pid++; p.poly([[2, 16], [8, 16], [7, 6], [3, 6]], HELL, { sh: (i) => .72 - (i - 5) * .06 }); p.ell(5, 4, 2.2, 2.6, HELL, { v: .8 }); p.rect(2, 2, 7, 1, HOLZ[3]); }, 5);
-  G.PROP.zugestein = o => { const w = Math.round(o.w * G.T), h = Math.round(o.d * G.T); const c = G.pix(w, h, p => p.rect(0, 0, w, h, (i, j) => { const d = Math.hypot((i - w / 2) / (w / 2), (j - h / 2) / (h / 2)); return d > 1 ? null : p.rv(GLATT, .56 + (fbm(i / 20, j / 9, 3699) - .5) * .16 - (d > .97 ? .22 : 0), i, j); })); return { c, ox: 0, oy: h }; };
+  G.PROP.zugestein = o => { const w = Math.round(o.w * G.T), h = Math.round(o.d * G.T); const c = G.pix(w, h, p => p.rect(0, 0, w, h, (i, j) => { const d = Math.hypot((i - w / 2) / (w / 2), (j - h / 2) / (h / 2)); return d > 1 ? null : p.rv(R('#4c5258', 10, .9), .5 + (fbm(i / 34, j / 15, 3699) - .5) * .3 + (G.noise.hash(i, j, 3698) - .5) * .05 + (j / h - .5) * .06 - (d > .965 ? .26 : 0), i, j); })); return { c, ox: 0, oy: 0 }; };
 
   /* ---------- Die Schnitzerei in der Kirche: derselbe wie auf den Tafeln, in schwarzer Eiche ---------- */
   const eiche = () => { const M = G.modell.stoffe, E = R('#4e382c', 11), o = {}; for (const k in M) o[k] = { ...M[k], r: k === 'auge' ? R('#d8c8a0', 8) : E, spec: .3, rau: .35, fell: .6 }; return { o, E }; };
@@ -117,5 +117,5 @@
   G.ART.deco.schnitzerei = () => { let c; return c || (() => { const v = schnitzerei(), [k, x] = G.cv(54, 46); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(v, 0, 0, 54, 46); return k; })(); };
 
   const V = { fuenf, schachtel, kalkhand, kalkfleck, heft4, heft5, mauerskizze: mauer, drei, zugegangen, letzterstein: letzter, fuenflichter: lichter, gutachten, schnitzerei }; for (const [k, paint] of Object.entries(V)) G.VIEWS[k] = { paint, pixel: true, cap: '', frisch: ['fuenf', 'schachtel', 'mauerskizze', 'drei', 'letzterstein', 'gutachten'].includes(k) };
-  Object.assign(G, { malBerge: bergkette, malTannen: tannenrand });
+  Object.assign(G, { malBerge: bergkette, malTannen: tannenrand, malTisch: tisch, malBlatt: blatt });
 })();

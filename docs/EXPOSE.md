@@ -77,7 +77,7 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 **Das Dorf Hlyboke**
 - **Starosta Hryts:** der Dorfälteste. Er spricht für alle und bringt die Abgaben.
 - **Paraska:** eine alte Frau, die lange und eindringlich redet. Ostrowski übersetzt: „Sie sagt, Sie sind willkommen.“
-- **Vasyl:** ein Junge, der das Fuhrwerk lenkt, Hollerer anstarrt und nie spricht.
+- **Vasyl:** neunzehn Jahre alt. Er lenkt das Fuhrwerk, starrt Hollerer an und spricht fast nie.
 - **Djak Mychajlo:** der Kantor. Einen Priester hat das Dorf seit Jahren nicht mehr, der Kantor hält die Kirche offen.
 - **Weitere Figuren:** Schmied, Müller, Bäuerinnen auf den Feldern und Kinder.
 
@@ -252,7 +252,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Der Dachboden.** Aufgang von der Galerie. Hier hatte Onufry seinen Ausguck: ein Strohlager, einen Hocker und ein Fernrohr, das auf den Osthang gerichtet ist. In den Balken hat er Striche geritzt. Auf einer Staffelei steht das neunte Bildnis, Rock und Krawatte sind fertig, das Gesicht nicht. Der Turm geht durch das Dach weiter. Unter dem Strohsack steckt Onufrys erstes Tagebuch, das in der Reihe der Hefte im Arbeitszimmer fehlt: Er hat jedes Jahr dieselben drei Strecken gemessen, von 1851 bis 1873 immer 150 Klafter, dann mit einem Sprung in jedem Jahr, in dem gegraben wurde: 152, 154, 157, 161. Dazwischen stehen vier Sätze auf Polnisch: „Sie graben. Nicht ich.“ (1874), „Das Tal wächst.“ (1885), „Wer hat ihnen den Weg gezeigt?“ (1891, zweimal unterstrichen), „Wer wird nach mir messen?“ (1900). Übersetzt werden sie im Spiel nicht. Ostrowski macht aus dem dritten „Wer hat den Weg ausgebessert?“ und will das Heft verwahren; gibt man es her, bleibt eine Abschrift. Nachts geht das Schaukelpferd im Takt der Platte, das Bildnis hat Augen, und im Fernrohr sieht man am Osthang neun Lichter.
 
-**Der Keller.** Bei Tag steht die Falltür in der Küche offen. Vorn liegt der Vorratskeller aus Ziegeln: Weinfässer mit den Jahreszahlen der Jagdbilder, Eingemachtes und ein Riss in der Wand. Über den Riss hat jemand vier Gipsmarken geklebt, 1874, 1879, 1885 und 1891, die Jahre der Schurftafel. Jede ist gesprungen, jede weiter als die davor. Vor dem Durchgang zum älteren Teil ist Salz gestreut. Dahinter hat der Turm keinen Fuß: Er geht in einem runden Spalt weiter nach unten, aus dem im Takt der Platte Dunst steigt. Ein Steg führt hinüber und endet an der Mauer, dort sind acht Handmulden im Stein. Davor steht ein ausgesessener Steinsitz, daneben ein Block mit acht Gehstöcken und einem leeren neunten Loch: Hier haben die Herren des Tals mit denen von Unten gesprochen, wenn es nötig war. Die Treppe mit den zu hohen Stufen ist die aus dem Hof. Wer abends noch unten ist, bleibt bis zum Morgen eingeschlossen. Nachts ist das Salz in der Mitte fort, neun nasse Spuren führen vom Spalt zur Treppe und hinaus, die Lake in den Gläsern neigt sich, das Seil der Winde ruckt, und es gibt eine neunte Handmulde, in die Hollerers Hand passt.
+**Der Keller.** Bei Tag steht die Falltür in der Küche offen. Vorn liegt der Vorratskeller aus Ziegeln: Weinfässer mit den Jahreszahlen der Jagdbilder, Eingemachtes und ein Riss in der Wand. Über den Riss hat jemand vier Gipsmarken geklebt, 1874, 1879, 1885 und 1891, die Jahre der Schurftafel. Jede ist gesprungen, jede weiter als die davor. Vor dem Durchgang zum älteren Teil ist Salz gestreut. Dahinter hat der Turm keinen Fuß: Er geht in einem runden Spalt weiter nach unten, aus dem im Takt der Platte Dunst steigt. Ein Steg führt hinüber und endet an der Mauer, dort sind acht Handmulden im Stein. Davor steht ein ausgesessener Steinsitz, daneben ein Block mit acht Gehstöcken und einem leeren neunten Loch: Hier haben die Herren des Tals mit dem von Unten gesprochen, wenn es nötig war. Die Treppe mit den zu hohen Stufen ist die aus dem Hof. Wer abends noch unten ist, bleibt bis zum Morgen eingeschlossen. Nachts ist das Salz in der Mitte fort, neun nasse Spuren führen vom Spalt zur Treppe und hinaus, die Lake in den Gläsern neigt sich, das Seil der Winde ruckt, und es gibt eine neunte Handmulde, in die Hollerers Hand passt.
 
 **Die Kapelle.** Außen fehlt das Kreuz, innen ist davon nur ein heller Fleck an der Wand geblieben, unter dem abends Kerzen brennen. Alles ist auf die Tür ausgerichtet: Die Bänke stehen mit dem Rücken zum Altar, die Engel halten sich die Ohren zu, der Beichtstuhl ist vernagelt, im ewigen Licht steht Öl, die Liedertafel zeigt 112. Das Altarbild von 1667 zeigt die Baustelle: Der Turm hatte eine Tür. Sie wird zugemauert, und vier Männer tragen das Türblatt zur neuen Kapelle. Deshalb hat der Turm heute nirgends eine Tür. Auf der Gruftplatte stehen acht Herren des Tals mit dem Jahr, in dem sie begonnen haben, der erste 1655, aber keiner mit einem Todesjahr. Nachts ist die Baustelle auf dem Bild verlassen und die Öffnung frei, der Blasebalg der Orgel geht im Takt der Platte, und wer die Kapelle verlässt, steht im Keller auf dem Steg vor dem Turm.
 
@@ -293,27 +293,36 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 - **Ruhige Nächte** (gebaut): Gilt Hollerer als Herr, brennt im Dorf wieder Licht, und Leute stehen am Brunnen. Das neunte Bildnis auf dem Dachboden bekommt dafür sein Gesicht.
 - **Ostrowskis Geständnis** (gebaut): Ein Beweis genügt, die Wegskizze oder die Quittung. Am Abend liegt er neben Ostrowskis eigenem Zettel, am nächsten Tag redet dieser bei den Schächten. In den Stollen geht er nicht. Er weiß nichts vom Pakt; man kann ihm davon erzählen und entscheidet, ob der Graf von den 400 Gulden erfährt. Danach übersetzt Ostrowski, was gesagt wird.
 - **Die Depesche vom Käufer** (gebaut): Am Morgen danach meldet der Graf eine Ölgesellschaft aus Triest. Sie setzt keine Frist.
-- **Die letzte Nacht:** die Jagd.
+- **Die fünf** (gebaut): Bei Hryts stehen abends fünf Figuren auf dem Tisch. Hollerer kann eine austauschen, eine wegnehmen oder alle stehen lassen.
+- **Ioanns Bericht** (gebaut): An der Klause erzählt er, was 1851 an der Öffnung geschah.
+- **Die letzten Hefte** (gebaut): Eines liegt unter dem Haus, das andere hat Ostrowski. Darin steht, dass der Herr am Stichtag Nein sagen darf und dass eine Mauer nur von innen hält.
+- **Der Durchbruch von 1891** (gebaut): das Loch in der Mauer von 1655, am Ende des Stollens.
+- **Der Stichtag** (gebaut): Er beginnt nur, wenn der Spieler es will.
 
 ## Das Ende in zwei Teilen
 
-Das Ende besteht aus zwei getrennten Entscheidungen. Zuerst entscheidet sich am Stichtag, **was im Tal geschieht**. Danach schreibt Hollerer sein Gutachten, und davon hängt ab, **was der Graf tut**. Jede Verbindung hat einen eigenen kurzen Epilog: ein Bild und wenige Sätze.
+Das Ende besteht aus zwei getrennten Entscheidungen. Zuerst entscheidet sich am Stichtag, **was im Tal geschieht**. Danach schreibt Hollerer sein Gutachten, und davon hängt ab, **was der Graf tut**. Jede Verbindung hat einen eigenen kurzen Epilog: eine Szene in einem der gebauten Räume und wenige Sätze.
+
+**So beginnt der Stichtag** (gebaut). Vorher wird gespeichert, und nach dem Epilog kann man dorthin zurück.
+- *Verlängern:* Man sagt Hryts „Morgen“. Am nächsten Abend geht man mit den fünf und ihren Laternen zum Steinring und kommt allein zurück.
+- *Gehen:* Man zeigt Vasyl den Wagen oder geht zum Tor, möglich ab dem ersten freien Tag und nach einer Rückfrage. Am Tor sieht man fünf Lichter nach Osten gehen. Das Gutachten entsteht im Wartesaal.
+- *Beenden:* Man sagt es Vater Ioann. Ob das Dorf davon erfährt, entscheidet der Spieler: Weiß es Bescheid, tragen die Leute Steine zum Stollen. Weiß es nichts, stehen die fünf vor der Öffnung, und man schickt sie heim.
 
 **Teil 1: Was im Tal geschieht**
 - **Verlängern.** Hollerer wird der neunte Herr. Die fünf, die er bestimmt hat, gehen hinunter, das Dorf ist sicher und dankbar. Er muss im Tal bleiben, denn ohne Herrn kehrt die Bedrohung zurück.
 - **Gehen.** Hollerer reist vor dem Stichtag ab. Das Dorf schickt die fünf selbst, aber ohne Herrn kann niemand verlängern. Sie gehen umsonst, und die Bedrohung bleibt.
-- **Beenden.** Hollerer steht als Herr mit Ioann an der Öffnung und hat niemanden mitgebracht. Der von Unten kommt und wartet; man sieht ihn nie ganz. Hollerer sagt nicht zu. Dann muss der Durchbruch von innen zugemauert werden. Wer drinnen bleibt, hängt davon ab, wie Hollerer mit den Leuten umgegangen ist: Ostrowski („Das ist meine Mauer“), Ioann oder Hollerer selbst. Schicken darf er niemanden. Am Morgen singt der erste Vogel, und die Vermessung geht auf. Möglich nur mit Wörterbuch, Ioanns Vertrauen, dem ganzen Tagebuch und wenn das Tal Hollerer als Herrn anerkennt.
+- **Beenden.** Hollerer steht als Herr mit Ioann an der Öffnung und hat niemanden mitgebracht. Der von Unten kommt und wartet; man sieht ihn nie ganz. Hollerer sagt nicht zu. Dann muss der Durchbruch von innen zugemauert werden. Wer drinnen bleibt, hängt davon ab, wie Hollerer mit den Leuten umgegangen ist: Ostrowski („Das ist meine Mauer“), Ioann oder Hollerer selbst. Schicken darf er niemanden. Ostrowski bietet sich nur an, wenn er gestanden hat, von 1851 weiß und nicht an den Grafen verraten wurde. Am Morgen singt der erste Vogel, und die Vermessung geht auf. Möglich nur mit Ioanns Bericht, den beiden letzten Heften und wenn das Tal Hollerer als Herrn anerkennt. Fehlt etwas, sagt Ioann, wo man suchen soll. Geht man trotzdem, kommt niemand, am Morgen stehen fünf Paar Schuhe vor der Öffnung, und es gilt als „Gehen“.
 
 **Teil 2: Was Hollerer schreibt**
 - **Eine Zahl.** Das Gut ist verkäuflich. Die fünfte Gesellschaft kommt.
-- **„Wertlos.“** Er lügt. Der Graf verliert das Interesse. Er glaubt es aber nur, wenn es zu den Abendbriefen passt: Wer schon von den Bohrungen berichtet hat, dem schickt er einen Prüfer nach.
+- **„Wertlos.“** Er lügt. Der Graf verliert das Interesse. Er glaubt es aber nur, wenn es zu den Abendbriefen passt: Wer schon offen von den Bohrungen berichtet hat, dem schickt er einen Prüfer nach. Dann endet „Verlängern“ wie bei der Wahrheit und „Beenden“ wie bei einer Zahl.
 - **Die Wahrheit.** Der Graf hält ihn für krank.
 
 | | Eine Zahl | Wertlos | Die Wahrheit |
 | --- | --- | --- | --- |
 | **Verlängern** | Die Gesellschaft übernimmt das Gut, Hollerer muss gehen. Es wird gegraben, und es gibt keinen Herrn mehr. Die fünf sind umsonst gegangen. | 1949: Hollerer ist über achtzig und lebt allein im großen Haus, wie Onufry. Die nächste Frist läuft ab. | Der Graf schickt einen neuen Gutachter. Im Speisesaal ist für ihn gedeckt, am Platz des Herrn sitzt Hollerer. |
 | **Gehen** | In Wien liest Hollerer in der Zeitung von einem Unglück in den Karpaten. | Aus dem Tal kommt ein Brief von Ostrowski, wortgleich mit denen aus dem Prolog: Es sei alles gleich geblieben. | Hollerer verliert seine Stelle. Jahre später sitzt er im Zug und rät einem Fremden dringend ab, wie einst Wechsler. |
-| **Beenden** | Bohrtürme stehen im Tal. Vor einer zugemauerten Wand halten die Arbeiter an. | Das Tal gehört den Bauern. Im Winter 1914 hängt ein Stellungsbefehl an der Kirche. | Der Graf kommt zum ersten Mal selbst und sieht ein schönes, gewöhnliches Tal. |
+| **Beenden** | Bohrtürme stehen im Tal. Vor einer zugemauerten Wand halten die Arbeiter an. | Das Tal gehört den Bauern. Im August 1914 hängt ein Stellungsbefehl an der Kirche. | Der Graf kommt zum ersten Mal selbst und sieht ein schönes, gewöhnliches Tal. |
 
 Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an seiner Stelle. Der Mann, der alles falsch übersetzt hat, hat dann das letzte Wort.
 
@@ -332,10 +341,9 @@ Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an sei
    2. Spiel an die beschlossene Geschichte anpassen (fertig), dann Vermessung, Alm, erstes Tagebuch und Abende in freier Reihenfolge (fertig).
    3. Mitschrift, Wörterbuch, Ioann als ehrlicher Übersetzer (fertig).
    4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis (fertig).
-   5. Die Jagd und das Ende in zwei Teilen.
+   5. Der Stichtag und das Ende in zwei Teilen, mit neun Epilogen (fertig).
    6. Gesamttest.
 
 ## Offene Punkte
 
-- Sagt Hollerer dem Dorf vorher, dass er den Pakt beenden will? Vorschlag: Der Spieler entscheidet.
 - Sprachprüfung der ruthenischen und polnischen Sätze durch jemanden, der die Sprachen spricht, wäre gut.

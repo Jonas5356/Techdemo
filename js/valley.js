@@ -22,7 +22,7 @@
     solids: [[-2, 6.9, 6.2, 1.9], [6.4, 7.5, 1.7, .9], [13, 7.6, 12, 1.9], [0, 0, 24, 1.2]],
     doors: [
       { rect: [6.5, 14.5, 10, .5], map: true, if: 'im_dorf', no: [{ set: 'im_dorf' }, { go: ['dorf', 33.1, 2.7, 0], card: 'Eine Stunde später.\nDas Tal öffnet sich.', time: 'abend', quiet: true }] },
-      { rect: [23.5, 1, .5, 5], msg: 'Bis Turzany sind es drei Stunden. Nicht heute.' }],
+      { rect: [23.5, 1, .5, 5], hinaus: true, msg: 'Bis Turzany sind es drei Stunden. Nicht heute.' }],
     onEnter: [[I, 'Das Pferd bleibt stehen, bevor jemand am Zügel zieht. Vor Ihnen, zwischen den Felsen, stehen zwei Pfosten mit einem Balken darüber.'],
       [OS, 'Ab hier ein Stück zu Fuß, Herr Hollerer. Der Wagen kommt nach.'], { walk: [VA, [[12.6, 4.7], [11.2, 6.2], [9.2, 7.3], [8.7, 7.7]]], speed: 1.7 }, { face: [VA, 0] }, { sound: 'knock' }, { wait: .9 },
       [I, 'Der junge Fuhrmann hat die Mütze abgenommen. Er klopft dreimal an den Pfosten, wartet, den Kopf schief, und nickt.'], [ME, 'Was macht er da?'], [OS, 'Er klopft an.'], [ME, 'Bei wem?'], [OS, 'Kommen Sie. Es wird dunkel.'],
@@ -34,7 +34,7 @@
       { t: 'gateBeam', x: 8, z: 7.6, w: 5, d: .5, sol: [[8, 7.6, .55, .5], [12.45, 7.6, .55, .5]], noGrass: true, castH: 60 },
       { t: 'sprite', s: 'candles3', x: 8.3, z: 8.35, shadow: false, steps: S => G.flag('geklopft') ? [[I, 'In die Pfosten sind Augen geschnitzt, vier auf jeder Seite. Alle sehen talaufwärts.']]
         : [[I, 'In die Pfosten sind Augen geschnitzt, vier auf jeder Seite. Sie sehen nicht zur Straße. Sie sehen talaufwärts.'], [I, 'Vom Balken hängen kleine Knochen an Schnüren. Sie bewegen sich nicht, obwohl der Wind geht.'], { ask: [['Anklopfen', KLOPFEN, true], ['Weitergehen', [], true]] }] },
-      spr('wagon', 13.9, 2.9, { w: 5.2, d: .85, noGrass: true, if: '!nacht1', show: '!nacht1', say: 'Das Pferd steht mit angelegten Ohren. Es hat den Kopf zur Seite gedreht, weg vom Tor.' }),
+      spr('wagon', 13.9, 2.9, { w: 5.2, d: .85, noGrass: true, tag: 'wagen', if: '!nacht1', show: S => !G.flag('nacht1') || (S.stich && S.stich.weg === 'g' && S.stich.teil === 'abend'), say: 'Das Pferd steht mit angelegten Ohren. Es hat den Kopf zur Seite gedreht, weg vom Tor.' }),
       deko('crag', 1, 8.7, 1, { noGrass: true, castH: 22 }), deko('crag', -2.4, 7.4, 2, { noGrass: true, castH: 22 }), deko('crag', 15.8, 9.3, 1, { noGrass: true, castH: 22 }), deko('crag', 20, 9.7, 3, { noGrass: true, castH: 22 }), deko('crag', 24.4, 9.2, 5, { noGrass: true, castH: 22 }),
       deko('rock', 7.2, 8.2, 2), deko('rock', 6.8, 7.8, 4), deko('rock', 13.6, 8.9, 1), deko('shrub', 13.7, 9.6, 3), deko('shrub', 7, 9.2, 1),
       spr('wayCross', 7.4, 5.2, { w: .5, d: .3, say: 'Ein Wegkreuz. Es steht mit dem Rücken zum Tal.', comp: { ostrowski: [[OS, 'Der Pfosten hat sich im Frost gedreht.']] } }),
@@ -52,7 +52,7 @@
 
   /* ---------- Hlyboke ---------- */
   // Bank zum Warten: Texte für eine Stunde, Abend, Nacht und Morgen
-  const warten = (t1, tA, tN, tM) => [{ if: () => G.flag('nacht1') && G.flag('rundgang'), then: [{ ask: [['Eine Stunde sitzen bleiben', [{ pass: 60 }, [I, t1]], true], ['Bis zum Abend bleiben', [{ pass: 'abend' }, [I, tA]], true, S => S.clock < 1050 && S.clock >= 300], ['Warten, bis es Nacht ist', [{ pass: 'nacht' }, [I, tN]], true, S => S.time !== 'nacht'], ['Bis zum Morgen bleiben', [{ do: () => G.sleep() }, { sync: true }, { pass: 1 }, [I, tM]], true, S => S.time === 'nacht'], ['Nur kurz rasten', [], true]] }] }];
+  const warten = (t1, tA, tN, tM) => [{ if: () => G.flag('nacht1') && G.flag('rundgang') && !G.S.stich, then: [{ ask: [['Eine Stunde sitzen bleiben', [{ pass: 60 }, [I, t1]], true], ['Bis zum Abend bleiben', [{ pass: 'abend' }, [I, tA]], true, S => S.clock < 1050 && S.clock >= 300], ['Warten, bis es Nacht ist', [{ pass: 'nacht' }, [I, tN]], true, S => S.time !== 'nacht'], ['Bis zum Morgen bleiben', [{ do: () => G.sleep() }, { sync: true }, { pass: 1 }, [I, tM]], true, S => S.time === 'nacht'], ['Nur kurz rasten', [], true]] }] }];
   G.VAL = { spr, deko, forest, rows, warten, GEMUESE: (...a) => GEMUESE(...a) };
   const SITZEN = warten('Die Schatten sind weitergewandert. Sonst hat sich nichts bewegt.', 'Hinter den Fenstern werden Lichter angezündet, eines nach dem anderen, von Osten nach Westen.', 'Die Lichter gehen aus, alle zugleich. Auf jeder Schwelle brennt jetzt eine Kerze.', 'Sie müssen eingeschlafen sein. Jemand hat Ihnen eine Decke über die Schultern gelegt.');
   const ANKUNFT = [

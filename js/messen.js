@@ -5,7 +5,7 @@
   const I = '', ME = 'me', OS = 'ostrowski', VA = 'vasyl', DA = 'danylo', RO = G.ROOMS, T = G.TALK, F = G.flag, { spr } = G.VAL;
   const uk = os => ({ lang: 'uk', trs: os ? { ostrowski: os } : {} }), pl = os => ({ lang: 'pl', trs: { ostrowski: os } }), mit = S => S.companion === OS, arbeit = S => S.time !== 'nacht' && S.time !== 'abend', nacht = S => S.time === 'nacht';
   const obj = (raum, wo) => { const o = RO[raum].obj.find(wo); if (!o) throw new Error('Gegenstand fehlt: ' + raum); return o; };
-  const DE = { 9: 'Neun', 12: 'Zwölf', 17: 'Siebzehn', 18: 'Achtzehn', 19: 'Neunzehn', 20: 'Zwanzig', 21: 'Einundzwanzig', 22: 'Zweiundzwanzig', 23: 'Dreiundzwanzig', 24: 'Vierundzwanzig', 25: 'Fünfundzwanzig', 26: 'Sechsundzwanzig' }, UK = { 9: 'Дев’ять', 12: 'Дванадцять', 17: 'Сімнадцять', 18: 'Вісімнадцять', 19: 'Дев’ятнадцять', 20: 'Двадцять', 21: 'Двадцять один', 22: 'Двадцять два', 23: 'Двадцять три', 24: 'Двадцять чотири', 25: 'Двадцять п’ять', 26: 'Двадцять шість' };
+  const DE = { 15: 'Fünfzehn', 16: 'Sechzehn', 9: 'Neun', 12: 'Zwölf', 17: 'Siebzehn', 18: 'Achtzehn', 19: 'Neunzehn', 20: 'Zwanzig', 21: 'Einundzwanzig', 22: 'Zweiundzwanzig', 23: 'Dreiundzwanzig', 24: 'Vierundzwanzig', 25: 'Fünfundzwanzig', 26: 'Sechsundzwanzig' }, UK = { 15: 'П’ятнадцять', 16: 'Шістнадцять', 9: 'Дев’ять', 12: 'Дванадцять', 17: 'Сімнадцять', 18: 'Вісімнадцять', 19: 'Дев’ятнадцять', 20: 'Двадцять', 21: 'Двадцять один', 22: 'Двадцять два', 23: 'Двадцять три', 24: 'Двадцять чотири', 25: 'Двадцять п’ять', 26: 'Двадцять шість' };
   const lerne = n => ({ learn: [[UK[n], 'uk', DE[n].toLowerCase()]] });
 
   // Was im Notizbuch unter „Skizzen“ steht
@@ -14,7 +14,7 @@
   /* ---------- Vermessung ---------- */
   // Drei Strecken zwischen den Grenzsteinen. An den Rändern stimmt die Mappe, quer über die Platte wächst der Acker mit jedem Tag
   const WEG = { nord: [[19.4, 15.9], [27, 15.3], [37, 14.5], [44, 15], [50, 16.2]], ost: [[51.1, 16.6], [51.2, 26], [51.3, 34.9]], quer: [[50.2, 34.8], [41, 28.2], [32.5, 25.4], [26, 20.6], [19.4, 16.2]] };
-  const quer = S => 17 + Math.min(8, Math.max(0, S.day - 2)), NAME = { nord: 'Den oberen Rand messen', ost: 'Den östlichen Rand messen', quer: 'Quer über den Acker messen' }, AN = { nw: ['nord', 'quer'], no: ['nord', 'ost'], so: ['ost', 'quer'] }, ERST = { nord: 'nw', ost: 'no', quer: 'so' };
+  const quer = S => G.vogelTal(S) ? 15 : 17 + Math.min(8, Math.max(0, S.day - 2)), NAME = { nord: 'Den oberen Rand messen', ost: 'Den östlichen Rand messen', quer: 'Quer über den Acker messen' }, AN = { nw: ['nord', 'quer'], no: ['nord', 'ost'], so: ['ost', 'quer'] }, ERST = { nord: 'nw', ost: 'no', quer: 'so' };
   const lang = pts => pts.slice(1).reduce((a, q, k) => a + Math.hypot(q[0] - pts[k][0], q[1] - pts[k][1]), 0);
   G.aufWeg = (m, s) => { let r = Math.max(0, Math.min(m.L, s)); for (let k = 1; k < m.pts.length; k++) { const [a, b] = m.pts[k - 1], [c, d] = m.pts[k], l = Math.hypot(c - a, d - b); if (r <= l || k === m.pts.length - 1) { const u = Math.min(1, r / l); return [a + (c - a) * u, b + (d - b) * u]; } r -= l; } };
   const teil = (m, von, bis) => { const out = []; let s = 0; m.pts.forEach((q, k) => { if (k) s += Math.hypot(q[0] - m.pts[k - 1][0], q[1] - m.pts[k - 1][1]); if (s > von + .05 && s < bis - .05) out.push(q); }); return [...out, G.aufWeg(m, bis)]; };
@@ -29,7 +29,7 @@
   const messen = (id, von) => S => { const pts = von === ERST[id] ? WEG[id] : WEG[id].slice().reverse(), erst = !S.mess;
     const vor = erst ? [[I, 'Sie nehmen die Messkette aus der Tasche und geben Vasyl das eine Ende. Für jede Kettenlänge steckt er ein Stäbchen in die Erde.']] : [], legt = n => [[I, 'Vasyl legt die Stäbchen vor Ihnen auf die Erde, eines neben das andere.'], [VA, UK[n] + '.', uk(DE[n] + '.')], lerne(n)];
     if (id !== 'quer') { const n = id === 'nord' ? 12 : 9; return [...vor, ...gang(pts, n), ...legt(n), [ME, `${DE[n]} Ketten, ${n === 12 ? 'hundertzwanzig' : 'neunzig'} Klafter. Wie in der Mappe.`], merk(id, () => n), fertig, { pass: 60 }, { talk: 'gemessen' }]; }
-    const n = quer(S), alt = S.mess && S.mess.quer;
+    const n = quer(S), alt = S.mess && S.mess.quer; if (n === 15) return [...vor, ...gang(pts, n), ...legt(n), [ME, 'Fünfzehn. Hundertfünfzig Klafter.'], ...gang(pts.slice().reverse(), n), [VA, UK[n] + '.', uk('Fünfzehn.')], [ME, 'Wie in der Mappe.'], [I, 'Vasyl legt die Stäbchen noch ein drittes Mal hin. Es werden nicht mehr.'], { do: s => { s.mess = s.mess || { tage: [] }; s.mess.quer = [n, n]; s.mess.tage = s.mess.tage.filter(q => q[0] !== s.day).concat([[s.day, n, n]]); } }, fertig, { pass: 60 }, { talk: 'gemessen' }];
     return [...vor, ...gang(pts, n), [I, 'Vasyl legt die Stäbchen vor Ihnen auf die Erde, eines neben das andere.'], [VA, UK[n] + '.', uk('Fünfzehn.')], lerne(n),
       ...(alt ? [[ME, `${DE[n]}. Beim letzten Mal waren es ${DE[alt[0]].toLowerCase()}.`]] : [[ME, 'In der Mappe sind es fünfzehn.'], ...(mit(S) ? [[OS, 'Eben.'], [I, `Auf der Erde liegen ${DE[n].toLowerCase()}.`]] : [])]), [ME, 'Noch einmal. Zurück.'],
       ...gang(pts.slice().reverse(), n + 1), [VA, UK[n + 1] + '.', uk('Fünfzehn, sagt er.')], lerne(n + 1), [I, 'Vasyl zählt die Stäbchen ein zweites Mal. Dann wischt er sich die Hände an der Hose ab.'],
