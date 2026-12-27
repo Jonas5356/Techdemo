@@ -128,7 +128,7 @@
         { t: 'timber', x: 16.8, z: 4.4, w: 3.4, d: .9, steps: [[I, 'Geschälte Fichtenstämme, zur Verladung aufgestapelt. Ein Zettel ist an den obersten genagelt: ein Gebot, mit Bleistift.'], { note: { id: 'holz_turzany', sec: 'Vergleichspreise', name: 'Fichtenholz am Bahnhof Turzany', val: 9, note: '9 Kronen der Festmeter, geschält, ab Bahnhof. Laut Zettel aus dem Nachbartal, nicht von der Tycha.' } }],
           comp: { ostrowski: [[OS, 'Holz aus Smorze. Zu nass geschlagen, das reißt Ihnen im ersten Winter.'], [ME, 'Und das Holz aus der Tycha?'], [OS, 'Das verkaufen wir nicht. Der alte Herr wollte es so.'], [ME, 'Der alte Herr ist tot.'], [OS, 'Ja.']] } },
         { t: 'sprite', s: 'wagon', x: 3.1, z: 6.3, w: 5.2, d: .85, noGrass: true, tag: 'wagen', steps: S => !G.flag('ostrowski')
-          ? [[I, 'Ein Leiterwagen mit einem braunen Pferd. Auf der Bank liegt eine Decke. Der Junge daneben wartet auf jemanden, aber offenbar nicht auf Sie.']]
+          ? [[I, 'Ein Leiterwagen mit einem braunen Pferd. Auf der Bank liegt eine Decke. Der junge Mann daneben wartet auf jemanden, aber offenbar nicht auf Sie.']]
           : [[I, 'Ostrowski verstaut Ihren Koffer unter der Bank, so tief, dass Sie nicht mehr herankommen.'], [OS, 'Steigen Sie auf, Herr Hollerer. Wir haben drei Stunden, und die letzte davon im Dunkeln.'],
             { ask: [['Aufsteigen', ABFAHRT, true], ['Noch einen Moment', [[OS, 'Wie Sie wünschen. Das Licht wartet nicht.']], true]] }] },
         { t: 'sprite', s: 'telegraph', v: 134, x: .45, z: 1.35, say: 'Die Telegrafenleitung führt nach Westen, zurück nach Stryj. Ins Tal führt keine.' },
@@ -349,7 +349,7 @@
           ['Nach seinen Briefen fragen', [[ME, 'Sie haben dem Grafen geschrieben, ein Besuch sei nicht nötig.'], [OS, 'Das ist er auch nicht.'], [OS, 'Aber der Herr Graf schickt, wen er will. Das ist sein Recht.'], [OS, 'Wie es mein Recht ist, mich zu wundern.']], true],
         ] },
         [OS, 'Ihr Gepäck.'], [I, 'Bevor Sie antworten können, nimmt er Ihren Koffer. Der junge Fuhrmann am Wagen will danach greifen.'],
-        [OS, 'Не чіпай. Я сам.', { lang: 'uk' }], [I, 'Der Junge zieht die Hand zurück, als hätte er sich verbrannt.'],
+        [OS, 'Не чіпай. Я сам.', { lang: 'uk' }], [I, 'Der junge Mann zieht die Hand zurück, als hätte er sich verbrannt.'],
         [OS, 'Wir fahren, sobald Sie so weit sind. Der Wagen steht dort drüben.'],
         [OS, 'Wenn Sie sich vorher noch umsehen wollen, begleite ich Sie. Man versteht Sie hier sonst nicht.'], { set: 'ostrowski' }, { companion: OS },
       ]
@@ -357,7 +357,7 @@
         [OS, S.room === 'wartesaal' ? 'Wir sollten nicht zu lange sitzen bleiben, Herr Hollerer.' : 'Wir sollten fahren. Im Tal wird es schneller dunkel als hier.'],
         { id: 'os2', ask: [
           ['Was ist das für ein Tal?', [[ME, 'Erzählen Sie mir vom Tal.'], [OS, 'Ein Tal. Wald, Wiesen, ein Dorf, eine Kirche. Die Leute sind einfach und arbeitsam.'], [OS, 'Sie werden sehen. Es ist alles in Ordnung.']]],
-          ['Wer ist der Junge?', [[ME, 'Wer ist der Junge beim Wagen?'], [OS, 'Vasyl. Er fährt den Wagen. Er spricht kein Deutsch, und Sie müssen nicht mit ihm sprechen.'], { set: 'vname' }], false, '!vname'],
+          ['Wer ist der Fuhrmann?', [[ME, 'Wer ist der junge Mann beim Wagen?'], [OS, 'Vasyl. Er fährt den Wagen. Er spricht kein Deutsch, und Sie müssen nicht mit ihm sprechen.'], { set: 'vname' }], false, '!vname'],
           ['Kennen Sie Wechsler?', [[ME, 'Kennen Sie Herrn Wechsler?'], [OS, 'Den Holzhändler aus Drohobycz? Jeder kennt ihn. Er redet viel und kauft nichts.']], false, 'wname'],
           ['Nach den Briefen fragen', [[ME, 'Ihre Briefe an den Grafen. Sie sind alle gleich.'], [OS, 'Es ist alles gleich geblieben, Herr Hollerer. Warum sollte ich etwas anderes schreiben?'],
             [ME, 'Der erste ist vom Juni. Da lebte Onufry Wyszomirski noch.'], [I, 'Ostrowski sieht Sie lange an.'], [OS, 'Dann habe ich mich im Datum geirrt.']], false, 'briefe'],

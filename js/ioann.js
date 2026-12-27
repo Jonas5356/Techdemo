@@ -47,6 +47,7 @@
     ['figuren', S => F('view:figuren'), 'Stepans Figuren', [[ME, 'Im Oberdorf schnitzt ein Mann Figuren. Vierzehn in jeder Reihe.'], [IO, 'Stepan. Ist sein Bruder schon blank?'], [ME, 'Eine ist ganz blank.'], [IO, 'Dann nimmt er ihn noch jeden Abend in die Hand.']]],
     ['koffer', S => !!S.seen.st_holz, 'Die Koffer im Stollen', [[ME, 'Im Stollen stehen neun Koffer.'], [I, 'Er zählt an den Fingern weiter. Zehn. Elf. Bei vierzehn hört er auf.'], [IO, 'Fünf.']]],
   ];
+  G.ioZeigen = ZEIGEN;
   const zeigbar = S => ZEIGEN.filter(z => z[1](S) && !F('io_z:' + z[0]));
   T.io_zeigen = S => { const z = zeigbar(S).slice(0, 5); return z.length ? [{ ask: [...z.map(q => [q[2], [{ set: 'io_z:' + q[0] }, ...q[3], { talk: 'io_zeigen' }], true]), ['Zurück', [{ talk: 'io_wahl' }], true]] }] : [{ talk: 'io_wahl' }]; };
   const JAHR = [[ME, 'Woher wissen Sie das alles?'], [I, 'Der Kalkstrich hört auf.'], [IO, '1851. Ich war neunzehn. Vierzehn sind in den Berg gegangen, und ich mit ihnen.'], [ME, 'Als Fünfzehnter.'], [IO, 'Einer muss zurückkommen und sagen, dass es geschehen ist.'], [ME, 'Dass was geschehen ist?'], [I, 'Er taucht den Pinsel ein und zieht den Ring zu Ende. Seine Hand ist nicht ruhig.'], [IO, 'Heute nicht.'], { set: 'io_1851' }];

@@ -39,6 +39,7 @@
   const HAEUSER = ['kreuz', 'sonne', 'baum', 'haus', 'fisch', 'leiter', 'mond', 'raute', 'rad', 'glocke'], stumpf = (p, x, y, h) => { p.pid++; p.rect(x, y - h, 3, h, (i) => WACHS[i === x + 2 ? 4 : 6]); p.set(x + 1, y - h - 1, [40, 30, 30]); };
   const AUF = {
     // Abgaben: zehn Häufchen, zu jedem das Zeichen des Hauses
+    leer: () => {},
     abgaben: (p, X, t, w) => HAEUSER.forEach((z, k) => { const x = X + 8 + (k % 5) * (w - 14) / 5 | 0, y = t + 4 + (k / 5 | 0) * 9; zeichen(p, z, x - 5, y - 1, [70, 36, 32]); const a = k % 5; if (a === 0) for (const q of [0, 3, 6]) p.ell(x + 3 + q, y + 2 - (q === 3 ? 2 : 0), 1.8, 2, LEIN, { v: .84 }); else if (a === 1) for (const q of [0, 3, 6]) p.rect(x + 2 + q, y - 2, 2, 5, WACHS[6]); else if (a === 2) p.ell(x + 5, y + 1, 5, 2.6, WACHS, { v: .6 }); else if (a === 3) p.ell(x + 5, y, 5, 3.6, WOLLE, { v: .8 }); else for (const q of [0, 3, 6]) p.ell(x + 2 + q, y + 2 - q % 2, 1.6, 1, IRON, { v: .95 }); }),
     // Wachspfropfen, immer zwei und zwei
     wachs: (p, X, t, w) => { for (let k = 0; k < 8; k++) { const x = X + 7 + (k % 4) * 10, y = t + 5 + (k / 4 | 0) * 8; for (const q of [0, 4]) { p.rect(x + q, y - 2, 2, 4, WACHS[6]); p.set(x + q, y - 2, WACHS[7]); p.set(x + q + 1, y + 1, WACHS[3]); } } p.pid++; p.ell(X + w - 13, t + 8, 9, 4.6, TON, { v: .6 }); p.ell(X + w - 13, t + 6.5, 7, 2.6, WACHS, { v: .8 }); },

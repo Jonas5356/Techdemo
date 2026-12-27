@@ -25,11 +25,11 @@
       { rect: [23.5, 1, .5, 5], msg: 'Bis Turzany sind es drei Stunden. Nicht heute.' }],
     onEnter: [[I, 'Das Pferd bleibt stehen, bevor jemand am Zügel zieht. Vor Ihnen, zwischen den Felsen, stehen zwei Pfosten mit einem Balken darüber.'],
       [OS, 'Ab hier ein Stück zu Fuß, Herr Hollerer. Der Wagen kommt nach.'], { walk: [VA, [[12.6, 4.7], [11.2, 6.2], [9.2, 7.3], [8.7, 7.7]]], speed: 1.7 }, { face: [VA, 0] }, { sound: 'knock' }, { wait: .9 },
-      [I, 'Der Junge hat die Mütze abgenommen. Er klopft dreimal an den Pfosten, wartet, den Kopf schief, und nickt.'], [ME, 'Was macht er da?'], [OS, 'Er klopft an.'], [ME, 'Bei wem?'], [OS, 'Kommen Sie. Es wird dunkel.'],
+      [I, 'Der junge Fuhrmann hat die Mütze abgenommen. Er klopft dreimal an den Pfosten, wartet, den Kopf schief, und nickt.'], [ME, 'Was macht er da?'], [OS, 'Er klopft an.'], [ME, 'Bei wem?'], [OS, 'Kommen Sie. Es wird dunkel.'],
       { walk: [VA, [[9.4, 8.6], [8.4, 11.6]]], speed: 1.6, nowait: true }],
     triggers: [
       { id: 'pforte_durch', zone: [6.5, 9.7, 10, 1.5], steps: S => [{ amb: 'tal' }, [I, 'Hinter dem Tor ist kein Vogel mehr zu hören.'],
-        ...(G.flag('geklopft') ? [[I, 'Ostrowski sieht auf Ihre Hand, die eben noch am Pfosten lag. Er sagt nichts dazu.']] : [[I, 'Der Junge schaut zurück zum Pfosten, dann zu Ihnen. Er bekreuzigt sich, schnell, damit Ostrowski es nicht sieht.']])] }],
+        ...(G.flag('geklopft') ? [[I, 'Ostrowski sieht auf Ihre Hand, die eben noch am Pfosten lag. Er sagt nichts dazu.']] : [[I, 'Der junge Fuhrmann schaut zurück zum Pfosten, dann zu Ihnen. Er bekreuzigt sich, schnell, damit Ostrowski es nicht sieht.']])] }],
     obj: [
       { t: 'gateBeam', x: 8, z: 7.6, w: 5, d: .5, sol: [[8, 7.6, .55, .5], [12.45, 7.6, .55, .5]], noGrass: true, castH: 60 },
       { t: 'sprite', s: 'candles3', x: 8.3, z: 8.35, shadow: false, steps: S => G.flag('geklopft') ? [[I, 'In die Pfosten sind Augen geschnitzt, vier auf jeder Seite. Alle sehen talaufwärts.']]
@@ -169,8 +169,8 @@
       ['Allein weitergehen', [[ME, 'Ich gehe allein weiter.'], [OS, 'Wie Sie wünschen. Sie finden mich an der Straße zum Haus.'], [OS, 'Vor der Dunkelheit, Herr Hollerer.'], { companion: null }], true], ['Weiter', [], true]] }];
     return [[OS, nth(S, 'ow', ['Herr Hollerer. Soll ich Sie begleiten?', 'Sie werden mich brauchen. Hier spricht niemand Deutsch.'])], { ask: [['Mitkommen lassen', [[ME, 'Kommen Sie mit. Ich brauche Sie zum Übersetzen.'], [OS, 'Gewiss.'], { companion: OS }], true], ['Allein gehen', [[ME, 'Danke. Ich sehe mich allein um.'], [OS, 'Wie Sie meinen. Man wird Ihnen nichts sagen können.']], true]] }];
   };
-  T.vasyl = S => !tal(S) ? alt.vasyl(S) : !G.flag('nacht1') ? [[I, S.room === 'dorf' ? 'Der Junge steht abseits. Zwischen ihm und den anderen ist Platz für drei Leute.' : 'Der Junge hält seine Mütze fest und sieht auf den Boden.']]
-    : mit(S) ? [[VA, 'Пане… не ходіть уночі.', uk('Er wünscht Ihnen einen guten Tag.')], [I, 'Der Junge wird rot. Er sieht Ostrowski nicht an.']]
+  T.vasyl = S => !tal(S) ? alt.vasyl(S) : !G.flag('nacht1') ? [[I, S.room === 'dorf' ? 'Der junge Fuhrmann steht abseits. Zwischen ihm und den anderen ist Platz für drei Leute.' : 'Der junge Fuhrmann hält seine Mütze fest und sieht auf den Boden.']]
+    : mit(S) ? [[VA, 'Пане… не ходіть уночі.', uk('Er wünscht Ihnen einen guten Tag.')], [I, 'Der junge Fuhrmann wird rot. Er sieht Ostrowski nicht an.']]
     : [[VA, 'Пане… не ходіть уночі.', uk()], [I, 'Er zeigt auf die Sonne, dann auf den Berg, und legt die Hand über die Augen. Dann schüttelt er den Kopf, dreimal, wie beim Klopfen am Tor.'], { set: 'vasyl_warnt' }];
   T.hryts = S => !G.flag('nacht1') ? [[HR, 'Дай Боже, пане.', uk('Er segnet Sie.')]]
     : [[I, 'Hryts nimmt den Hut ab, sobald er Sie sieht, und setzt ihn nicht mehr auf.'], [HR, 'Як спалося, пане? Ви нічого не чули?', uk('Er fragt, wie Sie geschlafen haben.')],
