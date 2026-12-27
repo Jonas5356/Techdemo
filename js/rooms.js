@@ -378,7 +378,7 @@
     ],
     vasyl: S => G.flag('ostrowski')
       ? [[VA, 'Так, пане управителю.', { lang: 'uk' }], [I, 'Er sieht nicht Sie an, sondern Ostrowski.']]
-      : [[VA, 'Добрий день, пане.', uk('Guten Tag, Herr.', OS)], [I, 'Er nimmt die Mütze ab und hält sie mit beiden Händen vor die Brust. Er sieht Ihnen nicht ins Gesicht.']],
+      : [[VA, 'Добрий день, пане.', uk('Guten Tag, Herr.', OS)], { hut: [VA, 0] }, [I, 'Er nimmt die Mütze ab und hält sie mit beiden Händen vor die Brust. Er sieht Ihnen nicht ins Gesicht.']],
     dido: S => {
       const both = G.flag('wechsler_drinnen') && G.flag('ostrowski') && !G.flag('dido_both');
       return [

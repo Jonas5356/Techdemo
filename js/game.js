@@ -7,7 +7,10 @@
 
   /* ---------- Figuren ---------- */
   const sheets = {};
-  const sheetOf = (id, sit) => sheets[id + (sit ? ':sit' : '')] || (sheets[id + (sit ? ':sit' : '')] = id === 'cat' ? G.catSheet() : G.charSheet(G.CAST[id] || G.NEBEN[id], { sit }));
+  const sheetOf = (id, sit, bar) => { const k = id + (sit ? ':sit' : '') + (bar ? ':bar' : ''); return sheets[k] || (sheets[k] = id === 'cat' ? G.catSheet() : G.charSheet(bar ? Object.assign({}, G.CAST[id] || G.NEBEN[id], { hat: undefined }) : G.CAST[id] || G.NEBEN[id], { sit })); };
+  const kleide = a => { a.sheet = sheetOf(a.id, a.sit, a.bar); a.sil = G.silhouette(a.sheet); };
+  // Wer den Hut abgenommen hat, steht auch ohne ihn da: G.BAR nach Lage, { hut: [wer, 0|1] } im Gespräch
+  const huete = a => { const b = !!(a.hut !== undefined ? !a.hut : room.d.barhaupt || G.BAR[a.id] && G.BAR[a.id](G.S)); if (b !== !!a.bar && !a.cat) { a.bar = b; kleide(a); } };
   function actor(id, o) {
     const isCat = id === 'cat', sheet = sheetOf(id, o.sit);
     return { id, def: o, sheet, sil: G.silhouette(sheet), cat: isCat, sit: !!o.sit, tl: !!o.tl, keyOff: o.keyOff || 0, x: o.x, z: o.z, dir: o.dir || 0, fr: 6, anim: 0, idle: Math.random() * 3, wander: o.wander, wi: 0, wait: o.pause === 0 ? 0 : 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3, sx: 0, sy: 0 };
@@ -33,23 +36,23 @@
   /* ---------- Räume ---------- */
   function syncNpcs(place) { // Bewohner nach Merkern ein- und ausblenden, Begleiter mitnehmen
     room.cache = room.cache || {};
-    const before = room.npcs || [];
+    const before = room.npcs || []; if (place) { player.hut = undefined; huete(player); }
     room.npcs = [];
     for (const n of room.d.npc || []) {
       if (!cond(n.if) || n.id === G.S.companion || G.fehltHeute(G.S, n)) continue;
-      const ck = n.key || n.id, a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); if (n.wo && !a.scripted) [a.x, a.z] = n.wo(G.S); frame(a); room.npcs.push(a);
+      const ck = n.key || n.id, a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); if (n.wo && !a.scripted) [a.x, a.z] = n.wo(G.S); if (place) a.hut = undefined; huete(a); frame(a); room.npcs.push(a);
     }
     if (G.S.companion) {
       let fresh = false;
       if (!comp || comp.id !== G.S.companion) { comp = before.find(n => n.id === G.S.companion) || null; if (!comp) { comp = actor(G.S.companion, { x: player.x, z: player.z }); fresh = true; } }
-      comp.sit = false; comp.sheet = sheetOf(comp.id, false); comp.sil = G.silhouette(comp.sheet); comp.keyOff = 0; comp.tl = true; comp.wander = null; comp.talking = false; comp.def = Object.assign({}, comp.def, { reach: 0 });
+      comp.sit = false; kleide(comp); comp.keyOff = 0; comp.tl = true; comp.wander = null; comp.talking = false; comp.def = Object.assign({}, comp.def, { reach: 0 });
       if (place || fresh) {
         comp.hidden = false; comp.path = null; comp.scripted = false;
         const [fx, fz] = DIRV[player.dir]; comp.x = player.x - fx * .9; comp.z = player.z - fz * .9;
         if (hit(comp.x, comp.z, comp.r, comp)) { comp.x = player.x + (player.x < room.d.W / 2 ? .8 : -.8); comp.z = player.z; }
         comp.dir = player.dir;
       }
-      frame(comp); room.npcs.push(comp);
+      if (place || fresh) comp.hut = undefined; huete(comp); frame(comp); room.npcs.push(comp);
     } else comp = null;
     // Ein ganzer Zug von Leuten geht in Hollerers Spur: S.zug = [ids]. Wer noch nicht durch die Tür ist, ist nicht zu sehen
     (G.S.zug || []).forEach((id, k) => {
@@ -97,13 +100,13 @@
   // Sitzplätze: obj.seat = { id, x, z, dir, keyOff, stand: [x, z], onSit, if } oder room.d.seats
   function seatsOf(d) { return [...(d.obj || []).filter(o => o.seat).map(o => o.seat), ...(d.seats || [])]; }
   function sitDown(seat, quiet) {
-    player.seat = seat; player.sit = true; player.sheet = sheetOf('player', true); player.sil = G.silhouette(player.sheet);
+    player.seat = seat; player.sit = true; kleide(player);
     player.x = seat.x; player.z = seat.z; player.dir = seat.dir ?? 0; player.keyOff = seat.keyOff || 0; player.moving = false; frame(player);
     if (!quiet) G.au.step('boards');
     if (!quiet && seat.onSit && cond(seat.onIf)) run(seat.onSit);
   }
   function standUp(quiet) {
-    const seat = player.seat; if (!seat) return; player.seat = null; player.sit = false; player.sheet = sheetOf('player', false); player.sil = G.silhouette(player.sheet); player.keyOff = 0;
+    const seat = player.seat; if (!seat) return; player.seat = null; player.sit = false; kleide(player); player.keyOff = 0;
     if (seat.stand) { player.x = seat.stand[0]; player.z = seat.stand[1]; }
     if (seat.standDir !== undefined) player.dir = seat.standDir;
     frame(player); if (!quiet) G.au.step('boards');
@@ -144,6 +147,7 @@
       if (st.stand) { standUp(); continue; }
       if (st.hide || st.show) { for (const w of [].concat(st.hide || st.show)) { const a = who(w); if (a) a.hidden = !!st.hide; } continue; }
       if (st.sync) { syncNpcs(); continue; }
+      if (st.hut) { const a = who(st.hut[0]); if (a) { a.hut = st.hut[1]; huete(a); } continue; }
       if (st.drive) { drive(...st.drive); if (st.nowait) continue; return cut(); }
       if (st.sound) { G.au[st.sound] && G.au[st.sound](); continue; }
       if (st.brake) { G.trainBrake = true; G.au.brake(); if (st.nowait) continue; D.waitBrake = true; return cut(); }
@@ -206,7 +210,7 @@
     markOpt(); return true;
   }
   const ptx = $('pt').getContext('2d'); let ptId = null, ptF = -1;
-  function setPortrait(id) { ptId = id && G.CAST[id] && id !== 'cat' ? id : null; ptF = -1; $('dlg').classList.toggle('pt', !!ptId); }
+  function setPortrait(id) { ptId = id && G.CAST[id] && id !== 'cat' ? id : null; if (ptId && G.PORTRAITS[id + '_bar']) { const a = who(id === 'player' ? 'me' : id); if (a && a.bar) ptId += '_bar'; } ptF = -1; $('dlg').classList.toggle('pt', !!ptId); }
   function portraitTick() {
     if (!ptId || mode !== 'dialog') return;
     const f = time % 3.4 < .13 ? 2 : D.typing && (time * 8 | 0) % 2 ? 1 : 0; if (f === ptF) return; ptF = f;
@@ -249,7 +253,7 @@
     if (a === player && a.fr !== before && a.fr % 3 === 1) G.au.step(room.surfAt ? room.surfAt(a.x, a.z) : room.d.floor);
   }
   function pose(a, sit, x, z, dir, ko) {
-    a.sit = sit; a.sheet = sheetOf(a.id, sit); a.sil = G.silhouette(a.sheet);
+    a.sit = sit; kleide(a);
     if (x !== undefined && x !== null) a.x = x; if (z !== undefined && z !== null) a.z = z; if (dir !== undefined && dir !== null) a.dir = dir;
     a.keyOff = ko ?? (sit ? a.keyOff : 0); a.moving = false; frame(a);
   }
@@ -333,7 +337,7 @@
   function mapInfo() {
     const pl = G.PLACES[M.sel], here = M.sel === room.d.valley, r = here ? null : G.route(room.d.valley, M.sel), S = G.S; let sub, btn = '', can = false;
     if (here) sub = `Hier sind Sie. Tag ${S.day}, ${G.TIMES[S.time].label}.`;
-    else if (!cond(pl.open)) sub = pl.shut || 'Dieser Bereich ist noch nicht gebaut.';
+    else if (!cond(pl.open)) sub = 'Es wird dunkel. Ostrowski geht zum Schloss.';
     else { sub = `${G.duration(r.min)} zu Fuß. Ankunft: ${G.TIMES[G.timeAt((S.clock + r.min) % 1440)].label}.`; btn = 'Hingehen'; can = true; }
     $('mname').textContent = pl.name; $('msub').textContent = sub; $('mgo').textContent = btn; $('mgo').hidden = !can;
   }

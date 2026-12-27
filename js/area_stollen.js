@@ -12,7 +12,7 @@
   const HO = 5.5, STEMPEL = [[2.3, 0, 31], [7, 0, 58], [12, 0, 84], [17, 1, 112], [22, 2, 112], [26, 3, 112]];
   G.ROOMS.st_holz = unten({
     name: 'Der Stollen', W: 36, D: 7.5, H: HO, floor: 'stollenboden', paper: 'stollen', schwelle: '#6a5242', puls: [36, 4, 22], klopf: [36, 4, 30, 'haue'], amb2: { hell: [86, 78, 88], abend: [76, 64, 82], nacht: [42, 42, 68] },
-    deco: [{ s: 'firma', v: 1, at: 9.5, y: 3.5, say: 'Eine Tafel. „Gebr. Hartwig, Wien 1874.“' }, { s: 'firma', v: 2, at: 14.5, y: 3.6, say: 'Eine Tafel. „Delorme et Fils, Genf 1879.“' }, { s: 'firma', v: 3, at: 19.5, y: 3.65, say: 'Eine Tafel. „Blackwood, London 1885.“' }, { s: 'firma', v: 4, at: 24, y: 3.7, say: 'Eine Tafel. „Tycha-Naphta 1891.“' }, { s: 'siegelmauer', at: 31.55, y: 2.75 }, { s: 'wegblatt', at: 28.1, y: 2.5, steps: bild('wegskizze', 'Eine Wegskizze. Jemand hat sie an das Holz genagelt.') }],
+    deco: [{ s: 'firma', v: 1, at: 9.5, y: 3.5, say: 'Eine Tafel. „Gebr. Hartwig, Wien 1874.“' }, { s: 'firma', v: 2, at: 14.5, y: 3.6, say: 'Eine Tafel. „Delorme et Fils, Genf 1879.“' }, { s: 'firma', v: 3, at: 19.5, y: 3.65, iz: .95, say: 'Eine Tafel. „Blackwood, London 1885.“' }, { s: 'firma', v: 4, at: 24, y: 3.7, say: 'Eine Tafel. „Tycha-Naphta 1891.“' }, { s: 'siegelmauer', at: 31.55, y: 2.75 }, { s: 'wegblatt', at: 28.1, y: 2.5, steps: bild('wegskizze', 'Eine Wegskizze. Jemand hat sie an das Holz genagelt.') }],
     doors: [{ wall: 's', at: 2.6, breit: 1.2, to: 'minen', spawn: [8.4, 9.8, 0] }, { rect: [30.8, 0, 1.8, .55], to: 'st_alt', spawn: [3, 6.3, 1] }],
     obj: [
       { t: 'mundlicht', x: .9, z: 3.9, w: 3.4, d: 3.6, ...boden, keyZ: .01 },

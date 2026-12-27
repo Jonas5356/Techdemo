@@ -25,7 +25,7 @@
       { rect: [23.5, 1, .5, 5], hinaus: true, msg: 'Bis Turzany sind es drei Stunden. Nicht heute.' }],
     onEnter: [[I, 'Das Pferd bleibt stehen, bevor jemand am Zügel zieht. Vor Ihnen, zwischen den Felsen, stehen zwei Pfosten mit einem Balken darüber.'],
       [OS, 'Ab hier ein Stück zu Fuß, Herr Hollerer. Der Wagen kommt nach.'], { walk: [VA, [[12.6, 4.7], [11.2, 6.2], [9.2, 7.3], [8.7, 7.7]]], speed: 1.7 }, { face: [VA, 0] }, { sound: 'knock' }, { wait: .9 },
-      [I, 'Der junge Fuhrmann hat die Mütze abgenommen. Er klopft dreimal an den Pfosten, wartet, den Kopf schief, und nickt.'], [ME, 'Was macht er da?'], [OS, 'Er klopft an.'], [ME, 'Bei wem?'], [OS, 'Kommen Sie. Es wird dunkel.'],
+      { hut: [VA, 0] }, [I, 'Der junge Fuhrmann hat die Mütze abgenommen. Er klopft dreimal an den Pfosten, wartet, den Kopf schief, und nickt.'], [ME, 'Was macht er da?'], [OS, 'Er klopft an.'], [ME, 'Bei wem?'], [OS, 'Kommen Sie. Es wird dunkel.'],
       { walk: [VA, [[9.4, 8.6], [8.4, 11.6]]], speed: 1.6, nowait: true }],
     triggers: [
       { id: 'pforte_durch', zone: [6.5, 9.7, 10, 1.5], steps: S => [{ amb: 'tal' }, [I, 'Hinter dem Tor ist kein Vogel mehr zu hören.'],
@@ -173,7 +173,7 @@
     : mit(S) ? [[VA, 'Пане… не ходіть уночі.', uk('Er wünscht Ihnen einen guten Tag.')], [I, 'Der junge Fuhrmann wird rot. Er sieht Ostrowski nicht an.']]
     : [[VA, 'Пане… не ходіть уночі.', uk()], [I, 'Er zeigt auf die Sonne, dann auf den Berg, und legt die Hand über die Augen. Dann schüttelt er den Kopf, dreimal, wie beim Klopfen am Tor.'], { set: 'vasyl_warnt' }];
   T.hryts = S => !G.flag('nacht1') ? [[HR, 'Дай Боже, пане.', uk('Er segnet Sie.')]]
-    : [[I, 'Hryts nimmt den Hut ab, sobald er Sie sieht, und setzt ihn nicht mehr auf.'], [HR, 'Як спалося, пане? Ви нічого не чули?', uk('Er fragt, wie Sie geschlafen haben.')],
+    : [{ hut: [HR, 0] }, [I, 'Hryts nimmt den Hut ab, sobald er Sie sieht, und setzt ihn nicht mehr auf.'], [HR, 'Як спалося, пане? Ви нічого не чули?', uk('Er fragt, wie Sie geschlafen haben.')],
       { ask: [['„Gut“ sagen und nicken', [[I, mit(S) ? 'Ostrowski übersetzt. Hryts sieht erst ihn an, dann Sie, sehr lange.' : 'Sie nicken. Hryts atmet aus. Er nimmt Ihre Hand in seine beiden und lässt sie erst nach einer Weile los.']], true],
         ['Den Kopf schütteln', [[I, mit(S) ? 'Hryts will etwas sagen. Ostrowski räuspert sich.' : 'Hryts geht ins Haus und kommt mit einer Kerze zurück, einer ganzen, neuen. Er drückt sie Ihnen in die Hand und schließt Ihre Finger darum.'], ...(mit(S) ? [] : [{ set: 'kerze' }, [HR, 'Свічка.', uk()], { learn: [['Свічка', 'uk', 'Kerze']] }])], true]] }];
   T.paraska = S => !G.flag('nacht1') ? [[I, 'Sie sieht nur auf Ihre Hand mit dem Kerzenstumpf.']]

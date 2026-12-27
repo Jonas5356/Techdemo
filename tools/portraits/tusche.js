@@ -43,4 +43,5 @@ function tusche(L, C, W, H) { const im = [], sat = c => { const g = (c[0] + c[1]
     const o = im.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = y * W + x, p = L[q]; let ed = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = x + a, j = y + b; if (i < 0 || j < 0 || i >= W || j >= H) continue; const r = L[j * W + i]; if (!p.m && r.m) ed = mx(ed, 3); else if (p.m && r.m) { const dz = r.z - p.z, fine = [M.pupil, M.iris, M.white, M.lash, M.brow, M.mouth, M.lip, M.teeth]; if (dz > 1.5) ed = mx(ed, 2); else if (cls(p.m) !== cls(r.m) && dz >= -.05 && !fine.includes(p.m) && !fine.includes(r.m)) ed = mx(ed, 2); else if (dz > .55 && skin(p.m) && skin(r.m)) ed = mx(ed, 1); } }
       if (ed === 3) o[q] = [52, 28, 44]; else if (ed === 2) o[q] = mix(im[q], [40, 18, 40], .78); else if (ed === 1) o[q] = mix(im[q], [96, 40, 50], .62); }
     for (const [x, y] of eyes(L, W, H)) o[y * W + x] = [255, 252, 240]; return o; }
+for (const k of ['player', 'ostrowski', 'hryts', 'kovalj', 'vasyl', 'petro', 'oleksa', 'mykyta']) COL[k + '_bar'] = COL[k];
 module.exports = { tusche, COL, low };

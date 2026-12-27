@@ -7,6 +7,8 @@
   G.flag = k => !!G.S.flags[k];
   G.set = (k, v = true) => { G.S.flags[k] = v; };
   G.newGame = () => { G.S = fresh(); };
+  // Wer in welcher Lage ohne Hut dasteht
+  G.BAR = { hryts: S => S.room === 'h_hryts' || (S.room === 'dorf' && !G.flag('nacht1')) };
   G.save = () => { if (G.freeRoam) return; try { localStorage.setItem(KEY, JSON.stringify(G.S)); } catch (e) { /* privater Modus */ } };
   G.hasSave = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   G.load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { G.S = Object.assign(fresh(), s); return true; } } catch (e) { } return false; };

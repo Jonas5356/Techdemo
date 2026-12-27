@@ -138,5 +138,7 @@ const CH = {
   mykyta: { yaw: 36, pitch: 4, roll: 6, byaw: 8, w: .98, len: 1, jaw: 1, hollow: .8, cheek: 1.05, nose: 1.2, noseW: 1.3, crook: .7, fold: .9, age: .75, hat: 'bowler', stache: .7, curl: -.5, gaze: [-.26, -.02, 1], lidU: .2, lidL: -.34, eyeTilt: -.1, browT: .5, browS: -.14, browY: .25, smile: .35, neck: .95, slope: 1.4, head: [.4, -1.2, .8], cy: -5.4, eye: .95 },
   danylo: { yaw: 34, pitch: -4, roll: -1, byaw: 16, w: .92, len: 1.1, jaw: 1, hollow: 1.05, cheek: 1.15, nose: 1.2, hump: .7, noseW: .95, fold: .8, age: .8, hat: 'bowler', fbeard: 1.8, jerkin: true, fur: true, gaze: [.3, -.16, 1], lidU: .52, lidL: -.6, browT: .62, browS: .02, browY: .2, neck: 1.05, slope: .4, eye: 1.05 },
 };
+// Dieselben Köpfe ohne Hut
+for (const k of ['player', 'ostrowski', 'hryts', 'kovalj', 'vasyl', 'petro', 'oleksa', 'mykyta']) CH[k + '_bar'] = Object.assign({}, CH[k], { hat: undefined });
 module.exports = { render, M, CH, hash, vn };
 module.exports.CH = CH;

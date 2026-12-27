@@ -6,7 +6,7 @@
   const andacht = S => abend(S) && G.flag('nacht1'), innen = o => ({ valley: 'dorf', zu: 'Der Balken liegt vor der Tür. Draußen ist jemand.', amb: 'in', paper: 'kirchwand', floor: 'kirchbohlen', cap: '#3a281e', doorWood: '#5a3826', ...o });
   const GERICHT = [{ view: 'gericht' }, { view: 'waage' }, ...satz('In der einen Schale steht ein Mann im Hemd. Die andere ist leer. Sie wiegt schwerer.')], FLUESTERER = [{ view: 'fluesterer' }, ...satz('Der Schläfer hat den Mund offen, als würde er antworten.')];
   G.ROOMS.kirche = innen({
-    name: 'Holzkirche', W: 22, D: 11.5, H: 7.5, amb2: { hell: [146, 130, 132], abend: [104, 78, 84], nacht: [44, 44, 72] },
+    barhaupt: true, name: 'Holzkirche', W: 22, D: 11.5, H: 7.5, amb2: { hell: [146, 130, 132], abend: [104, 78, 84], nacht: [44, 44, 72] },
     deco: [{ s: 'gericht', at: 2.5, y: 3.75, steps: GERICHT }, { s: 'fluesterer', at: 19.5, y: 3.75, steps: FLUESTERER }],
     doors: [{ wall: 's', at: 11, to: 'dorf', spawn: [20.6, 6.95, 0], if: hell, no: 'Draußen steht jemand vor der Tür. Sie halten den Atem an.' }, { rect: [6.9, .62, 1.05, .45], to: 'kirche_altar', spawn: [3, 6.3, 1], if: hell }],
     obj: [
@@ -27,7 +27,7 @@
     npc: [{ id: MY, key: 'my_k', x: 15.2, z: 2.9, dir: 0, if: andacht }, { id: 'hryts', key: 'hr_k', x: 18.4, z: 3.1, dir: 1, if: andacht }, { id: 'paraska', key: 'pa_k', x: 20.4, z: 3, dir: 1, if: andacht }, { id: 'kovalj', key: 'kv_k', x: 2.4, z: 3.2, dir: 1, if: andacht }],
   });
   G.ROOMS.kirche_altar = innen({
-    name: 'Altarraum', W: 15, D: 7.5, H: 6.6, amb2: { hell: [140, 126, 128], abend: [110, 84, 90], nacht: [44, 44, 72] },
+    barhaupt: true, name: 'Altarraum', W: 15, D: 7.5, H: 6.6, amb2: { hell: [140, 126, 128], abend: [110, 84, 90], nacht: [44, 44, 72] },
     win: [{ wall: 'n', at: 2.4, s: 'kirche', y: 3.9, say: null }, { wall: 'n', at: 12.3, s: 'kirche', y: 3.9, say: null }],
     deco: [{ s: 'studien', at: 7, y: 4.1, steps: [{ view: 'studien' }, ...satz('Sechs Maler, sechs Handschriften. Immer dieselbe Haltung, immer derselbe Schemel.')] }],
     doors: [{ wall: 's', at: 3, to: 'kirche', spawn: [7.42, 1.55, 0] }],

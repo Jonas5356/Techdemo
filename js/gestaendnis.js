@@ -25,16 +25,16 @@
   /* ---------- Bei den Schächten ---------- */
   const M = RO.minen; M.npc.push({ id: OS, key: 'os_m', x: 37.6, z: 16.6, dir: 0, tl: true, starr: true, if: S => dort(S) });
   for (const [raum, n] of Object.entries(RO).flatMap(([r, d]) => (d.npc || []).map(q => [r, q]))) if (raum === 'dorf' && n.id === OS && n.key === 'os2') { const c = n.if; n.if = S => c(S) && !treffen(S); }
-  G.osSchaechte = S => S.room === 'minen' && dort(S);
+  G.osSchaechte = S => S.room === 'minen' && dort(S); G.BAR.ostrowski = G.osSchaechte;
   const FRAGEN = { id: 'gestaendnis', ask: [
     ['„Warum neun Paar Stiefel?“', [[ME, 'Warum stehen dort neun Paar Stiefel?'], [OS, 'Ich habe gehofft, das sagen Sie mir.']]],
     ['„Was haben Sie den Leuten in meinem Namen gesagt?“', [[ME, 'Was haben Sie den Leuten in meinem Namen gesagt?'], [OS, 'Was der alte Herr gesagt hätte. Es hat bisher jedes Mal gestimmt.']]],
     ['Ihm von 1851 erzählen', [[ME, '1851 sind vierzehn Menschen in diesen Berg gegangen. Vater Ioann war dabei.'], [OS, 'Das erzählt man den Kindern.'], [ME, 'In der Galerie hängen Jagdbilder. 1704, 1753, 1802, 1851.'], [I, 'Ostrowski zählt etwas an den Fingern ab. Er fängt noch einmal von vorn an.'], [OS, 'Das wäre heuer.'], [ME, 'Ja.'], [I, 'Er sieht zum Dorf hinunter. Dann knöpft er den Mantel zu, bis oben.'], { set: 'os_weiss' }], false, S => F('io_1851') && !F('os_weiss')],
     ['„Der Graf erfährt es.“', [[ME, 'Der Graf erfährt es.'], [OS, 'Schreiben Sie dazu, wie viel es war. Danach fragt er zuerst.'], { do: S => { S.flags.os_schuld = 'graf'; } }], true],
-    ['„Das bleibt zwischen uns.“', [[ME, 'Das bleibt zwischen uns.'], [I, 'Er setzt den Hut auf. Er sitzt schief, und er lässt ihn so.'], { do: S => { S.flags.os_schuld = 'still'; } }], true],
+    ['„Das bleibt zwischen uns.“', [[ME, 'Das bleibt zwischen uns.'], { hut: [OS, 1] }, [I, 'Er setzt die Mütze auf. Sie sitzt schief, und er lässt sie so.'], { do: S => { S.flags.os_schuld = 'still'; } }], true],
     ['„Darüber muss ich nachdenken.“', [[ME, 'Darüber muss ich nachdenken.'], [OS, 'Neun Jahre, Herr Hollerer. Auf ein paar Tage kommt es nicht an.'], { do: S => { S.flags.os_schuld = 'offen'; } }], true]] };
   const GESTAENDNIS = S => [...(S.companion === IO ? [[OS, 'Er soll drüben warten.'], [IO, 'Ich setze mich in die Sonne.'], { do: s => { s.flags.io_wartet = s.day; } }, { companion: null }] : []),
-    [I, 'Ostrowski steht mit dem Rücken zum Stollen. Den Hut hält er in der Hand.'], { face: [OS, 'me'] }, [OS, 'Vierhundert Gulden.'], [ME, 'Wofür?'], [OS, 'Für eine Zeichnung. Den Weg über den Berg, damit man sie im Dorf nicht sieht.'],
+    [I, 'Ostrowski steht mit dem Rücken zum Stollen. Die Mütze hält er in der Hand.'], { face: [OS, 'me'] }, [OS, 'Vierhundert Gulden.'], [ME, 'Wofür?'], [OS, 'Für eine Zeichnung. Den Weg über den Berg, damit man sie im Dorf nicht sieht.'],
     [OS, 'In Lemberg gab es eine Wohnung mit Gaslicht. Ich habe sie mir zweimal angesehen.'], [ME, 'Und dann?'], [OS, 'Dann war September, und ich habe von hier unten keinen Rauch mehr gesehen.'], [ME, 'Sie sind nachsehen gegangen.'], [OS, 'Einmal. Bis zu den Koffern.'],
     [I, 'Er zieht seine Uhr auf. Er zieht weiter, als sie schon voll ist. Etwas darin springt.'], { sound: 'click' }, { wait: .8 }, [OS, 'Am selben Abend hat mich der alte Herr gefragt, ob die Wege trocken sind. Ich habe gesagt: ja.'],
     [OS, 'Das Geld liegt noch im Schreibtisch. Gulden. Seit Neujahr rechnet man in Kronen.'], FRAGEN, [ME, 'Ab heute übersetzen Sie, was gesagt wird.'], [OS, 'Wort für Wort. Es wird Ihnen nicht gefallen.'], { do: s => { s.flags.gestanden = 1; s.flags.gestanden_tag = s.day; } },

@@ -3,16 +3,18 @@
    open: Bedingung, unter der ein Ort betreten werden kann; room: Bereich in G.ROOMS. */
 (() => {
   const R = G.ramp, { hash, fbm } = G.noise, W = 256, H = 168; G.MAPW = W; G.MAPH = H;
+  // Am ersten Abend führt der Weg nur ins Dorf und zum Schloss, danach überallhin
+  const WEIT = () => G.flag('frei') && G.flag('nacht1');
   G.PLACES = {
-    pforte: { name: 'Talpforte', x: 122, y: 24, room: 'talpforte', open: 'im_dorf', lab: [12, -3] },
+    pforte: { name: 'Talpforte', x: 122, y: 24, room: 'talpforte', open: WEIT, lab: [12, -3] },
     dorf: { name: 'Hlyboke', x: 118, y: 74, room: 'dorf', open: 'im_dorf', lab: [-15, 13] },
-    oberdorf: { name: 'Oberdorf', x: 97, y: 51, room: 'oberdorf', open: 'frei', lab: [-16, 9] },
-    felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, room: 'felder', open: 'frei', lab: [-12, 11] },
+    oberdorf: { name: 'Oberdorf', x: 97, y: 51, room: 'oberdorf', open: WEIT, lab: [-16, 9] },
+    felder: { name: 'Die Felder', label: 'FELDER', x: 96, y: 104, room: 'felder', open: WEIT, lab: [-12, 11] },
     schloss: { name: 'Das Schloss', label: 'SCHLOSS', x: 166, y: 82, room: 'schloss', open: 'frei', lab: [-14, 13] },
-    lager: { name: 'Holzfällerlager', label: 'HOLZLAGER', x: 50, y: 62, room: 'lager', open: 'frei', lab: [-18, 12] },
-    alm: { name: 'Die Alm', label: 'ALM', x: 218, y: 56, room: 'alm', open: 'frei', lab: [-6, 11] },
-    klause: { name: 'Die Klause', label: 'KLAUSE', x: 38, y: 126, room: 'klause', open: 'frei', lab: [-12, 12] },
-    minen: { name: 'Die Schächte', label: 'SCHÄCHTE', x: 158, y: 136, room: 'minen', open: 'frei', lab: [-16, 12] },
+    lager: { name: 'Holzfällerlager', label: 'HOLZLAGER', x: 50, y: 62, room: 'lager', open: WEIT, lab: [-18, 12] },
+    alm: { name: 'Die Alm', label: 'ALM', x: 218, y: 56, room: 'alm', open: WEIT, lab: [-6, 11] },
+    klause: { name: 'Die Klause', label: 'KLAUSE', x: 38, y: 126, room: 'klause', open: WEIT, lab: [-12, 12] },
+    minen: { name: 'Die Schächte', label: 'SCHÄCHTE', x: 158, y: 136, room: 'minen', open: WEIT, lab: [-16, 12] },
   };
   // Wege: von, nach, Minuten zu Fuß, Stützpunkte
   const WAYS = [

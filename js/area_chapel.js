@@ -3,7 +3,7 @@
 (() => {
   const { spr, warten } = G.VAL, I = '', nacht = S => S.time === 'nacht', abend = S => S.time === 'abend', satz = (...s) => s.map(q => [I, q]);
   const RUECK = 'Die Bänke stehen mit dem Rücken zum Altar. Von hier sieht man nur die Tür.', bank = (x, z, o = {}) => ({ t: 'kirchenbank', x, z, w: 4, d: .6, ...o });
-  G.ROOMS.h_kapelle = {
+  G.ROOMS.h_kapelle = { barhaupt: true,
     name: 'Schlosskapelle', valley: 'schloss', zu: 'Dazu müssten Sie erst hinaus.', amb: 'in', W: 16, D: 11, H: 7.5, floor: 'kapellenboden', paper: 'kapelle', cap: '#6e5a50', doorWood: '#54321f', puls: [14, 3, 14], pulsNachts: true,
     win: [{ wall: 'n', at: 2.35, s: 'bogen', y: 4.3, say: null }, { wall: 'n', at: 13.65, s: 'bogen', y: 4.3, say: null }],
     deco: [{ s: 'kreuzfleck', at: 4.35, y: 3.9 }, { s: 'liedertafel', at: 11.85, y: 3.7, say: 'Die Liedertafel. Es ist nur eine Nummer aufgesteckt.' }],
