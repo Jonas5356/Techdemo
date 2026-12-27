@@ -49,7 +49,7 @@
   const vorher = TK[MY]; TK[MY] = S => {
     if (S.room === 'kirche') return [[MY, 'Господи помилуй. Господи помилуй. Господи помилуй.', uk('Er betet.')], [I, 'Er blättert nicht um.']];
     if (!G.flag('nacht1') || !G.flag('name:' + MY) || S.companion) return vorher(S);
-    if (G.flag('kirche_offen')) return [[MY, 'Тихо. Не будіть їх.', uk()], [I, 'Er hält den Finger an die Lippen und zeigt auf die Tür. Sie ist offen.']];
+    if (G.flag('kirche_offen')) return [[MY, 'Тихо. Не будіть його.', uk()], [I, 'Er hält den Finger an die Lippen und zeigt auf die Tür. Sie ist offen.']];
     return [[MY, 'Ви таки прийшли.', uk()], [I, 'Er sieht zum Friedhof, dann zu Ihnen. Er zieht den Schlüssel vom Gürtel.'], { walk: [MY, [[21.2, 7]]], speed: 1.1 }, { face: [MY, 1] }, { do: () => G.au.door() }, [I, 'Das Schloss geht dreimal herum. Er tritt zur Seite. Hinein geht er nicht.'], { set: 'kirche_offen' }];
   };
 })();

@@ -27,7 +27,7 @@
   s('До ранку змелеться.', 'Bis zum Morgen ist es gemahlen.');
   s('Церква замкнена. До неділі.', 'Die Kirche ist zu. Bis Sonntag.', { stimmt: 1 });
   s('Пан? Чи ви?', 'Der Herr? Oder Sie?', { dazu: [[IO, 'Er fragt, ob das zwei sind.']] });
-  s('Тихо. Не будіть їх.', 'Leise. Wecken Sie sie nicht.');
+  s('Тихо. Не будіть його.', 'Leise. Wecken Sie ihn nicht.');
   s('Ви таки прийшли.', 'Sie sind also doch gekommen.');
   s('Все залізо йде на двері. На коней уже не стає.', 'Das ganze Eisen geht in die Türen. Für die Pferde reicht es nicht mehr.');
   s('Самі двері не втримають. Треба пана.', 'Die Türen allein halten nicht. Es braucht einen Herrn.');
@@ -46,7 +46,7 @@
   // Schloss
   s('Пан управитель чекає внизу, вельможний пане.', 'Der Herr Verwalter wartet unten, gnädiger Herr.');
   s('Пане, не сідайте там, де він сидів.', 'Herr, setzen Sie sich nicht dorthin, wo er gesessen ist.');
-  s('Тихше, пане. Вони ще сплять.', 'Leiser, Herr. Sie schlafen noch.');
+  s('Тихше, пане. Він ще спить.', 'Leiser, Herr. Er schläft noch.');
   s('На скількох накривати, пане?', 'Für wie viele soll ich decken, Herr?', { ehrlich: 1 });
   s('Не знімайте полотна, пане. Там сидять.', 'Nehmen Sie die Tücher nicht ab, Herr. Da sitzt jemand.');
   s('Чотирнадцять тарілок. Щовечора чотирнадцять.', 'Vierzehn Teller. Jeden Abend vierzehn.');

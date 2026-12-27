@@ -74,7 +74,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_cellar.js` | Keller: Ziegelgewölbe, Stiege, Vorräte, Riss mit Gipsmarken; dahinter der Turm im Spalt, Handmulden, Treppe zum Hof |
 | `js/art_chapel.js` | Kapelle: Hochaltar mit Altarbild, Bänke, Beichtstuhl, Orgel, Gruftplatte |
 | `js/area_chapel.js` | Die Kapelle im Schlosshof |
-| `js/plastik.js` | Plastische Malerei: beleuchtete Körper in Pixeln, nur für die „Dämonen“ der Holzkirche |
+| `js/plastik.js` | Plastische Malerei: beleuchtete Körper in Pixeln, nur für das Wesen auf den Bildern der Holzkirche |
 | `js/art_church.js` | Holzkirche innen: Tafelbilder, Bilderwand, Altarraum |
 | `js/area_church.js` | Kirchenschiff und Altarraum, Gespräche darin |
 | `js/art_werk.js` | Mühle und Schmiede innen: Kammrad, Mahlgang, Esse, Riegel, Hauszeichen, Auftragsbuch |

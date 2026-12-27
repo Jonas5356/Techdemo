@@ -52,7 +52,7 @@
   dazu('s_speise', 'seats', { id: 'fruehstueck', x: PLATZ, z: 4.1, dir: 0, keyOff: .4, reach: .5, stand: [PLATZ, 3.4], standDir: 1, if: imSaal, onSit: FRUEHSTUECK });
 
   /* ---------- Das Personal: kurze Sätze, die Ostrowski anders wiedergibt ---------- */
-  T.diener = () => [[DI, 'Тихше, пане. Вони ще сплять.', uk('Er fragt, ob Sie etwas brauchen.')], [I, 'Er sieht beim Reden zu den Bildern hinauf.']];
+  T.diener = () => [[DI, 'Тихше, пане. Він ще спить.', uk('Er fragt, ob Sie etwas brauchen.')], [I, 'Er sieht beim Reden zu den Bildern hinauf.']];
   T.stubenmagd = S => S.room === 's_speise' ? frueh(S) ? [[I, 'Sie rückt den Stuhl zurecht und sieht dabei zum Turm.']] : [[SM, 'На скількох накривати, пане?', uk('Sie fragt, ob Ihnen warm genug ist.')]]
     : [[SM, 'Не знімайте полотна, пане. Там сидять.', uk('Sie bittet Sie, wegen des Staubs die Tücher liegen zu lassen.')]];
   T.koechin = () => [[KO, 'Чотирнадцять тарілок. Щовечора чотирнадцять.', uk('Sie fragt, ob Ihnen die Suppe schmeckt.')], [I, 'Sie sieht nicht vom Topf auf.']];
