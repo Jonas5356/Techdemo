@@ -82,7 +82,7 @@ Die Frage des Spiels: **Was ist ein Gut wert, wenn zum Gut Pflichten gehören?**
 - **Weitere Figuren:** Schmied, Müller, Bäuerinnen auf den Feldern und Kinder.
 
 **Im Gutshaus**
-- **Hafia:** die alte Haushälterin, fast taub. Sie redet mit dem Haus, nicht mit Gästen.
+- **Hafia:** die alte Haushälterin, fast taub. Sie redet mit dem Haus, nicht mit Gästen. Nachts sperrt sie als Einzige noch zu, seit neunundvierzig Jahren. Zeigt man auf das Portal oder auf die Küche, öffnet sie für diese Nacht die Tür oder die Klappe zum Keller.
 
 **Wald und Berge**
 - **Ein Flößermeister** und seine Leute im Holzfällerlager.
@@ -173,7 +173,16 @@ Ostrowski übersetzt jeden von ihnen falsch. Wer allein kommt, bekommt das Anlie
   - **Mitschrift.** Hollerer schreibt wichtige fremde Sätze nach dem Gehör auf. Im Notizbuch steht das Original, darunter jede Fassung mit dem Namen dessen, der übersetzt hat.
   - **Wörterbuch.** In der Bibliothek ist ein Fach verkehrt herum eingeräumt. Darin steckt ein ruthenisch-deutsches Handwörterbuch für Beamte. Am Lesetisch schlägt man die Sätze einer Person nach; das kostet eine Stunde und bringt nur einzelne Wörter, nie einen ganzen Satz. Gefundene Wörter werden überall im Tal markiert. Rufen, antworten und wecken hat Onufry mit brauner Tinte gestrichen, hinter „unten“ ist das Papier dünn geschabt, am Rand steht auf Polnisch „Nicht aussprechen“.
   - **Vorhalten.** Am Abend kann man Ostrowski einen falsch übersetzten Satz vorhalten, mit Ioanns Fassung oder mit den Wörtern aus dem Buch. Danach übersetzt er Harmloses richtig und lässt das andere weg: „Das war nicht für Sie bestimmt.“
-- **Die Rolle des Herrn.** Immer wieder kann Hollerer das Missverständnis aufklären oder mitspielen. Mitspielen öffnet Türen, Gespräche und Orte, zieht ihn aber tiefer in die Rolle. Ein verborgener Zähler hält fest, wie sehr das Tal ihn als Herrn ansieht. Je höher er steht, desto ruhiger werden die Nächte im Dorf. Ob ein Aufklären überhaupt richtig übersetzt wird, ist eine andere Frage.
+- **Die Rolle des Herrn.** Immer wieder kann Hollerer das Missverständnis aufklären oder mitspielen. Mitspielen öffnet Türen, Gespräche und Orte, zieht ihn aber tiefer in die Rolle. Ein verborgener Zähler hält fest, wie sehr das Tal ihn als Herrn ansieht. Je höher er steht, desto ruhiger werden die Nächte im Dorf. Ob ein Aufklären überhaupt richtig übersetzt wird, ist eine andere Frage: Mit Ostrowski gelingt es nie, mit Ioann beim ersten Mal. Der Zähler wird nirgends angezeigt, man merkt ihn an den Nächten und am neunten Bildnis auf dem Dachboden.
+- **Bitten.** Sieben Leute tragen Hollerer etwas an, jeder dort, wo er immer steht, an jedem Tag und in jeder Reihenfolge. Allein versteht man die Bitte an den Händen. Ostrowski übersetzt sie falsch und gibt auch die Antwort falsch weiter; sichtbar ist nur, wie die Leute darauf reagieren. Mit Ioann stimmt beides. Was Ostrowski so entschieden hat, kann man später allein oder mit Ioann berichtigen.
+  - *Hanna und Oleksa:* Der Grenzstein kommt zurück, bleibt oder steht in der Mitte, weil beide Gärten beim Messen größer sind als in der Mappe.
+  - *Petro und Nastja:* Vierzig Tage erlassen oder nicht. Erlässt man sie, liegt sein zerbrochenes Kerbholz auf dem Feld, und am geweißten Haus hängt ein Kranz.
+  - *Fedir:* Bekommt er das Fahrgeld, ist er am nächsten Tag fort. Dann fallen achtzehn Stämme statt neunzehn, und seine Mütze hängt außen am Tor des Tals.
+  - *Mykyta:* Im Deckel seiner Taschenuhr steckt eine Quittung über 400 Gulden vom Mai 1891, gezeichnet F. O.
+  - *Danylo:* Bleibt man eine Nacht bei der Herde, fehlt am Rand der Kuppe kein Schaf, und auf seinem Zählstab ist ein Hut eingeritzt.
+  - *Stepan:* Bringt man Ioann zu ihm, reden die beiden über Jurko.
+  - *Hryts:* Die Abgaben kommen in Körben ins Schloss oder bleiben vor seiner Tür stehen, wo sie niemand holt.
+- **Ioann als Begleiter.** Hat er die ersten Sätze übersetzt, kommt er auf Wunsch mit ins Tal. Er geht nicht ins Schloss und nicht in die Stollen, und vor der Dunkelheit kehrt er zur Klause zurück.
 - **Tage und Tageszeiten.** Es gibt Morgen, Mittag, Abend und Nacht. Manche Orte und Figuren gibt es nur zu bestimmten Zeiten. Nachts trägt man eine Laterne mit begrenztem Lichtkegel.
 - **Vermessung.** Mit Messkette und Kataster wird der große Acker nachgemessen. Eine Kette braucht zwei Leute: Vasyl läuft herbei, sobald man auf dem Feld winkt, und steckt für jede Kettenlänge ein Stäbchen in die Erde. An den Rändern stimmt die Mappe (120 und 90 Klafter). Quer über die Platte sollten es 150 sein. Am zweiten Tag sind es 170, auf dem Rückweg 180, und jeden Tag werden es zehn mehr. Die Feldskizze im Notizbuch zeigt ein Dreieck, dessen lange Seite nicht mehr hineinpasst. Der Spieler entscheidet, welche Fläche ins Gutachten kommt: die der Mappe, die gemessene oder keine. Ist Ostrowski dabei, übersetzt er jede Zahl mit „Fünfzehn“, während die Stäbchen vor einem auf der Erde liegen.
 - **Speichern** jederzeit.
@@ -210,7 +219,7 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 
 **Akt 1: Der Gutachter.** Hollerer arbeitet eine Liste ab: Haus, Felder, Wald, Alm, Mühle. Abends schreibt er dem Grafen. Die Vermessung geht nicht auf, von der Alm aus sieht er das Muster, und auf dem Dachboden liegt Onufrys erstes Tagebuch. In welcher Reihenfolge er darauf stößt, ist frei; jedes für sich ist verständlich, und jedes ergänzt die anderen.
 
-**Akt 2: Der Herr.** Die Bauern bringen Hollerer Bitten und Streitfälle. Nimmt er die Rolle an, werden die Nächte ruhiger; lehnt er ab, leidet das Dorf. Mit Wörterbuch und Ioann versteht er immer mehr und erkennt alte Übersetzungen als falsch. Die Hauptspur sind die Bohrungen: das Gepäck der neun, die Gipsmarken im Keller, das Schichtbuch und die durchbrochene Mauer im Stollen. Bei dem Gepäck liegt eine Wegskizze ohne Unterschrift, in derselben Handschrift wie der Rundgang-Zettel. Der Akt endet mit Ostrowskis Geständnis und der Nachricht, dass ein Käufer unterwegs ist: die fünfte Gesellschaft.
+**Akt 2: Der Herr.** Die Bauern bringen Hollerer Bitten und Streitfälle. Nimmt er die Rolle an, werden die Nächte ruhiger; lehnt er ab, bleiben sie unruhig. Mit Wörterbuch und Ioann versteht er immer mehr und erkennt alte Übersetzungen als falsch. Die Hauptspur sind die Bohrungen: das Gepäck der neun, die Gipsmarken im Keller, das Schichtbuch und die durchbrochene Mauer im Stollen. Bei dem Gepäck liegt eine Wegskizze ohne Unterschrift, in derselben Handschrift wie der Rundgang-Zettel. Der Akt endet mit Ostrowskis Geständnis und der Nachricht, dass ein Käufer unterwegs ist: die fünfte Gesellschaft.
 
 **Akt 3: Die Jagd.** Der Stichtag kommt. Das Dorf will, dass Hollerer als Herr verlängert und die fünf bestimmt, die noch fehlen. Ioann will, dass es aufhört. Hollerer setzt aus Onufrys Tagebuch, Ioanns Bericht und den Funden im Stollen zusammen, dass ein Herr den Pakt an diesem einen Tag auch beenden kann. Der Weg führt an die Öffnung.
 
@@ -218,12 +227,12 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 | --- | --- | --- |
 | Talpforte | Tor aus geschnitzten Pfosten, Wegkreuz, Grenze der Vögel | gebaut |
 | Hlyboke | Dorfplatz, Kirche mit Friedhof, leere Schenke, Mühle, Schmiede | gebaut; alle Häuser auch innen |
-| Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern; später erste Nacht | außen und innen gebaut, ohne Handlung |
+| Schloss | barocker Landsitz, angeblich von 1667, um etwas Älteres herumgebaut; Nebengebäude, Kapelle, Park; Ahnengalerie mit Jagdbildern | außen und innen gebaut, mit Tag 2, Abenden, Nächten und Hafia |
 | Felder | Fronarbeit, Vermessung, die nicht stimmt, ein Furchenmuster über alle Äcker | gebaut, mit Vermessung |
-| Holzfällerlager | Lager im Wald, Köhler | gebaut, ohne Handlung |
+| Holzfällerlager | Lager im Wald, Köhler | gebaut, mit Fedirs Bitte |
 | Alm | Hirten und Schafe, Blick auf die Muster der Felder | gebaut, mit Zeichnung und Schafzählung |
 | Klause | der Einsiedler | gebaut, mit Vater Ioann |
-| Schächte | die Schächte der Glücksritter, Bohrturm, ältere Stollen, auch innen | gebaut, ohne Handlung |
+| Schächte | die Schächte der Glücksritter, Bohrturm, ältere Stollen, auch innen | gebaut, mit Ostrowskis Geständnis |
 
 **Der ältere Stein.** Am Schloss ist nur die Schale barock. Darunter und dazwischen steckt ein dunkler, fugenlos gefügter Stein ohne Verwitterung: im Sockel, der nicht zur Front passt und Fenster verschluckt, im Türstock mit den falschen Maßen, im runden Turm ohne Fenster, im Pflaster unter dem Kies, im Steinkreis und in der Treppe in die Erde. Er wird im Spiel nur gezeigt und nie erklärt. In den anderen Bereichen, vor allem in den Schächten, kehrt er wieder.
 
@@ -278,7 +287,12 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 - Fund des Wörterbuchs (gebaut).
 - Ioann übersetzt die Mitschrift (gebaut).
 - Ostrowski wird ein falsch übersetzter Satz vorgehalten (gebaut).
-- In einer der Nächte spricht Hafia zum ersten Mal mit Hollerer.
+- Nachts trifft Hollerer in der Eingangshalle auf Hafia (gebaut).
+- **Unruhige Nächte** (gebaut), solange das Tal keinen Herrn hat: Es klopft von Tür zu Tür, unter dem Fenster ruft jemand Hollerers Namen, und Olenas Kinder gehen barfuß über die Brücke nach Osten. Man kann antworten oder still bleiben, die Kinder heimbringen oder gehen lassen; es passiert ihnen nichts.
+- **Die neunte Mulde** unter dem Haus (gebaut): Legt Hollerer nachts die Hand hinein, wird es still.
+- **Ruhige Nächte** (gebaut): Gilt Hollerer als Herr, brennt im Dorf wieder Licht, und Leute stehen am Brunnen. Das neunte Bildnis auf dem Dachboden bekommt dafür sein Gesicht.
+- **Ostrowskis Geständnis** (gebaut): Ein Beweis genügt, die Wegskizze oder die Quittung. Am Abend liegt er neben Ostrowskis eigenem Zettel, am nächsten Tag redet dieser bei den Schächten. In den Stollen geht er nicht. Er weiß nichts vom Pakt; man kann ihm davon erzählen und entscheidet, ob der Graf von den 400 Gulden erfährt. Danach übersetzt Ostrowski, was gesagt wird.
+- **Die Depesche vom Käufer** (gebaut): Am Morgen danach meldet der Graf eine Ölgesellschaft aus Triest. Sie setzt keine Frist.
 - **Die letzte Nacht:** die Jagd.
 
 ## Das Ende in zwei Teilen
@@ -317,7 +331,7 @@ Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an sei
    1. Tag 2 im Schloss, Auftragsliste und Abendbrief (fertig).
    2. Spiel an die beschlossene Geschichte anpassen (fertig), dann Vermessung, Alm, erstes Tagebuch und Abende in freier Reihenfolge (fertig).
    3. Mitschrift, Wörterbuch, Ioann als ehrlicher Übersetzer (fertig).
-   4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis.
+   4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis (fertig).
    5. Die Jagd und das Ende in zwei Teilen.
    6. Gesamttest.
 

@@ -10,7 +10,7 @@
   const sheetOf = (id, sit) => sheets[id + (sit ? ':sit' : '')] || (sheets[id + (sit ? ':sit' : '')] = id === 'cat' ? G.catSheet() : G.charSheet(G.CAST[id], { sit }));
   function actor(id, o) {
     const isCat = id === 'cat', sheet = sheetOf(id, o.sit);
-    return { id, def: o, sheet, sil: G.silhouette(sheet), cat: isCat, sit: !!o.sit, tl: !!o.tl, keyOff: o.keyOff || 0, x: o.x, z: o.z, dir: o.dir || 0, fr: 6, anim: 0, idle: Math.random() * 3, wander: o.wander, wi: 0, wait: 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3, sx: 0, sy: 0 };
+    return { id, def: o, sheet, sil: G.silhouette(sheet), cat: isCat, sit: !!o.sit, tl: !!o.tl, keyOff: o.keyOff || 0, x: o.x, z: o.z, dir: o.dir || 0, fr: 6, anim: 0, idle: Math.random() * 3, wander: o.wander, wi: 0, wait: o.pause === 0 ? 0 : 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3, sx: 0, sy: 0 };
   }
   function frame(a) {
     if (a.cat) { const d = a.dir === 3 ? 1 : a.dir === 2 ? 0 : (a.lastSide || 0); a.lastSide = d; a.sx = (a.moving ? a.fr % 4 : 4) * G.FW; a.sy = d * G.FH; }
@@ -146,9 +146,9 @@
       if (st.set) { if (typeof st.set === 'string') G.set(st.set); else Object.assign(G.S.flags, st.set); continue; }
       if (st.herr) { G.S.herr += st.herr; continue; }
       if (st.time) { G.setTime(st.time); continue; }
-      if (st.pass) { // Zeit vergehen lassen: Minuten oder Name der Tageszeit
+      if (st.pass !== undefined) { // Zeit vergehen lassen: Minuten oder Name der Tageszeit
         $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0;
-        fadeCb = () => { if (typeof st.pass === 'string') G.setTime(st.pass); else G.advance(st.pass); syncNpcs(); if (room.d.ambNacht) klang(); const s = player.seat; fadeTo = 1; mode = 'dialog'; toast(`Tag ${G.S.day}, ${G.TIMES[G.S.time].label}`); next(); }; return;
+        fadeCb = () => { if (typeof st.pass === 'string') G.setTime(st.pass); else if (st.pass) G.advance(st.pass); if (st.um) st.um(G.S, api); syncNpcs(); if (room.d.ambNacht) klang(); const s = player.seat; fadeTo = 1; mode = 'dialog'; toast(`Tag ${G.S.day}, ${G.TIMES[G.S.time].label}`); next(); }; return;
       }
       if (st.blende) { $('dlg').classList.remove('open'); mode = 'fade'; fadeTo = 0; fadeCb = () => { st.blende(G.S, api); camFollow(true); fadeTo = 1; mode = 'dialog'; next(); }; return; } // kurz abblenden und umstellen
       if (st.lantern !== undefined) { G.S.lantern = st.lantern; continue; }
@@ -174,6 +174,7 @@
     const o = D.cur && D.cur[2]; if (!o || !o.lang) { $('txt').textContent = D.full; return; }
     $('txt').innerHTML = gloss(D.full);
     const trs = Object.assign({}, o.trs || {}); if (o.tr) trs[o.by || 'ostrowski'] = o.tr;
+    { const q = !o.still && D.cur[0] !== 'me' && G.satz(D.full); if (q) { if (present('ioann') && !trs.ioann) trs.ioann = q.wahr; if (G.flag('gestanden')) trs.ostrowski = q.wahr; } delete trs[D.cur[0]]; } // Ioann übersetzt jeden bekannten Satz, Ostrowski seit seinem Geständnis auch
     const by = Object.keys(trs).filter(present).sort((a, b) => (comp && comp.id === b) - (comp && comp.id === a));
     const u = by.length ? G.uebersetzt(D.full, by[0], trs[by[0]]) : null; if (D.cur[0] !== 'me') G.mitschreiben(G.S, D.cur[0], D.full, u && by[0], u && (u.weg ? '-' : u.text));
     if (u) { $('tr').innerHTML = `<b>${G.NAMES[by[0]]}${u.weg ? '' : ' übersetzt'}:</b> »${esc(u.text)}«`; $('tr').classList.add('on'); }
@@ -260,11 +261,11 @@
   function talkOf(id) { const t = G.TALK[id]; if (!t) return []; return typeof t === 'function' ? t(G.S, who(id)) : t[0]; }
   // Auslöser: { id, if, zone: [x, z, w, h], idle: Sekunden, steps } – jeweils nur einmal
   function triggers() {
-    for (const tr of room.d.triggers || []) {
-      const mal = 'trig:' + tr.id + (tr.taeglich ? ':' + G.S.day : ''); if (G.S.flags[mal] || !cond(tr.if)) continue;
+    for (const tr of [...(room.d.triggers || []), ...(G.UEBERALL || [])]) {
+      const mal = 'trig:' + tr.id + (tr.taeglich ? ':' + G.S.day : ''); if ((!tr.immer && G.S.flags[mal]) || !cond(tr.if)) continue;
       const [a, b, w, h] = tr.zone || [];
       const inZone = tr.zone && player.x > a && player.x < a + w && player.z > b && player.z < b + h, idle = tr.idle !== undefined && room.idleT >= tr.idle;
-      if (tr.zone || tr.idle !== undefined ? inZone || idle : true) { G.S.flags[mal] = 1; run(tr.steps); return; }
+      if (tr.zone || tr.idle !== undefined ? inZone || idle : true) { if (!tr.immer) G.S.flags[mal] = 1; run(tr.steps); return; }
     }
   }
 
@@ -394,7 +395,7 @@
     if (it.view && !steps.some(q => q && q.view)) steps.push({ view: it.view });
     if (it.note) steps.push({ note: it.note });
     // Bemerkung des Begleiters, einmal je Gegenstand
-    if (it.comp && comp && it.comp[comp.id]) { const k = 'cc:' + G.S.room + ':' + it.rect.map(v => v.toFixed(1)).join(','); if (!G.S.flags[k]) { G.S.flags[k] = 1; steps.push(...it.comp[comp.id]); } }
+    if (it.comp && comp && it.comp[comp.id] && !(comp.id === 'ostrowski' && G.flag('gestanden'))) { const k = 'cc:' + G.S.room + ':' + it.rect.map(v => v.toFixed(1)).join(','); if (!G.S.flags[k]) { G.S.flags[k] = 1; steps.push(...it.comp[comp.id]); } }
     if (steps.length) run(steps);
   }
 
@@ -478,7 +479,7 @@
     if (n.wait > 0) { n.wait -= dt; n.moving = false; return; }
     const [tx, tz] = n.wander[n.wi], dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
     if (d < .06) { n.wi = (n.wi + 1) % n.wander.length; n.wait = n.def.pause ?? 2 + Math.random() * 4; n.moving = false; return; }
-    const s = Math.min(d, n.spd * dt), ox = n.x, oz = n.z; moveA(n, dx / d * s, dz / d * s);
+    const s = Math.min(d, n.spd * dt), ox = n.x, oz = n.z; if (n.def.frei) { n.x += dx / d * s; n.z += dz / d * s; } else moveA(n, dx / d * s, dz / d * s);
     n.moving = Math.hypot(n.x - ox, n.z - oz) > 1e-4; if (!n.moving) { n.wait = .6; return; }
     n.dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1);
     n.anim += dt * 8; n.fr = n.cat ? (n.anim | 0) % 4 : (n.anim | 0) % 6;
@@ -518,8 +519,9 @@
       if (G.messung && G.messung.tick) G.messung.tick();
       for (const u of room.upd) u(time, dt);
       if (room.d.takt && G.S.time === 'nacht' && mode !== 'title' && time % 5.712 < dt) G.au.schwengel(Math.max(0, 1 - Math.hypot(player.x - 29, player.z - 22) / 30));
-      if (room.d.klopf && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) (G.au[room.d.klopf[3]] || G.au.amboss)(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
-      if (room.d.puls && (!room.d.pulsNachts || G.S.time === 'nacht') && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2]));
+      if (room.d.klopf && cond(room.d.klopfWenn) && G.S.time === 'nacht' && mode !== 'title' && time % 11.424 < dt) (G.au[room.d.klopf[3]] || G.au.amboss)(Math.max(.3, 1 - Math.hypot(player.x - room.d.klopf[0], player.z - room.d.klopf[1]) / room.d.klopf[2]));
+      if (room.d.tuerklopf && mode !== 'title' && time % 3.2 < dt && cond(room.d.tuerklopf.if)) { const { pts, r } = room.d.tuerklopf, [kx, kz] = pts[Math.floor(time / 3.2) % pts.length], v = 1 - Math.hypot(player.x - kx, player.z - kz) / r; if (v > .05) G.au.knock(v); }
+      if (room.d.puls && cond(room.d.pulsWenn) && (!room.d.pulsNachts || G.S.time === 'nacht') && mode !== 'title' && time % 11.424 < dt) G.au.tief(Math.max(.25, 1 - Math.hypot(player.x - room.d.puls[0], player.z - room.d.puls[1]) / room.d.puls[2]));
       if (time % G.CHOP < dt && mode !== 'title') { let v = 0; for (const n of room.npcs) if (n.def.chop && !n.hidden && !(n.gz > 0)) v = Math.max(v, 1 - Math.hypot(player.x - n.x, player.z - n.z) / 34); if (v) G.au.chop(v * v); }
     }
     typeTick(dt); portraitTick(); mapTick(dt);

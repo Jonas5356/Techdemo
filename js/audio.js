@@ -63,7 +63,7 @@
   A.stimme = () => { if (!ac) return; [[92, .3], [78, .42], [84, .36]].forEach(([f, d], i) => { const t = t0() + .1 + i * .62; tone(t, f, d, .16, 'sawtooth', verb); tone(t + .03, f * 1.5, d, .05, 'triangle', verb); noise(t, d, 420, 3, .05, verb); }); }; // Silben, die noch nicht sitzen
   A.haue = (v = 1) => { if (!ac || v < .03) return; for (let i = 0; i < 9; i++) { const t = t0() + i * .62 + (i % 3) * .03; noise(t, .05, 1500, 7, .1 * v); noise(t, .16, 210, 2, .14 * v, out, 'lowpass'); } }; // Hauen auf Stein, weit weg
   A.feder = () => { if (!ac) return; for (let i = 0; i < 7; i++) noise(t0() + i * .11 + (i % 3) * .02, .06 + (i % 2) * .04, 3200 + (i % 3) * 500, 3, .05); };
-  A.knock = () => { if (!ac) return; for (let i = 0; i < 3; i++) noise(t0() + i * .26, .07, 240, 2.5, .5, out, 'lowpass'); };
+  A.knock = (v = 1) => { if (!ac) return; for (let i = 0; i < 3; i++) noise(t0() + i * .26, .07, 240, 2.5, .5 * v, out, 'lowpass'); };
   // Umgebungsgeräusche je Raum
   let sm = 0;
   A.amb = kind => {

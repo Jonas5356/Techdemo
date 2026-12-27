@@ -212,6 +212,10 @@
     dorfw5: { skin: '#d4a07c', hair: '#a8804e', eyes: '#5e7a86', scarf: '#b88a3e', dress: '#5a3444', bodice: '#38423e', apron: '#cfc4a6', sleeve: '#dcd4be', shoes: '#4a3226', lip: '#a86054', brow: '#8a6840', coat: '#38423e', legs: '#333333', hy: 1 },
     kind1: { skin: '#dca884', hair: '#a87a48', eyes: '#5a7a86', hat: 'cap', hatColor: '#5e5444', coat: '#6a5a44', jerkin: true, belt: '#8a3a32', trim: '#a03c38', sleeve: '#dcd4be', shirt: '#dcd4be', legs: '#a89c84', shoes: '#4a382c', long: 17, short: 9 },
     kind2: { skin: '#dca884', hair: '#8a5a34', eyes: '#5a7a5a', scarf: '#d8a85a', dress: '#7a4a44', bodice: '#4a5646', apron: '#dcd2b8', sleeve: '#e0d8c4', shoes: '#4a382c', lip: '#b4605a', brow: '#6e4a2e', coat: '#4a5646', legs: '#333333', short: 9 },
+    kindn1: { skin: '#dca884', hair: '#a87a48', eyes: '#5a7a86', coat: '#dcd4be', sleeve: '#dcd4be', shirt: '#dcd4be', belt: '#cfc6ae', trim: '#dcd4be', legs: '#dca884', shoes: '#cf9a76', long: 20, short: 9 },
+    kindn2: { skin: '#dca884', hair: '#8a5a34', eyes: '#5a7a5a', scarf: '#dcd4be', apron: '#d2caae', dress: '#d8d0ba', bodice: '#dcd4be', sleeve: '#e0d8c4', shoes: '#cf9a76', lip: '#b4605a', brow: '#6e4a2e', coat: '#dcd4be', legs: '#dca884', short: 9 },
+    kindn3: { skin: '#e0ae8a', hair: '#c09458', eyes: '#5a7a86', coat: '#e0d8c4', sleeve: '#e0d8c4', shirt: '#e0d8c4', belt: '#d2cab6', trim: '#e0d8c4', legs: '#e0ae8a', shoes: '#d2a07c', long: 20, short: 12 },
+    hafia: { skin: '#c09074', hair: '#d6d0c4', eyes: '#7c848c', scarf: '#8e8a86', dress: '#4a4650', bodice: '#3e3a44', apron: '#8a8074', sleeve: '#a8a090', shoes: '#2a2420', lip: '#8a5a50', brow: '#c0bab0', coat: '#3e3a44', legs: '#333333', hy: 7, hx: 3, short: 2 },
     vasyl: { skin: '#cf9c76', hair: '#b08a58', eyes: '#60728c', hat: 'cap', hatColor: '#564c3e', coat: '#4c4034', jerkin: true, belt: '#8a3a32', sleeve: '#d8cfba', rolled: true, shirt: '#d8cfba', legs: '#a89c84', boots: '#46342a', shoes: '#46342a', long: 17, short: 3 },
   };
 })();

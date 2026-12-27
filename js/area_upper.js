@@ -65,7 +65,7 @@
     doors: [{ wall: 'w', at: 5, to: 'o_galerie', spawn: [35.5, 4.8, 3] }],
     obj: [
       { t: 'rug', x: 3.4, z: 3.6, w: 4.6, d: 3, pal: ['#6a4a3a', '#3e5a5a', '#c8a868', '#a85a4a'] },
-      { t: 'bedstead', x: 8.6, z: .9, w: 1.7, d: 2.8, steps: S => S.time === 'nacht' || S.time === 'abend' ? [{ ask: [['Schlafen gehen', SCHLAFEN, true], ['Noch wach bleiben', [], true]] }] : satz('Das Bett ist frisch bezogen. Auf dem Kissen liegt ein Zweig Fichte.') },
+      { t: 'bedstead', x: 8.6, z: .9, w: 1.7, d: 2.8, steps: S => S.time === 'nacht' || S.time === 'abend' ? [{ ask: [['Schlafen gehen', () => G.schlafen ? G.schlafen(G.S) : SCHLAFEN, true], ['Noch wach bleiben', [], true]] }] : satz('Das Bett ist frisch bezogen. Auf dem Kissen liegt ein Zweig Fichte.') },
       { t: 'stubenlicht', x: 7.9, z: 1.3, y: .8, keyZ: 1.5, shadow: false, solid: false }, { t: 'cabinet', x: 7.4, z: .7, w: 1.05, d: .5 },
       { t: 'fayence', x: .4, z: .3, w: 1.9, d: .8, say: 'Der Ofen ist warm.' }, spr('logBasket', 2.4, .7, { w: .8, d: .4 }), { t: 'washstand', x: 4.5, z: .1, w: 1.2, d: .5, say: 'Wasser, Seife und ein gebügeltes Handtuch.' },
       { t: 'wardrobe', x: .3, z: 6.2, w: 1.5, d: .6, say: 'Der Schrank ist leer bis auf einen Rock. Er ist neu, und er hat Ihre Größe.' }, spr('suitcase', 9.3, 5.3, { w: .9, d: .5, say: 'Ihr Koffer. Die Schnallen sind anders geschlossen, als Sie es tun.' }),

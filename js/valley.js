@@ -4,7 +4,7 @@
    Ohne Übersetzer versteht man die Leute nicht, dafür zeigen sie einem manches. */
 (() => {
   const I = '', ME = 'me', OS = 'ostrowski', VA = 'vasyl', HR = 'hryts', PA = 'paraska', OL = 'olena', MY = 'mychajlo', KV = 'kovalj';
-  const uk = os => os ? { lang: 'uk', trs: { ostrowski: os } } : { lang: 'uk' }, mit = S => S.companion === OS, day = S => S.time !== 'nacht', day2 = S => G.flag('nacht1') && day(S);
+  const uk = os => os ? { lang: 'uk', trs: { ostrowski: os } } : { lang: 'uk' }, mit = S => S.companion === OS && !G.flag('gestanden'), day = S => S.time !== 'nacht', day2 = S => G.flag('nacht1') && day(S);
   const spr = (s, x, z, o) => Object.assign({ t: 'sprite', s, x, z }, o), deko = (s, x, z, v, o) => spr(s, x, z, Object.assign({ v, solid: false }, o)), rows = (n, w, c) => Array.from({ length: n }, () => c.repeat(w));
   const forest = (seed, list, o) => list.map(([x, z, s], k) => { const g = G.rng(seed + k * 13), a = s || (g() < .72 ? 'fir' : 'beech'); return deko(a, x, z, 1 + (g() * 5 | 0), o); });
   Object.defineProperties(G.NAMES, Object.fromEntries([[HR, 'Hryts', 'Dorfältester'], [PA, 'Paraska', 'Alte Frau'], [OL, 'Olena', 'Junge Frau'], [MY, 'Mychajlo', 'Mann im schwarzen Rock'], [KV, 'Schmied', 'Schmied']].map(([id, a, b]) => [id, { enumerable: true, get: () => G.flag('name:' + id) ? a : b }])));
@@ -87,7 +87,7 @@
     solids: [[0, 0, 31.9, 1.1], [34.4, 0, 12, 1.1]],
     doors: [
       { rect: [20.1, 5.75, 1, .4], to: 'kirche', spawn: [11, 10.3, 1], if: kircheAuf, no: S => [[I, S.time === 'nacht' ? 'Die Tür gibt nicht nach.' : 'Die Tür ist abgesperrt.']] },
-      { rect: [13, 11.15, 1, .4], to: 'schenke', spawn: [8.5, 7.8, 1], if: S => G.flag('nacht1') && S.companion !== OS, no: S => G.flag('nacht1') ? [[OS, 'Das Dach ist morsch, Herr Hollerer. Da kann ich Sie nicht hineingehen lassen.']] : [[I, 'Die Tür ist zu.']] },
+      { rect: [13, 11.15, 1, .4], to: 'schenke', spawn: [8.5, 7.8, 1], if: S => G.flag('nacht1') && !mit(S), no: S => G.flag('nacht1') ? [[OS, 'Das Dach ist morsch, Herr Hollerer. Da kann ich Sie nicht hineingehen lassen.']] : [[I, 'Die Tür ist zu.']] },
       { rect: [40.7, 10.55, 1, .4], to: 'muehle', spawn: [11.4, 7.4, 1], if: 'nacht1', no: [[I, 'Die Tür ist verriegelt.']] }, { rect: [26.9, 10.95, 1, .4], to: 'schmiede', spawn: [11.6, 6.9, 1], if: 'nacht1', no: [[I, 'Die Tür ist verriegelt.']] },
       ...[[3.8, 10.95, 'h_hryts', 6, 6.4], [4.5, 20.95, 'h_kantor', 2.8, 6.4], [14, 20.65, 'h_paraska', 4.2, 6.4], [27, 20.95, 'h_olena', 4.4, 6.4]].map(([x, z, to, a, b]) => ({ rect: [x, z, 1, .4], to, spawn: [a, b, 1], if: S => G.flag('nacht1') && S.time !== 'nacht', no: S => [[I, S.time === 'nacht' ? 'Innen wird ein Riegel vorgeschoben.' : 'Die Tür ist zu.']] })),
       { rect: [31.5, 1, 3.4, .55], map: true, if: 'nacht1', no: [[OS, 'Dort sind wir hergekommen, Herr Hollerer.']] },

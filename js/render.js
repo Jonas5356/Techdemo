@@ -115,8 +115,8 @@
         if (o.t === 'stairs' || o.t === 'herd') it.shadow = o.t === 'stairs';
         if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y, q.s || 1]); it.over = (ctx, t) => { if (pr.fire && pr.fire.tags && G.late) return; for (const [px, py, sc] of pts) for (let k = 0; k < 9; k++) { const ph = (t * .09 + k / 9) % 1, r = (2 + ph * 7) * sc; ctx.fillStyle = `rgba(246,242,240,${.55 * sc * (1 - ph) * Math.min(1, ph * 6)})`; ctx.beginPath(); ctx.arc(Math.round(px + ph * 34 + Math.sin(t * .8 + k) * 2), Math.round(py - ph * 70 * (.5 + sc / 2)), r, 0, 6.3); ctx.fill(); } }; }
         if (pr.panes && pr.panes.length) { // Fenster, hinter denen abends Licht brennt
-          const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); if (!G.dark) return; (G.late ? pr.panes.late || [] : pr.panes).forEach(([a, b, w, h], k) => { const f = .8 + Math.sin(t * 7 + k * .1 + x) * .06; ctx.fillStyle = `rgba(255,${176 + (k & 1) * 14},86,${f})`; ctx.fillRect(x + a, y + b, w, h); }); };
-          for (let k = 0; k < pr.panes.length; k += 4) room.lights.push({ x: x + pr.panes[k][0] + 6, y: y + pr.panes[k][1] + 14, r: 58, col: 'rgba(255,176,90,', on: true, k: .75, flick: true, dusk: pr.panes.late && pr.panes.late[0] === pr.panes[k] ? 1 : 'abend' });
+          const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); if (!G.dark) return; (G.late && !(o.t === 'hut' && G.dorfWach()) ? pr.panes.late || [] : pr.panes).forEach(([a, b, w, h], k) => { const f = .8 + Math.sin(t * 7 + k * .1 + x) * .06; ctx.fillStyle = `rgba(255,${176 + (k & 1) * 14},86,${f})`; ctx.fillRect(x + a, y + b, w, h); }); };
+          for (let k = 0; k < pr.panes.length; k += 4) room.lights.push({ x: x + pr.panes[k][0] + 6, y: y + pr.panes[k][1] + 14, r: 58, col: 'rgba(255,176,90,', on: true, k: .75, flick: true, haus: o.t === 'hut', dusk: pr.panes.late && pr.panes.late[0] === pr.panes[k] ? 1 : 'abend' });
         }
         if (pr.panes && pr.panes.fire) room.lights.push({ x: x + pr.panes.fire[0], y: y + pr.panes.fire[1], r: 80, col: 'rgba(255,130,50,', on: true, k: 1.1, fire: true });
         if (pr.jet) { const j = pr.jet, jx = x + j.x, jy = y + j.y, by = y + j.bowl, wy = y + j.cy; it.over = (ctx, t) => {
@@ -138,7 +138,7 @@
       room.items.push(it);
       if (o.say !== undefined || o.act || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], item: it }));
     }
-    for (const [x, y, z, c, i, dist, dusk, still] of d.lights || []) room.lights.push({ dusk, still, x: sx(x), y: sy(z) - y * VH, r: dist * 16, col: `rgba(${c >> 16},${c >> 8 & 255},${c & 255},`, on: true, k: i * .7, fire: !still });
+    for (const [x, y, z, c, i, dist, dusk, still, wenn] of d.lights || []) room.lights.push({ dusk, still, wenn, x: sx(x), y: sy(z) - y * VH, r: dist * 16, col: `rgba(${c >> 16},${c >> 8 & 255},${c & 255},`, on: true, k: i * .7, fire: !still });
     room.wallFg = ext ? null : wallLayer(room);
     if (d.compose ?? !ext) { G.compose(room, b); if (room.wallFg) G.palCanvas(room.wallFg); }
     for (const it of room.items) if (it.c && it.shadow !== false && (it.shadow || it.c.height > 44)) it.sil = G.silhouette(it.c);
@@ -215,7 +215,7 @@
       // ziehende Wolkenschatten über dem Garten
       if (room.d.ext && !night) for (let k = 0; k < 3; k++) { const cx = ((t * 7 + k * 330) % (room.W + 400)) - 200, cy = 120 + k * 150 + Math.sin(k * 2.3) * 40, g = l.createRadialGradient(cx, cy, 10, cx, cy, 130); g.addColorStop(0, 'rgba(150,158,200,.42)'); g.addColorStop(1, 'rgba(150,158,200,0)'); l.fillStyle = g; l.save(); l.translate(cx, cy); l.scale(1.6, 1); l.translate(-cx, -cy); l.fillRect(cx - 130, cy - 130, 260, 260); l.restore(); }
       l.globalCompositeOperation = 'lighter';
-      for (const L of room.lights) { if (!L.on || (L.nur && !night) || (L.tags && night) || (L.dusk === 'tag' ? dark : L.dusk && !dark) || (L.dusk === 'abend' && night)) continue; const fl = L.fire ? .82 + Math.sin(t * 17 + L.x) * .08 + Math.sin(t * 23.7) * .07 + Math.sin(t * 5.1) * .05 : L.flick ? .96 + Math.sin(t * 13 + L.x) * .03 : 1; const r = L.r * (L.fire ? .95 + fl * .05 : 1); const g = l.createRadialGradient(L.x, L.y, 0, L.x, L.y, r); g.addColorStop(0, L.col + (.62 * L.k * fl) + ')'); g.addColorStop(.5, L.col + (.22 * L.k * fl) + ')'); g.addColorStop(1, L.col + '0)'); l.fillStyle = g; l.fillRect(L.x - r, L.y - r, r * 2, r * 2); }
+      for (const L of room.lights) { if (!L.on || (L.wenn && !L.wenn(G.S)) || (L.nur && !night) || (L.tags && night) || (L.dusk === 'tag' ? dark : L.dusk && !dark) || (L.dusk === 'abend' && night && !(L.haus && G.dorfWach()))) continue; const fl = L.fire ? .82 + Math.sin(t * 17 + L.x) * .08 + Math.sin(t * 23.7) * .07 + Math.sin(t * 5.1) * .05 : L.flick ? .96 + Math.sin(t * 13 + L.x) * .03 : 1; const r = L.r * (L.fire ? .95 + fl * .05 : 1); const g = l.createRadialGradient(L.x, L.y, 0, L.x, L.y, r); g.addColorStop(0, L.col + (.62 * L.k * fl) + ')'); g.addColorStop(.5, L.col + (.22 * L.k * fl) + ')'); g.addColorStop(1, L.col + '0)'); l.fillStyle = g; l.fillRect(L.x - r, L.y - r, r * 2, r * 2); }
       if (G.lanternAt) { const [lx, lz] = G.lanternAt, X = room.sx(lx), Y = room.sy(lz) - 30, fl = .9 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .04, r = 120 * fl, g = l.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(255,190,110,${.95 * fl})`); g.addColorStop(.45, 'rgba(230,150,80,.4)'); g.addColorStop(1, 'rgba(230,150,80,0)'); l.fillStyle = g; l.fillRect(X - r, Y - r, r * 2, r * 2); }
       if (f.beams) for (const sh of room.shafts) { l.fillStyle = LT.karte; poly(l, sh.patch); l.fill(); const g = l.createLinearGradient(sh.src[0], sh.src[1], sh.dst[0], sh.dst[1]); g.addColorStop(0, LT.bahn + '.5)'); g.addColorStop(1, LT.bahn + '0)'); l.fillStyle = g; poly(l, sh.poly); l.fill(); }
       s.globalCompositeOperation = 'multiply'; s.drawImage(lc, 0, 0); s.globalCompositeOperation = 'source-over';
@@ -226,7 +226,7 @@
     if (room.glows) for (const q of room.glows) q(s, t);
     if (f.glow) {
       if (G.lanternAt) { const X = room.sx(G.lanternAt[0]) + 7, Y = room.sy(G.lanternAt[1]) - 30, r = 14 + Math.sin(t * 13) * 1.5; s.globalAlpha = .75; s.drawImage(glowOf('#ffb060'), X - r, Y - r, r * 2, r * 2); }
-      for (const L of room.lights) if (L.on && !L.still && !(L.nur && !night) && !(L.tags && night) && !(L.dusk && !dark) && !(L.dusk === 'abend' && night)) { const r = L.fire ? 26 + Math.sin(t * 19) * 3 : 22; s.globalAlpha = L.fire ? .55 : .7; s.drawImage(glowOf(L.fire ? '#ff9a40' : '#ffc070'), L.x - r, L.y - r, r * 2, r * 2); }
+      for (const L of room.lights) if (L.on && !(L.wenn && !L.wenn(G.S)) && !L.still && !(L.nur && !night) && !(L.tags && night) && !(L.dusk && !dark) && !(L.dusk === 'abend' && night && !(L.haus && G.dorfWach()))) { const r = L.fire ? 26 + Math.sin(t * 19) * 3 : 22; s.globalAlpha = L.fire ? .55 : .7; s.drawImage(glowOf(L.fire ? '#ff9a40' : '#ffc070'), L.x - r, L.y - r, r * 2, r * 2); }
       for (const sh of room.shafts) { const [x, y, w, h] = sh.win; s.globalAlpha = LT.hof; s.drawImage(glowOf(LT.ton), x - w * .6, y - h * .3, w * 2.2, h * 1.6); }
       s.globalAlpha = 1;
     }

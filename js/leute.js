@@ -3,7 +3,7 @@
    Ihre Bitten an den Herrn folgen später. Hier lernt man sie kennen. */
 (() => {
   const I = '', ME = 'me', OS = 'ostrowski', FE = 'fedir', NA = 'nastja', PE = 'petro', HA = 'hanna', OX = 'oleksa', ST = 'stepan', MK = 'mykyta', DA = 'danylo', RO = G.ROOMS, T = G.TALK;
-  const uk = os => ({ lang: 'uk', trs: { ostrowski: os } }), mit = S => S.companion === OS, nacht = S => S.time === 'nacht', abend = S => S.time === 'abend', tag = S => G.flag('nacht1') && !nacht(S) && !abend(S), andacht = S => G.flag('nacht1') && abend(S), erst = () => !G.flag('nacht1');
+  const uk = os => ({ lang: 'uk', trs: { ostrowski: os } }), mit = S => S.companion === OS && !G.flag('gestanden'), nacht = S => S.time === 'nacht', abend = S => S.time === 'abend', tag = S => G.flag('nacht1') && !nacht(S) && !abend(S), andacht = S => G.flag('nacht1') && abend(S), erst = () => !G.flag('nacht1');
   Object.defineProperties(G.NAMES, Object.fromEntries([[FE, 'Fedir', 'Junger Holzfäller'], [NA, 'Nastja', 'Junge Frau mit rotem Tuch'], [PE, 'Petro', 'Junger Bauer'], [HA, 'Hanna', 'Frau am Zaun'], [OX, 'Oleksa', 'Mann am Zaun'], [ST, 'Stepan', 'Alter Mann'], [MK, 'Mykyta', 'Mann am Wegrand'], [DA, 'Danylo', 'Hirte']].map(([id, a, b]) => [id, { enumerable: true, get: () => G.flag('name:' + id) ? a : b }])));
 
   /* ---------- Gespräche: beim ersten Mal der Name, dann das Anliegen. Allein zeigt es einem jeder mit den Händen ---------- */

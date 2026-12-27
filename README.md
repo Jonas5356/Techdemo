@@ -22,6 +22,9 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 - **Freie Reihenfolge:** Das Spiel führt für jeden Tag Buch, wo man war und was man gefunden hat. Danach richten sich Ostrowskis Fragen am Abend und die Themen des Briefs.
 - **Vermessung:** Auf den Feldern misst man mit Vasyl drei Strecken nach. Feldskizze, Zeichnung von der Alm und das Heft des alten Herrn stehen im Notizbuch unter „Skizzen“.
 - **Mitschrift und Wörterbuch:** Wichtige fremde Sätze sammelt das Notizbuch, mit jeder Fassung und dem Namen dessen, der übersetzt hat. Mit dem Handwörterbuch aus der Bibliothek schlägt man am Lesetisch einzelne Wörter nach. Vater Ioann übersetzt ehrlich, aber nur, wenn man allein kommt. Mit seiner Fassung oder den Wörtern aus dem Buch kann man Ostrowski am Abend zur Rede stellen.
+- **Die Rolle des Herrn:** Sieben Leute im Tal haben eine Bitte an Hollerer. Allein versteht man sie an den Händen, Ostrowski übersetzt Bitte und Antwort falsch, mit Vater Ioann als Begleiter stimmt beides. Jede Entscheidung bleibt im Tal sichtbar.
+- **Nächte:** Solange das Tal keinen Herrn hat, klopft es von Tür zu Tür. Gilt Hollerer als Herr, brennt im Dorf wieder Licht. Im Schloss sperrt nachts Hafia zu.
+- **Ostrowskis Geständnis:** Mit einem einzigen Beweis kommt es am nächsten Tag bei den Schächten dazu. Danach übersetzt er ehrlich, und aus Wien kommt eine Depesche vom Käufer.
 - **Abendbrief und Depesche:** Abends schreibt man am Schreibtisch dem Grafen, einmal pro Tag. Man wählt bis zu drei Themen, je offen oder beschönigt. Zur Wahl steht zuerst, was man an diesem Tag gesehen hat, dann was von früher noch offen ist. Nach drei Tagen kommt die Antwort, ohne Briefe eine Mahnung.
 - **Mehrere Übersetzer:** Es übersetzt immer nur einer, der Begleiter zuerst. Widerspricht ein anderer, geschieht das ausdrücklich im Gespräch.
 - **Gesprächsfluss:** Hollerer spricht seine Fragen selbst aus. Bereits gestellte Fragen verschwinden aus der Auswahl, Abschlussantworten bleiben.
@@ -92,6 +95,11 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/messen.js` | Vermessung mit Vasyl, Zeichnen und Zählen auf der Alm, das Heft auf dem Dachboden |
 | `js/art_buch.js` | Seite des Handwörterbuchs mit kyrillischer Druckschrift, Seil, Korb und Brot an der Klause |
 | `js/sprache.js` | Fremde Sätze mit ihrer richtigen Bedeutung, Mitschrift, Wortschatz des Handwörterbuchs |
+| `js/art_herr.js` | Uhr, Quittung, Handschriftenvergleich, Zählstab, Körbe, Kerbholz und Kranz |
+| `js/bitten.js` | Bitten der Leute und ihre sichtbaren Folgen, wie sehr Hollerer als Herr gilt |
+| `js/begleiter.js` | Vater Ioann als Begleiter |
+| `js/naechte.js` | Unruhige und ruhige Nächte, Olenas Kinder, Hafia, die neunte Mulde, das Bildnis |
+| `js/gestaendnis.js` | Beweis am Abend, Geständnis bei den Schächten, ehrliche Gespräche, Depesche vom Käufer |
 | `js/ioann.js` | Fund des Wörterbuchs, Nachschlagen, Vater Ioann, Ostrowski einen Satz vorhalten |
 | `js/abend.js` | Ostrowskis Fragen am Abend, abhängig vom Tag |
 | `js/story.js` | Die Handlung im Tal: Szenen des zweiten Morgens, Personal, Brief, Bemerkungen Ostrowskis im Haus |
