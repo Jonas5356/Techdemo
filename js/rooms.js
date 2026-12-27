@@ -171,7 +171,7 @@
         { s: 'fahrplan', at: 7.58, y: 2.1, say: 'Der Fahrplan. Ein Zug am Tag nach Stryj, ab sechs Uhr früh. Ein Zug am Tag aus Stryj, an vier Uhr fünfzig nachmittags. Darunter ein rotes Blatt: „Weiterfahrt ins Tychatal: keine“.' },
         { s: 'notice', at: 3.1, y: 1.95, steps: [[I, 'Eine Kundmachung der Bezirkshauptmannschaft Stryj, deutsch und polnisch.'], [I, '„Das Betreten der aufgelassenen Grubenbaue im Gemeindegebiet Hlyboke ist bei Strafe verboten.“'],
           [I, 'Wstęp do opuszczonych wyrobisk w gminie Hłyboke surowo wzbroniony.', { lang: 'pl' }], [I, 'Darunter hat jemand mit Kohle etwas dazugeschrieben, auf Ruthenisch, schief und sehr groß.'],
-          [I, 'НЕ БУДІТЬ.', { lang: 'uk', trs: { ostrowski: 'Nicht betreten. Dasselbe wie oben, für die Bauern.', wechsler: 'Weckt sie nicht.' } }], { set: 'kundmachung' }] },
+          [I, 'НЕ БУДІТЬ.', { lang: 'uk', trs: { ostrowski: 'Nicht betreten. Dasselbe wie oben, für die Bauern.', wechsler: 'Nicht wecken.' } }], { set: 'kundmachung' }] },
         { s: 'wallClock', at: .75, y: 2.45, say: 'Auch die Wanduhr steht auf Viertel vor zwölf. Jemand hat die Zeiger mit einem roten Faden aneinandergebunden.' },
       ],
       obj: [

@@ -6,7 +6,7 @@
   const nacht = S => S.time === 'nacht', tag = S => !nacht(S), herr = S => G.mitHerrn(S), unruhig = S => F('rundgang') && !herr(S), heute = (S, k) => S.flags[k] === S.day;
   Object.defineProperty(G.NAMES, HF, { enumerable: true, get: () => F('hafia_name') ? 'Hafia' : 'Alte Frau mit Schlüsseln' });
   s('Не стукай. Я чую.', 'Klopf nicht. Ich höre dich.'); s('Новий ще малий. Не руш його.', 'Der Neue ist noch klein. Rühr ihn nicht an.');
-  s('Він тобі руку не подав.', 'Er hat dir die Hand nicht gegeben.'); s('Подав руку. Тепер спи.', 'Er hat die Hand gegeben. Schlaf jetzt.');
+  s('Він тобі руки не подав.', 'Er hat dir die Hand nicht gegeben.'); s('Подав руку. Тепер спи.', 'Er hat die Hand gegeben. Schlaf jetzt.');
   s('Я сорок дев’ять років замикаю.', 'Ich sperre seit neunundvierzig Jahren zu.', { dazu: [[I, 'Ioann rechnet nicht nach.'], [IO, 'Sie hat uns damals aufgesperrt.']] }); s('Теплий.', 'Warm.'); s('Гафія.', 'Hafia.');
 
   /* ---------- Schlafen: unruhige Nächte ---------- */
@@ -48,7 +48,7 @@
   RO.s_halle.npc = [...(RO.s_halle.npc || []), { id: HF, key: 'hf_h', x: 11.7, z: 8.6, dir: 0, starr: true, if: S => H(S) && !heute(S, 'klappe') }];
   RO.s_kueche.npc = [...(RO.s_kueche.npc || []), { id: HF, key: 'hf_k', x: 9.8, z: 5.6, dir: 2, starr: true, if: S => H(S) && heute(S, 'klappe') }];
   T.hafia = S => { const kueche = S.room === 's_kueche', erst = !F('hafia');
-    const haus = () => [[I, 'Sie legt das Ohr an die Wand und hebt den Finger.'], [HF, F('mulde') ? 'Подав руку. Тепер спи.' : (G.S.flags.hafia_h || 0) % 2 ? 'Він тобі руку не подав.' : 'Новий ще малий. Не руш його.', uk], [I, 'Sie sagt es nicht zu Ihnen.'], { do: q => { q.flags.hafia_h = (q.flags.hafia_h || 0) + 1; } }];
+    const haus = () => [[I, 'Sie legt das Ohr an die Wand und hebt den Finger.'], [HF, F('mulde') ? 'Подав руку. Тепер спи.' : (G.S.flags.hafia_h || 0) % 2 ? 'Він тобі руки не подав.' : 'Новий ще малий. Не руш його.', uk], [I, 'Sie sagt es nicht zu Ihnen.'], { do: q => { q.flags.hafia_h = (q.flags.hafia_h || 0) + 1; } }];
     return [...(erst ? [[I, 'Eine alte Frau geht die Wand entlang. An ihrem Gürtel hängen Schlüssel, und keiner davon klirrt.'], [HF, 'Не стукай. Я чую.', uk], [I, 'Sie haben nicht geklopft. Sie hat Sie auch noch nicht bemerkt.'], { face: [HF, 'me'] }, [I, 'Sie nimmt Ihre Hand und dreht die Fläche nach oben.'], [HF, 'Теплий.', uk], { set: 'hafia' }] : [{ face: [HF, 'me'] }]),
       { ask: [
         ...(kueche || heute(S, 'portal') ? [] : [['Auf das Portal zeigen', [{ walk: [HF, [[9.6, 10.2]]], speed: 1.5 }, { face: [HF, 0] }, { sound: 'knock' }, { wait: 1 }, [I, 'Sie klopft dreimal. Draußen dreht jemand den Schlüssel um.'], { sound: 'click' }, { do: q => { q.flags.portal = q.day; } }, ...(F('hafia_49') ? [] : [[HF, 'Я сорок дев’ять років замикаю.', uk], { set: 'hafia_49' }]), [I, 'Sie lässt die Tür angelehnt.'], { walk: [HF, [[11.7, 8.6]]], speed: 1.5 }], true]]),
