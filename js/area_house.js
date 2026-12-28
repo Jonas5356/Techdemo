@@ -59,9 +59,9 @@
   const T0 = [3.6, 4.6, 11.4, 2], PL = [5.1, 6.6, 8.1, 9.6, 11.1, 12.6, 14.1 - .2], gedeck = (pl, show) => ({ t: 'gedeck', x: T0[0], z: T0[1], w: T0[2], d: T0[3], y: .9, pl, solid: false, show, keyZ: T0[1] + T0[3] + .01, shadow: false }), arm = x => ({ t: 'leuchterarm', x, z: 5.7, y: .92, keyZ: 6.62, shadow: false });
   G.ROOMS.s_speise = innen({
     name: 'Speisesaal', W: 18, D: 10, H: 5.4, floor: 'saalboden', paper: 'leder', cap: '#6a4a38', doorWood: '#54321f',
-    win: [8.7, 16.6].map(at => ({ wall: 'n', at, s: 'saal', v: '#7a2630', y: 2.8, steps: wald })),
+    win: [8.7].map(at => ({ wall: 'n', at, s: 'saal', v: '#7a2630', y: 2.8, steps: wald })),
     deco: [{ s: 'verhaengt', at: 11.2, y: 3.75 }, { s: 'verhaengt', at: 12.8, y: 3.75 }, { s: 'verhaengt', at: 14.4, y: 3.75 }],
-    doors: [{ wall: 'w', at: 5.8, to: 's_halle', spawn: [17, 6.7, 3] }, { wall: 'e', at: 5.8, to: 's_kueche', spawn: [15.5, 5.6, 3] }],
+    doors: [{ wall: 'w', at: 5.8, to: 's_halle', spawn: [17, 6.7, 3] }, { wall: 'n', at: 16.7, to: 's_kueche', spawn: [13.6, 7.4, 1] }],
     obj: [
       { t: 'turmbauch', x: .9, z: 0, w: 6.6, d: 2.3, H: 5.4, kreide: 1, sol: [[1, 0, 6.4, 1], [1.5, 1, 5.4, .6], [2.4, 1.6, 3.6, .6]], noShade: true, shadow: false, steps: S => S.time === 'nacht' ? satz('Der Stein ist warm.') : satz('Der Turm. Er steht zur Hälfte im Saal, und die Wand ist an ihn herangebaut.', 'Er ist mit Kreidekreuzen bedeckt. Die unteren sind verwischt, die oberen frisch.'), note: G.posten('turm') },
       { t: 'anrichte', x: 10.2, z: 0, w: 5.2, d: .6, steps: satz('Silber für vierzig Personen. Es ist geputzt.', 'Darüber hängen drei Bilder, alle unter Tüchern.'), note: G.posten('silber') },
@@ -77,7 +77,7 @@
   G.ROOMS.s_kueche = innen({
     name: 'Küche', W: 16.5, D: 8.5, H: 4.6, floor: 'platten', paper: 'kalk', cap: '#6a5848', doorWood: '#6e4a30', amb: 'fire',
     win: [{ wall: 'n', at: 6.9, s: 'stube', y: 3.1, say: null }], deco: [{ s: 'pfannen', at: 12.95, y: 3.4 }],
-    doors: [{ wall: 's', at: 2.6, to: 's_halle', spawn: [13.2, 1.4, 0] }, { wall: 'w', at: 5, to: 's_gesinde', spawn: [11, 4.6, 3] }, { wall: 'e', at: 5.6, to: 's_speise', spawn: [17, 5.8, 3] }, { rect: [10.95, 4.45, 1.7, .55], to: 'k_keller', spawn: [2.5, 1.9, 0], if: hell, no: 'Auf der Falltür liegen zwei Mühlsteine.' }],
+    doors: [{ wall: 's', at: 2.6, to: 's_halle', spawn: [13.2, 1.4, 0] }, { wall: 'w', at: 5, to: 's_gesinde', spawn: [11, 4.6, 3] }, { wall: 's', at: 13.6, to: 's_speise', spawn: [16.7, 1.3, 0] }, { rect: [10.95, 4.45, 1.7, .55], to: 'k_keller', spawn: [2.5, 1.9, 0], if: hell, no: 'Auf der Falltür liegen zwei Mühlsteine.' }],
     obj: [
       { t: 'gutsherd', x: 1.2, z: 0, w: 4, d: .9, H: 4.6, steps: S => S.time === 'nacht' ? satz('Der Herd ist noch warm.') : satz('Im großen Topf kocht Suppe. Sie reicht für zwanzig.') },
       { t: 'spuelstein', x: 5.6, z: 0, w: 2.6, d: .6, steps: wald }, { t: 'anricht', x: 8.6, z: 0, w: 3, d: .6, say: 'Das Geschirr der Dienstboten. Kein Teller gleicht dem anderen.' }, { t: 'turmbauch', halb: 1, x: 14.2, z: 0, w: 2.3, d: 2.1, H: 4.6, sol: [[14.4, 0, 2.1, 1.2], [15.2, 1.2, 1.3, .8]], noShade: true, shadow: false, say: 'Wieder der Turm. Der Kalk hält nicht auf dem Stein.' },
@@ -85,7 +85,7 @@
       { t: 'klappeauf', x: 10.6, z: 3.6, w: 2.4, d: 1.7, low: true, shadow: false, noShade: true, keyZ: 3.75, show: hell, if: hell, sol: [[10.6, 3.6, 2.4, .5], [10.5, 3.6, .3, 1.7], [12.8, 3.6, .3, 1.7]], say: 'Die Falltür steht offen. Auf der Unterseite sind Kreuze, mit Kreide gezogen.' }, spr('muehlsteine', 8.8, 4.3, { w: 1.6, d: .4, show: hell, if: hell, say: 'Zwei Mühlsteine. Am Boden sind Schleifspuren, von hier bis zur Falltür und zurück.' }),
       { t: 'falltuer', x: 10.6, z: 3.6, w: 2.4, d: 1.7, low: true, shadow: false, solid: false, show: S => !hell(S), if: S => !hell(S), steps: S => S.time === 'nacht' ? satz('Zwei Mühlsteine liegen auf der Falltür. Der Teller daneben ist leer.') : satz('Auf der Falltür liegen zwei Mühlsteine. Jemand hat einen Teller mit Brot davorgestellt und eine Kerze dazu.') },
       spr('nachtteller', 11.4, 5.4, { v: 1, w: .8, d: .3, solid: false, show: abend, shadow: false }), spr('nachtteller', 11.4, 5.4, { v: 2, w: .8, d: .3, solid: false, show: S => S.time === 'nacht' || S.time === 'morgen', shadow: false }),
-      spr('barrel', 15.4, 7.2, { w: .7, d: .5 }), spr('sack', 14.5, 7.3, { w: .7, d: .5 }), spr('logBasket', .5, 1.6, { w: .8, d: .4 }), spr('hocker', 7.1, 4.6, { w: .7, d: .4 }),
+      spr('barrel', 15.4, 7.2, { w: .7, d: .5 }), spr('sack', 15.5, 6.3, { w: .7, d: .5 }), spr('logBasket', .5, 1.6, { w: .8, d: .4 }), spr('hocker', 7.1, 4.6, { w: .7, d: .4 }),
     ],
     npc: [{ id: 'koechin', x: 5.2, z: 3.1, dir: 0, if: tag, wander: [[5.2, 3.3], [3.2, 1.7], [5.2, 3.3], [9.4, 1.5]], slow: .6, gaze: 1.6 }],
     lights: [[12.1, .5, 5.8, 0xffb060, .4, 2.2, 'abend'], [5, 2, 4.6, 0xffb060, .4, 3.4, 'abend']],

@@ -49,7 +49,7 @@
   S.muehlsteine = () => sprite(44, 40, p => { ground(p, 23, 36, 18, 3); for (const [x, y] of [[28, 21], [16, 23]]) { p.pid++; p.ell(x + 3, y - 1, 12, 14, ST, { v: .3 }); p.pid++; p.ell(x, y, 12, 14, ST, { v: .66, rim: .14 }); for (let k = 0; k < 8; k++) p.line(x + Math.cos(k * .785) * 4, y + Math.sin(k * .785) * 5, x + Math.cos(k * .785 + .3) * 10, y + Math.sin(k * .785 + .3) * 12, ST[3]); p.ell(x, y, 2.6, 3, DK, { v: 0 }); } }, 22);
 
   /* ---------- Vorräte ---------- */
-  P.weinfass = o => { const r = 22; // Kreidezahlen wie an den Jagdbildern
+  P.weinfass = o => { const r = 22; // Kreidezahlen: die Jahre der Jagd
     return mk(o.w * T | 0, 58, (p, X, Y) => { const n = Math.round(o.w * T / 50); for (let k = 0; k < n; k++) { const cx = X + 25 + k * 50, cy = Y + 28; ground(p, cx, Y + 54, 24, 3.4); for (const s of [-1, 1]) { p.pid++; p.poly([[cx + s * 8, Y + 44], [cx + s * 22, Y + 40], [cx + s * 21, Y + 55], [cx + s * 7, Y + 55]], NU, { v: .5 }); } p.pid++; p.ell(cx, cy, r + 2, r + 2, EI, { v: .4 }); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y); if (d > r + .4) continue; const l = Math.floor((x + 40) / 7), v = d > r - 3 ? .74 - (x + y) * .008 : d > r - 5 ? .16 : .54 + (hash(l, k, 1050) - .5) * .2 - (mod(x + 40, 7) === 0 ? .26 : 0) + (fbm((x + k * 50) / 2, y / 12, 1051) - .5) * .24 - y * .004; p.set(cx + x, cy + y, p.rv(d > r - 3 ? IRON : EI, v, x, y)); }
       p.pid++; p.rect(cx - 17, cy - 3, 34, 6, (i, j) => p.rv(NU, .74 - (j - cy + 3) * .07, i, j)); p.rect(cx - 2, cy + 11, 4, 4, NU[6]); p.rect(cx - 1, cy + 15, 2, 3, NU[4]); text(p, ['1704', '1753', '1802'][k % 3], cx - 8, cy - 13, KREIDE); } }, 2, 0); };
   const GLAS = ['#8a3a34', '#a8782e', '#6a7a3a', '#5a3050', '#b8923e', '#7a4a2e'];

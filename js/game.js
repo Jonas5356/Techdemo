@@ -243,7 +243,25 @@
     if (x === 'me') { const dx = a.x - player.x, dz = a.z - player.z, d = Math.hypot(dx, dz) || 1; pts = [[player.x + dx / d * .8, player.z + dz / d * .8]]; }
     if (a === player && player.seat) standUp(true);
     if (a.sit && a !== player) pose(a, false);
+    pts = umweg(a, pts);
     if (a.zug !== undefined) a.hidden = false; a.path = pts; a.scripted = true; a.wspd = speed || 1.6; a.talking = false;
+  }
+  // Szenen geben nur Ziele vor. Steht ein Haus oder ein Möbel auf der geraden Linie, führt der Weg außen herum
+  function umweg(a, pts) {
+    const r = .24, zu = (x, z) => (room.wet && room.wet(x, z)) || room.solids.some(([p, q, w, h, c]) => (!c || cond(c)) && x + r > p && x - r < p + w && z + r > q && z - r < q + h), out = []; let x = a.x, z = a.z;
+    const quer = (x0, z0, x1, z1, rand) => { const d = Math.hypot(x1 - x0, z1 - z0); for (let q = rand; q < d - rand; q += .1) if (zu(x0 + (x1 - x0) * q / d, z0 + (z1 - z0) * q / d)) return true; return false; };
+    for (const [tx, tz] of pts) { const um = quer(x, z, tx, tz, .5) && suche(x, z, tx, tz, zu); if (um) { // unnötige Ecken weglassen
+        let i = 0, p = [x, z]; while (i < um.length - 1) { let k = um.length - 1; while (k > i && quer(p[0], p[1], um[k][0], um[k][1], 0)) k--; if (k === i) k = i + 1; p = um[k]; i = k; out.push(p); } if (!um.length || p !== um[um.length - 1]) out.push([tx, tz]); }
+      else out.push([tx, tz]); x = tx; z = tz; }
+    return out;
+  }
+  function suche(x0, z0, x1, z1, zu) { // A* auf einem Raster von einem Viertelfeld
+    const Q = .25, W = Math.ceil(room.d.W / Q), D = Math.ceil(room.d.D / Q), n = v => Math.round(v / Q), key = (i, j) => (j + 40) * (W + 80) + i + 40, von = new Map(), g = new Map(), offen = [[0, n(x0), n(z0)]], ei = n(x1), ej = n(z1), nahe = (i, j) => Math.hypot(i - ei, j - ej);
+    g.set(key(n(x0), n(z0)), 0); const frei = (i, j) => i > -20 && j > -20 && i < W + 20 && j < D + 20 && (!zu(i * Q, j * Q) || Math.hypot(i * Q - x0, j * Q - z0) < .5 || Math.hypot(i * Q - x1, j * Q - z1) < .5);
+    for (let runde = 0; offen.length && runde < 24000; runde++) { let b = 0; for (let k = 1; k < offen.length; k++) if (offen[k][0] < offen[b][0]) b = k; const [, i, j] = offen[b]; offen[b] = offen[offen.length - 1]; offen.pop();
+      if (i === ei && j === ej) { const w = [[x1, z1]]; let k = von.get(key(i, j)); while (k) { w.unshift([k[0] * Q, k[1] * Q]); k = von.get(key(k[0], k[1])); } return w; }
+      const c = g.get(key(i, j)); for (const [a, b2] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const I2 = i + a, J2 = j + b2; if (!frei(I2, J2) || (a && b2 && (!frei(I2, j) || !frei(i, J2)))) continue; const nc = c + (a && b2 ? 1.414 : 1), k = key(I2, J2); if (g.has(k) && g.get(k) <= nc + 1e-6) continue; g.set(k, nc); von.set(k, [i, j]); offen.push([nc + nahe(I2, J2), I2, J2]); } }
+    return null;
   }
   function walkTick(a, dt) {
     const [tx, tz] = a.path[0], dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
@@ -407,7 +425,7 @@
     if (it.view && !steps.some(q => q && q.view)) steps.push({ view: it.view });
     if (it.note) steps.push({ note: it.note });
     // Bemerkung des Begleiters, einmal je Gegenstand
-    if (it.comp && comp && it.comp[comp.id] && !(comp.id === 'ostrowski' && G.flag('gestanden'))) { const k = 'cc:' + G.S.room + ':' + it.rect.map(v => v.toFixed(1)).join(','); if (!G.S.flags[k]) { G.S.flags[k] = 1; steps.push(...it.comp[comp.id]); } }
+    if (it.comp && comp && it.comp[comp.id] && !(comp.id === 'ostrowski' && G.flag('gestanden'))) { const k = 'cc:' + G.S.room + ':' + it.rect.map(v => v.toFixed(1)).join(','); if (!G.S.flags[k]) { G.S.flags[k] = 1; const c = it.comp[comp.id]; steps.push(...(typeof c === 'function' ? c(G.S) : c)); } }
     if (steps.length) run(steps);
   }
 

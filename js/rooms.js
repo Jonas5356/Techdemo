@@ -70,7 +70,7 @@
       onEnter: [[I, 'Hinter Stryj wird die Strecke eingleisig. Der Zug fährt langsam, als wollte er nicht ankommen.'], [I, 'Im Abteil sitzt außer Ihnen nur ein Herr mit Vollbart. Er liest eine polnische Zeitung und sieht ab und zu über den Rand zu Ihnen herüber.']],
       triggers: [
         { id: 'w_start', if: '!w1', idle: 5, steps: [{ talk: WE }] },
-        { id: 'kontrolle', if: 'warnung', idle: 5, steps: S => KONTROLLE },
+        { id: 'kontrolle', if: S => G.flag('warnung') && !G.flag('fahrkarte'), idle: .5, steps: S => KONTROLLE } /* nur für alte Spielstände, sonst folgt die Kontrolle direkt auf das Gespräch */,
         { id: 'ankunft', if: 'fahrkarte', idle: 12, steps: S => ANKUNFT },
       ],
       doors: [{ wall: 's', at: 3, if: 'fahrkarte', no: [[I, 'Draußen im Gang ist nichts als Rauch und Rütteln. Bis Turzany ist es noch eine Weile.']], steps: S => [{ set: 'trig:ankunft' }, ...ANKUNFT] }],
@@ -255,7 +255,7 @@
   /* ---------- Gespräche ---------- */
   const G1 = { id: 'g1', ask: [
     ['Was soll in das Gutachten?', [[ME, 'Was brauchen Sie alles im Gutachten?'], [GR, 'Das Haus, die Felder, den Wald, das Vieh. Alles, was einen Preis hat. Am Ende möchte ich eine Zahl, die ich einem Käufer nennen kann.'],
-      [ME, 'Und die Leute im Dorf?'], [GR, 'Die gehören nicht zum Gut. Sie bekommen einen neuen Nachbarn, mehr ändert sich für sie nicht.']]],
+      [ME, 'Wie genau soll sie sein?'], [GR, 'So genau, dass ich mich nicht dafür schämen muss. Lassen Sie sich Zeit dafür.']]],
     ['Wer führt das Gut jetzt?', [[ME, 'Führt dort im Augenblick jemand die Geschäfte?'], [GR, 'Der Verwalter, ein gewisser Ostrowski. Er schreibt mir jede Woche.'], [ME, 'Und was schreibt er?'],
       [GR, 'Dass alles in bester Ordnung ist und ein Besuch nicht nötig. Die Briefe liegen drüben auf der Anrichte. Lesen Sie ein paar davon, dann verstehen Sie, warum ich jemanden hinschicke.'], { set: 'g_ostrowski' }]],
     ['Wäre das nicht Sache eines Notars?', [[ME, 'Wäre das nicht eher Sache eines Notars, Herr Graf? In Lemberg gibt es genug davon.'], [GR, 'Ein Notar zählt, was man ihm zeigt. Sie zählen, was da ist.'],
@@ -325,7 +325,8 @@
           ['Ich habe einen Auftrag.', [[ME, 'Ich danke Ihnen für den Rat. Aber ich habe einen Auftrag, und eine erfundene Zahl schreibe ich nicht.'], [WE, 'Nein, so sehen Sie auch nicht aus.'],
             [WE, 'Dann bleiben Sie wenigstens nicht länger, als Sie müssen.']], true],
         ] },
-        [I, 'Wechsler schlägt die Zeitung wieder auf. Er blättert lange nicht um.'],
+        [I, 'Wechsler schlägt die Zeitung wieder auf. Er kommt nicht zum Lesen, draußen im Gang ruft jemand etwas auf Polnisch.'],
+        ...KONTROLLE,
       ];
       return [[WE, 'Ja, Herr Hollerer?'], { id: 'w2', ask: [
         ['Um ein paar Wörter bitten', [[ME, 'Ich nehme Ihr Angebot doch an. Bringen Sie mir ein paar Wörter bei?'], ...LEKTION], false, S2 => !G.flag('sprache') && G.flag('fahrkarte')],

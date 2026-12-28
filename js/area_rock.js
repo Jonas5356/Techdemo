@@ -1,8 +1,8 @@
 'use strict';
-/* Die Klause: drei Felsstufen, ein Kreuzweg mit vierzehn Stationen, oben die Zelle des Einsiedlers. Noch ohne Handlung.
+/* Die Klause: drei Felsstufen, ein Kreuzweg mit vierzehn Stationen, oben die Zelle des Einsiedlers. Die Zelle ist bei Tag und am Abend offen.
    Nachts brennen auf dem Weg Kerzen, und es sind fünfzehn Stationen. */
 (() => {
-  const { spr, deko, rows, warten } = G.VAL, I = '', nacht = S => S.time === 'nacht', tag = S => S.time !== 'nacht', abend = S => S.time === 'abend', arbeit = S => tag(S) && !abend(S), { hash } = G.noise, L = (p, x) => G.kante(p, x);
+  const { spr, deko, rows, warten } = G.VAL, I = '', ME = 'me', OS = 'ostrowski', IO = 'ioann', nacht = S => S.time === 'nacht', tag = S => S.time !== 'nacht', abend = S => S.time === 'abend', arbeit = S => tag(S) && !abend(S), { hash } = G.noise, L = (p, x) => G.kante(p, x);
   // Kanten der Felswände; die Treppen liegen in den Lücken
   const A1 = [[-3, 8.8], [6, 9.4], [12, 9.9], [22, 9.6], [30, 9.3], [35, 9.8], [40, 9.5], [51, 10.4]];
   const T1 = [[-3, 21.8], [5, 22.6], [9, 23.2], [13, 23.2], [18, 24.2], [26, 23.4], [34, 22.4], [40, 23.4], [51, 22.6]], B1 = [[-3, 27], [6, 27.8], [13, 28], [20, 29.6], [28, 28.4], [36, 27.4], [43, 28.6], [51, 27.6]];
@@ -13,8 +13,8 @@
   const treppe = ([a, b], z, d, say) => ({ t: 'rockStairs', x: a, z, w: b - a, d, low: true, noGrass: true, shadow: false, solid: false, sol: [], ...(say ? { say } : {}) });
 
   const ST = [[27.6, 50.4], [31, 48.4], [37.4, 46.8], [37.6, 37.6], [31.6, 35.4], [26.2, 33], [20.8, 32], [16, 31.4], [13.6, 29.4], [13.8, 21.4], [17.2, 18.4], [21.8, 16.6], [26.8, 15], [31.2, 13.4], [34, 11.8]];
-  const TEXT = { 1: 'Die erste Station eines Kreuzwegs. Auf dem Bild geht eine rote Gestalt auf einen Berg zu.', 5: 'Die fünfte Station. Die Gestalt ist kleiner geworden. Im Berg ist eine Öffnung.', 10: 'Die zehnte Station. Die Öffnung nimmt schon den halben Berg ein.', 14: 'Die vierzehnte Station. Von der Gestalt ist kaum noch etwas übrig.', 15: 'Eine fünfzehnte Station. Das Bild zeigt nur noch die Öffnung. Das Holz ist frisch.' };
-  const stationen = ST.map(([x, z], k) => ({ t: 'kreuzbild', n: k + 1, x: x - .6, z: z - .2, w: 1.25, d: .3, sol: [[x - .25, z - .2, .5, .3, ...(k === 14 ? [nacht] : [])]], ...(k === 14 ? { show: nacht, if: nacht } : {}), ...(TEXT[k + 1] ? { say: TEXT[k + 1] } : {}) }));
+  const TEXT = { 1: 'Die erste Station eines Kreuzwegs. Einen Heiland sehen Sie darauf nicht.', 14: 'Die letzte Station.', 15: 'Das Holz ist frisch.' };
+  const stationen = ST.map(([x, z], k) => ({ t: 'kreuzbild', n: k + 1, x: x - .6, z: z - .2, w: 1.25, d: .3, sol: [[x - .25, z - .2, .5, .3, ...(k === 14 ? [nacht] : [])]], ...(k === 14 ? { show: nacht, if: nacht } : {}), steps: [{ view: 'kreuz' + (k + 1) }, ...(TEXT[k + 1] ? [[I, TEXT[k + 1]]] : [])] }));
 
   // Bewuchs: unten Fichten, in der Mitte Lärchen, oben nur noch Latschen und Steine
   const WEG = [[-1, 51.6], [8, 52.4], [18, 52], [26, 52.2], [31, 50], [35, 46], [35, 38], [31, 36.6], [24, 34.2], [16, 33], [11, 29.6], [11, 22], [15, 19.4], [22, 17.6], [30, 14.6], [36, 11.8]], OST = [[26, 52.2], [36, 52.6], [49, 51.4]];
@@ -36,13 +36,13 @@
       { ch: 'k', box: [5, 14.6, 6, 3.6], rag: 8 },
       { ch: 'w', pts: [[43.4, 12.2], [44.6, 13.6], [46.4, 14.6], [53, 15.6]], w: .8, back: [.44, .5] }],
     arrive: { lager: [1.4, 51.8, 2], felder: [46.6, 51.6, 3], any: [1.4, 51.8, 2] },
-    doors: [{ rect: [0, 50.3, .5, 3], map: true }, { rect: [47.5, 50, .5, 3], map: true }],
+    doors: [{ rect: [0, 50.3, .5, 3], map: true }, { rect: [47.5, 50, .5, 3], map: true }, { rect: [17.15, 10.3, 1, .4], to: 'zelle', spawn: [5, 5.4, 1], if: tag, no: [[I, 'Der Balken liegt vor der Tür. Er liegt außen.'], [I, 'Drinnen brennt eine Kerze. Jemand betet.']] }],
     obj: [
       wand(-5, 16, null, A1, 3, null, { flat: true, deep: true, alt: [[33, 6.4, 7.4, 3], [2, 7, 4, 2.4]] }), wand(21, 9.4, T1, B1, 5, TR1, { alt: [[25, 27, 4.6, 2.2]] }), wand(38, 8.4, T2, B2, 8, TR2, {}),
       treppe(TR1, 22.7, 5.6, 'Eine Treppe, in den Fels gehauen. Die Stufen sind in der Mitte ausgetreten.'), treppe(TR2, 38.4, 6),
       ...wuchs, ...stationen,
       // oben: Zelle, Zeichnung, Spalt, Quelle
-      { t: 'zelle', x: 13.6, z: 9.2, w: 6.6, d: 1.6, noShade: true, noGrass: true, steps: S => nacht(S) ? [[I, 'Die Zelle. Der Balken liegt vor der Tür. Er liegt außen.'], [I, 'Durch das Fenster fällt Kerzenlicht.']] : [[I, 'Eine Zelle, an den Fels gebaut. Das Dach stößt hinten an den Stein.'], [I, 'Am Türrahmen sitzen zwei eiserne Haken für einen Balken. Sie sitzen außen.']] },
+      { t: 'zelle', x: 13.6, z: 9.2, w: 6.6, d: 1.6, sol: [[13.6, 9.2, 3.5, 1.6], [18.2, 9.2, 2, 1.6], [17.1, 9.2, 1.1, .8]], noShade: true, noGrass: true, steps: S => nacht(S) ? [[I, 'Die Zelle. Der Balken liegt vor der Tür. Er liegt außen.'], [I, 'Durch das Fenster fällt Kerzenlicht.']] : [[I, 'Eine Zelle, an den Fels gebaut. Das Dach stößt hinten an den Stein.'], [I, 'Am Türrahmen sitzen zwei eiserne Haken für einen Balken. Sie sitzen außen.']] },
       spr('balken', 18.05, 10.84, { v: 1, y: .62, solid: false, show: nacht, noGrass: true, shadow: false }), spr('balken', 20.6, 10.9, { v: 2, solid: false, show: tag, noGrass: true, shadow: false }),
       { t: 'ringe', x: 23.4, z: 3.7, w: 7.6, d: 5.2, low: true, noGrass: true, shadow: false, solid: false, sol: [] }, spr('leiter', 30.6, 9.9, { x: 30, w: 1, d: .3, noGrass: true }), spr('kalk', 24.2, 10.4, { x: 23.8, w: .8, d: .3, noGrass: true, steps: S => [[I, 'Ein Eimer mit frischem Kalk. Ring um Ring ist auf den Fels gezeichnet, um einen runden Stein.'], [I, 'Unter den frischen Strichen liegen ältere. Auf den ältesten wachsen Flechten.']] }),
       { t: 'spalt', x: 35, z: 4, w: 2.8, d: 5.9, low: true, noGrass: true, shadow: false, sol: [[35, 9, 2.8, .9]], steps: S => [[I, 'Ein Spalt im Fels, bis auf Brusthöhe zugemauert. Der Dunst zieht hinein, nicht heraus.'], [I, 'Der Mörtel quillt aus den Fugen. Aufgetragen wurde er von der anderen Seite.']] },
@@ -62,4 +62,23 @@
     seats: [{ id: 'bank_klause', x: 29.4, z: 18.75, dir: 0, keyOff: .3, stand: [29.4, 19.4], standDir: 0, onSit: warten('Der Mann in der Kutte hat sich nicht umgedreht.', 'Der Mann in der Kutte steht jetzt vor dem Spalt, das Gesicht dicht am Stein.', 'Den ganzen Weg herauf brennen Kerzen. Sie haben niemanden gehen sehen.', 'Die Kerzen sind aus. Der Balken lehnt wieder an der Wand der Zelle.') }],
     npc: [{ id: 'ioann', key: 'i1', x: 27.4, z: 10.2, dir: 1, if: arbeit }, { id: 'ioann', key: 'i2', x: 36.4, z: 11, dir: 1, if: abend }],
   };
+
+  /* ---------- Die Zelle von innen ---------- */
+  G.ROOMS.zelle = G.HAUS.haus({
+    name: 'Zelle des Einsiedlers', valley: 'klause', W: 10, D: 6.5, H: 4.5, floor: 'dielen', paper: 'zellenwand', amb: 'fire', amb2: { hell: [140, 128, 132], abend: [104, 84, 92], nacht: [54, 48, 72] },
+    onEnter: [[I, 'Die Tür ist nicht abgesperrt. Drinnen riecht es nach Kalk und Rauch.']],
+    deco: [{ s: 'ikonenecke', at: 2.5, y: 3.1, steps: [[I, 'Zwei Ikonen unter einem bestickten Tuch. Das Tuch ist alt und sehr sauber.']] }],
+    doors: [{ wall: 's', at: 5, to: 'klause', spawn: [17.65, 11.4, 0] }],
+    obj: [
+      { t: 'pritsche', x: .4, z: .3, w: 1.1, d: 1.9, v: 1, say: 'Ein Strohsack und eine graue Militärdecke, so glatt gezogen, dass sich ein Feldwebel darüber freuen würde.' },
+      { t: 'striche', x: 3.9, z: 0, w: 3.4, d: .3, solid: false, shadow: false, noShade: true, steps: [[I, 'Die Rückwand ist der bloße Fels. Jemand hat Striche hineingekratzt, immer sieben nebeneinander.'], [I, 'Die obersten sind schon wieder dunkel geworden, die untersten sind neu.']], comp: { ioann: [[ME, 'Zählen Sie die Tage?'], [IO, 'Die Wochen. Seit ich wieder hier bin.']], ostrowski: [[OS, 'Er zählt. Das tun alle, die zu lange allein sind.']] } },
+      { t: 'lehmofen', x: 7.5, z: 0, w: 2.4, d: 1.2, H: 3, farbe: '#6a5a4c', decke: '#5a5a5a', noShade: true },
+      { t: 'table', x: 3.7, z: 2.5, w: 2.4, d: .9, wood: '#8a6844', steps: [[I, 'Auf dem Tisch steht nur eine Kerze. In der Lade liegt ein Blatt voller Zahlen, untereinander, mit Datum.'], [I, 'Neben jeder Zahl steht „Schritte“. Die Zahlen werden größer.']], comp: { ostrowski: [[OS, 'Lassen Sie das liegen, Herr Hollerer. Man geht nicht in fremde Papiere.']] } },
+      { t: 'stubenlicht', x: 5.2, z: 3.1, y: .95, keyZ: 3.45, shadow: false },
+      { t: 'trunk', x: .5, z: 4.6, w: 1.9, d: .8, steps: [[I, 'Eine Feldkiste mit eisernem Schloss. Auf dem Deckel steht mit Schablone: „Feldkaplan J. Bodnar, Inf.-Reg. Nr. 9“.'], [I, 'Sie ist nicht abgesperrt. Eine Stola, ein kleiner Kelch, zwei Medaillen in einem Taschentuch.']], comp: { ioann: [[ME, 'Wofür sind die Medaillen?'], [IO, 'Für Königgrätz. Ich habe dort drei Tage lang nur Hände gehalten.']], ostrowski: [[ME, 'Er war beim Heer.'], [OS, 'Das wusste ich nicht.'], [I, 'Es ist das erste Mal, dass Sie ihm das glauben.']] } },
+      spr('hocker', 6.9, 3.1, { w: .7, d: .4, sol: [[6.6, 2.95, .6, .3]] }), spr('kalk', 7.4, 4.9, { x: 7, w: .8, d: .3, say: 'Ein Eimer Kalk, frisch angerührt. Der Pinsel steht im Wasser.' }), spr('logBasket', 9.2, 2, { w: .8, d: .4 }), spr('sack', 9.2, 5.6, { w: .7, d: .5 }),
+    ],
+    seats: [{ id: 'zellenhocker', x: 6.9, z: 3.0, dir: 3, keyOff: .2, reach: .4, stand: [6.9, 3.9], standDir: 0, onSit: [[I, 'Der Hocker wackelt nicht. Von hier sieht man durch die offene Tür bis hinunter zu den Feldern.']] }],
+    lights: [[5, 1.6, 6.2, 0xe8dcc0, .9, 7, 'tag', 1], [5.2, 1.5, 3.4, 0xffb060, .7, 4, 'abend']],
+  });
 })();

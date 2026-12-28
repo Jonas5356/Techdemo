@@ -9,12 +9,12 @@
     T.ioann = S => { if (S.room === 'minen' && !mit(S)) return [[IO, 'Sie sind wieder da.'], [I, 'Er sagt es, als hätte er mitgezählt.'], { ask: [['Weitergehen, zu zweit', [{ do: s => { delete s.flags.io_wartet; } }, { companion: IO }], true], ['Ihn noch warten lassen', [], true]] }];
       if (S.companion === OS && F('gestanden') && F('io_tl')) return [{ face: [IO, 'me'] }, ...(F('io_os2') ? [] : [[OS, 'Grüß Gott.'], [IO, 'Er grüßt. Dann hat er geredet.'], { set: 'io_os2' }]), { talk: 'io_wahl' }];
       if (!mit(S)) return ioann(S); const g = G.gruppen(S, e => !e.f.ioann).length;
-      return [[IO, nth(S, 'io_g', ['Ja?', 'Wohin?', 'Ich gehe, so schnell ich kann.'])], { ask: [...(g ? [['Aus der Mitschrift vorlesen', [{ talk: 'io_lesen' }], true]] : []), ['Allein weitergehen', [[ME, 'Ich gehe von hier allein weiter.'], [IO, 'Dann gehe ich hinauf. Zählen Sie die Bilder am Weg nicht.'], { companion: null }], true], ['Weiter', [], true]] }]; }; }
+      return [[IO, nth(S, 'io_g', ['Ja?', 'Wohin?', 'Ich gehe, so schnell ich kann.'])], { ask: [...(g ? [['Aus der Mitschrift vorlesen', [{ talk: 'io_lesen' }], true]] : []), ['Allein weitergehen', [[ME, 'Ich gehe von hier allein weiter.'], [IO, 'Dann gehe ich wieder hinauf.'], { companion: null }], true], ['Weiter', [], true]] }]; }; }
 
   // Wo er nicht mitgeht. immer: Der Auslöser verbraucht sich nicht
   const heim = [{ face: [IO, 'me'] }, [IO, 'Ich muss hinauf, solange man den Weg noch sieht.'], { companion: null }, { pass: 5 }];
   G.UEBERALL = [
-    { id: 'io_schloss', immer: true, if: S => mit(S) && (S.room === 'schloss' || /^[sokd]_/.test(S.room)), steps: () => [{ face: [IO, 'me'] }, ...(F('io_schloss1') ? [[IO, 'Hier kehre ich um.']] : [[IO, 'Weiter gehe ich nicht.'], [ME, 'Es ist nur ein Haus.'], [IO, 'Ich habe darin auf die anderen gewartet. Dann sind wir losgegangen.'], { set: 'io_schloss1' }]), { companion: null }, { pass: 5 }] },
+    { id: 'io_schloss', immer: true, if: S => mit(S) && (S.room === 'schloss' || /^[sokd]_/.test(S.room)), steps: () => [{ face: [IO, 'me'] }, ...(F('io_schloss1') ? [[IO, 'Hier kehre ich um.']] : [[IO, 'Weiter gehe ich nicht.'], [ME, 'Es ist nur ein Haus.'], [IO, F('io_1851') ? 'Ich habe darin auf die anderen gewartet. Dann sind wir losgegangen.' : 'Ich war einmal darin, als junger Mann. Das genügt mir.'], { set: 'io_schloss1' }]), { companion: null }, { pass: 5 }] },
     { id: 'io_abend', immer: true, if: S => mit(S) && dunkel(S), steps: heim },
     { id: 'io_os', if: S => mit(S) && S.room === 'dorf' && !F('gestanden') && F('nacht1') && G.dbg.room.npcs.some(n => n.id === OS), idle: 0, zone: [36, 9, 12, 9], steps: [{ face: [OS, 'me'] }, [OS, 'Sie haben Gesellschaft, Herr Hollerer.'], [IO, 'Grüß Gott, Herr Verwalter.'], [I, 'Ostrowski grüßt nicht zurück.'], [OS, 'Er wird Ihnen vieles erzählen.'], [IO, 'Nein. Nur was sie sagen.']] },
   ];
@@ -29,13 +29,13 @@
   // Was er unterwegs dazu sagt
   const sagt = (raum, wo, wer) => { const o = RO[raum].obj.find(wo); if (!o) throw new Error('Kein Gegenstand für Ioann: ' + raum); o.comp = Object.assign({}, o.comp, { ioann: wer }); };
   sagt('dorf', o => o.s === 'sweep' || o.t === 'sweep', [[IO, 'Trinken Sie davon?'], [ME, 'Ja.'], [IO, 'Der Vorige hat Regenwasser getrunken.']]);
-  sagt('dorf', o => o.s === 'graves' || o.t === 'graves', [[ME, 'Stehen die vierzehn auch hier?'], [IO, 'Nein. Hier liegen die, die noch da sind.']]);
+  sagt('dorf', o => o.s === 'graves' || o.t === 'graves', () => F('io_1851') ? [[ME, 'Liegen die vierzehn auch hier?'], [IO, 'Nein. Hier liegen nur die anderen.']] : [[ME, 'Liegt hier jemand von Ihnen?'], [IO, 'Mein Vater. Der dritte von links.']]);
   sagt('oberdorf', o => o.s === 'tuecher', [[IO, 'Früher waren es Vögel. Auf jedem Tuch zwei.']]);
   sagt('felder', o => o.s === 'monolith' || o.t === 'monolith', [[IO, 'Um den ist schon mein Vater herumgefahren. Er hat ihn nie erwähnt, nur beim Mittagessen immer den Teller gedreht.']]);
   sagt('lager', o => o.s === 'oldFir' || o.t === 'oldFir', [[IO, 'Die war klein, als ich ging. Alle anderen waren schon so.']]);
   sagt('alm', o => o.s === 'trembita' || o.t === 'trembita', [[ME, 'Wozu ist das Horn verstopft?'], [IO, 'Damit niemand auf den Gedanken kommt.']]);
   sagt('talpforte', o => o.s === 'wayCross' || o.t === 'wayCross', [[IO, 'Er steht richtig. Er sieht dorthin, wo man hinwill.']]);
-  sagt('minen', o => o.t === 'bohrturm' || o.s === 'bohrturm', [[IO, 'Der war 1851 noch nicht da. Der Lärm auch nicht.'], [ME, 'Ich höre nichts.'], [IO, 'Ja. Seit Sie hier stehen.']]);
+  sagt('minen', o => o.t === 'bohrturm' || o.s === 'bohrturm', [[IO, 'Der Turm steht seit neun Jahren hier. Seither ist der Boden nicht mehr ruhig.'], [ME, 'Ich spüre nichts.'], [IO, 'Bleiben Sie eine Weile stehen.']]);
 
   // Ostrowski nimmt man nicht zusätzlich mit
   { const alt = T.ostrowski; T.ostrowski = S => mit(S) && RO[S.room].valley && !G.osSchaechte(S) ? [[OS, 'Sie haben ja schon jemanden, Herr Hollerer.'], [I, F('gestanden') ? 'Er sagt es ohne Spott.' : 'Er wartet, bis Ioann außer Hörweite ist. Ioann geht nicht außer Hörweite.']] : alt(S); }

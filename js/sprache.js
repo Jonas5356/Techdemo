@@ -39,7 +39,7 @@
   s('Це мій город, пане. Камінь стояв там.', 'Das ist mein Garten, Herr. Der Stein ist dort gestanden.', { ehrlich: 1 });
   s('Камінь стоїть, де стоїть.', 'Der Stein steht, wo er steht.', { ehrlich: 1 });
   s('Чотирнадцять. Завжди чотирнадцять.', 'Vierzehn. Immer vierzehn.', { dazu: [[I, 'Ioann nickt, bevor er mit dem Übersetzen fertig ist.']] });
-  s('Його звали Юрко. Йому було двадцять.', 'Er hat Jurko geheißen. Er war zwanzig.', { dazu: [[IO, 'Ja. Er ist neben mir gegangen.']] });
+  s('Його звали Юрко. Йому було двадцять.', 'Er hat Jurko geheißen. Er war zwanzig.', { dazu: () => [[IO, G.flag('io_1851') ? 'Ja. Er ist neben mir gegangen.' : 'Ja. Ich habe ihn gekannt. Er hat gut gesungen.']] });
   s('Купіть, пане. Добрий годинник. Не мій.', 'Kaufen Sie, Herr. Eine gute Uhr. Nicht meine.', { ehrlich: 1 });
   s('Удень двадцять п’ять. Уночі двадцять три.', 'Bei Tag fünfundzwanzig. In der Nacht dreiundzwanzig.');
   s('Рахуйте зі мною, пане.', 'Zählen Sie mit mir, Herr.');
