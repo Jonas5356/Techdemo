@@ -5,6 +5,8 @@
    Die Übersetzung erscheint nur, wenn der Übersetzer in der Szene ist. Sie muss nicht stimmen. */
 (() => {
   const N = 'n', I = '', ME = 'me', GR = 'graf', WE = 'wechsler', OS = 'ostrowski', SM = 'stationmaster', KO = 'conductor', BA = 'baeuerin', VA = 'vasyl';
+  // Unterlagen in der Kanzlei: erst sagt der Graf, worum es geht
+  const danach = st => S => G.flag('g_intro') ? typeof st === 'function' ? st(S) : st : [[GR, 'Gleich, Hollerer. Setzen Sie sich erst.']];
   const pl = (tr, by) => ({ lang: 'pl', tr, by }), uk = (tr, by) => ({ lang: 'uk', tr, by });
 
   G.START = { room: 'kanzlei', at: [5.6, 5.1, 1], time: 'vormittag', card: 'Wien, Anfang September 1900.\nPalais Wyszomirski in der Herrengasse.' };
@@ -27,7 +29,7 @@
       onEnter: [[I, 'Die Kanzlei riecht nach Zigarren und Bohnerwachs. Hinter dem Schreibtisch sitzt Graf Teodor Wyszomirski und liest einen Brief, zum dritten Mal, wie es scheint.'], [GR, 'Hollerer. Setzen Sie sich.'],
         { do: (S, api) => api.toast('Hinsetzen: vor den Stuhl stellen und E drücken. Jeder Schritt lässt Sie wieder aufstehen.') }],
       doors: [{ wall: 's', at: 5.6, to: 'zug', spawn: [.78, 2.05, 2], if: 'auftrag', no: [[GR, 'Hollerer. Wir sind noch nicht fertig.']], card: 'Zwei Tage später.\nLokalbahn Stryj – Turzany, zweite Klasse.', time: 'mittag' }],
-      win: [{ wall: N, at: 2.6, v: '#2e4a42', out: 'city', say: 'Unten in der Herrengasse klingelt eine Pferdetramway. Gegenüber putzt ein Dienstmädchen Fenster. Wien ist sehr weit weg von allem, was jetzt kommt.' }, { wall: N, at: 8.1, v: '#2e4a42', out: 'city', say: 'Ein Fiaker hält vor dem Ministerium. Auf dem Kutschbock schläft der Kutscher.' }],
+      win: [{ wall: N, at: 2.6, v: '#2e4a42', out: 'city', say: 'Unten in der Herrengasse klingelt eine Pferdetramway. Gegenüber putzt ein Dienstmädchen Fenster.' }, { wall: N, at: 8.1, v: '#2e4a42', out: 'city', say: 'Ein Fiaker hält vor dem Ministerium. Auf dem Kutschbock schläft der Kutscher.' }],
       deco: [
         { s: 'diploma', at: 4.08, y: 2.35, say: 'Eine Konzession der Statthalterei in Lemberg: Schurfrecht auf Erdöl und Erdwachs im Bezirk Drohobycz, ausgestellt auf Teodor Graf Wyszomirski.' },
         { s: 'sconce', at: 10.35, y: 2.6 },
@@ -40,22 +42,22 @@
         { t: 'credenza', x: 5.2, z: .1, w: 1.5, d: .5, say: 'Eine Anrichte mit Kristallkaraffen. Der Sliwowitz ist aus Drohobycz, der Cognac aus Frankreich. Der Graf trinkt den Sliwowitz.' },
         { t: 'sprite', s: 'decanters', x: 5.95, z: .18, y: .92 },
         { t: 'sprite', s: 'cigar', x: 5.5, z: .48, y: .9 },
-        { t: 'sprite', s: 'letters', x: 6.3, z: .5, y: .9, prio: .2, steps: [[I, 'Ein Bündel Briefe, mit Bindfaden verschnürt. Absender: F. Ostrowski, Verwalter, Hlyboke.'], [I, 'Sie lesen drei davon, Juni, Juli und August.'],
+        { t: 'sprite', s: 'letters', x: 6.3, z: .5, y: .9, prio: .2, steps: danach([[I, 'Ein Bündel Briefe, mit Bindfaden verschnürt. Absender: F. Ostrowski, Verwalter, Hlyboke.'], [I, 'Sie lesen drei davon, Juni, Juli und August.'],
           [I, '„Hochgeborener Herr Graf, auf dem Gut ist alles in bester Ordnung. Ein Besuch ist nicht nötig. In tiefster Ergebenheit, F. Ostrowski.“'],
           [I, 'Dreimal dieselben Worte, dieselben Zeilenumbrüche. Unten links dreimal derselbe Tintenfleck, wie ein kleiner Käfer.'],
           [I, 'Der erste ist auf den zehnten Juni datiert.'],
-          { set: 'briefe' }, { note: { id: 'briefe', sec: 'Anmerkungen', name: 'Briefe des Verwalters', note: 'Wöchentlich gleichlautend, mit demselben Tintenfleck. Der erste datiert vom 10. Juni. Der Erblasser starb im Juli.' } }] },
+          { set: 'briefe' }, { note: { id: 'briefe', sec: 'Anmerkungen', name: 'Briefe des Verwalters', note: 'Wöchentlich gleichlautend, mit demselben Tintenfleck. Der erste datiert vom 10. Juni. Der Erblasser starb im Juli.' } }]) },
         { t: 'clock', x: 9.15, z: .1, w: .6, d: .45, act: 'clock', say: 'Die Standuhr schlägt elf. Sie geht genau. Der Graf lässt sie jede Woche stellen.' },
         { t: 'armchair', x: 4.4, z: 3.75, w: 1, d: .5, back: 's', seat: { id: 'besucher', x: 4.9, z: 3.92, dir: 1, keyOff: 0, stand: [4.9, 4.75], standDir: 1, onSit: [{ talk: 'graf_sitz' }], onIf: '!auftrag' } },
         { t: 'armchair', x: 4.35, z: 1.45, w: 1, d: .5, tall: 27, c: '#2e5244' },
         { t: 'bureau', x: 3.4, z: 2.2, w: 2.8, d: 1 },
-        { t: 'sprite', s: 'photo', x: 3.8, z: 2.55, y: .82, view: 'onufry', steps: S => [[I, 'Eine Fotografie im Silberrahmen. Sie lag dem Testament bei.'], { view: 'onufry' },
-          [I, 'Auf der Rückseite steht mit Bleistift: „O. W., Hlyboke, 1899“. Darunter, in einer anderen Hand und mit frischerer Tinte: „noch immer“.']] },
-        { t: 'sprite', s: 'docs', x: 5.55, z: 2.6, y: .82, steps: [[I, 'Das Testament, auf Polnisch, mit einer beglaubigten Übersetzung ins Deutsche.'], [I, '„… vermache ich meinem Großneffen Teodor das Gut Hlyboke im Tal der Tycha mit allem, was dazugehört, und mit allem, was darunter liegt.“'], [I, 'Unter „darunter“ hat jemand zweimal mit Tinte unterstrichen. In der Übersetzung fehlt die Unterstreichung.'], { note: { id: 'testament', sec: 'Grundlagen', name: 'Testament des Onufry Wyszomirski', note: 'Erbe: Gut Hlyboke „mit allem, was dazugehört, und mit allem, was darunter liegt“. Im Original unterstrichen.' } }] },
+        { t: 'sprite', s: 'photo', x: 3.8, z: 2.55, y: .82, nah: 1, steps: danach([[I, 'Eine Fotografie im Silberrahmen. Sie lag dem Testament bei.'], { view: 'onufry' },
+          [I, 'Auf der Rückseite steht mit Bleistift: „O. W., Hlyboke, 1899“. Darunter, in einer anderen Hand und mit frischerer Tinte: „noch immer“.']]) },
+        { t: 'sprite', s: 'docs', x: 5.55, z: 2.6, y: .82, steps: danach([[I, 'Das Testament, auf Polnisch, mit einer beglaubigten Übersetzung ins Deutsche.'], [I, '„… vermache ich meinem Großneffen Teodor das Gut Hlyboke im Tal der Tycha mit allem, was dazugehört, und mit allem, was darunter liegt.“'], [I, 'Unter „darunter“ hat jemand zweimal mit Tinte unterstrichen. In der Übersetzung fehlt die Unterstreichung.'], { note: { id: 'testament', sec: 'Grundlagen', name: 'Testament des Onufry Wyszomirski', note: 'Erbe: Gut Hlyboke „mit allem, was dazugehört, und mit allem, was darunter liegt“. Im Original unterstrichen.' } }]) },
         { t: 'lamp', x: 6, z: 2.45, y: .82, shade: '#3e8a62', on: false },
         { t: 'table', x: 7.3, z: 3.7, w: 1.8, d: .9, wood: '#4a2a1c' },
-        { t: 'sprite', s: 'mapRoll', x: 8.2, z: 4.1, y: .78, view: 'kataster', steps: [[I, 'Die Katastralmappe der Gemeinde Hlyboke. Ein Kopist hat sie aus dem Lemberger Archiv geholt.'], { view: 'kataster' },
-          { note: NOTE.kataster }] },
+        { t: 'sprite', s: 'mapRoll', x: 8.2, z: 4.1, y: .78, nah: 1, steps: danach([[I, 'Die Katastralmappe der Gemeinde Hlyboke. Ein Kopist hat sie aus dem Lemberger Archiv geholt.'], { view: 'kataster' },
+          { note: NOTE.kataster }]) },
         { t: 'globe', x: 1.3, z: 3.9, w: .5, d: .4, act: 'globe', say: 'Ein Globus. Galizien ist ein hellrosa Fleck am Rand der Monarchie. Das Tal ist zu klein, um darauf zu sein.' },
         { t: 'sprite', s: 'files', v: 3, x: .35, z: 1.25, w: .8, d: .4 }, { t: 'sprite', s: 'files', v: 1, x: 1.25, z: 1.4, w: .8, d: .4 },
         { t: 'sprite', s: 'umbrellas', x: 10.1, z: 5.1, w: .5, d: .4 },
@@ -81,7 +83,7 @@
       obj: [
         { t: 'trainWindow', x: 1.4, z: 0, w: 3.2, d: .02, solid: false, say: 'Erst Hügel mit Bohrtürmen, dann nur noch Wald: Buchen, rostrot und gelb, Fichten dazwischen wie dunkle Nadeln. Dahinter die Berge, blau und sehr still.' },
         { t: 'trainMirror', x: 4.76, z: 0, w: 1.1, d: .02, solid: false, say: 'Ein Spiegel. Sie sehen müde aus. Nach der Nacht im Zug ist der Kragen nicht mehr weiß.' },
-        { t: 'foldTable', x: 2.3, z: 0, w: 1.4, d: .55, steps: [[I, 'Auf dem Klapptisch liegt die Zeitung des Herrn gegenüber.'], [I, 'Gazeta Narodowa. Nowe szyby naftowe pod Borysławiem.', pl('Neue Ölschächte bei Borysław. Steht da. Lauter gute Nachrichten für Ihren Herrn.', WE)]] },
+        { t: 'foldTable', x: 2.3, z: 0, w: 1.4, d: .55, steps: () => [[I, 'Auf dem Klapptisch liegt die Zeitung des Herrn gegenüber.'], [I, 'Gazeta Narodowa. Nowe szyby naftowe pod Borysławiem.', G.flag('wname') ? pl('Neue Ölschächte bei Borysław.', WE) : { lang: 'pl' }]] },
         { t: 'trainBench', side: 'w', x: 0, z: .6, w: 1.1, d: 2.8, seat: { id: 'bank', x: .78, z: 2.05, dir: 2, keyOff: 1.5, stand: [1.55, 2.05], standDir: 2 } },
         { t: 'trainBench', side: 'e', x: 4.9, z: .6, w: 1.1, d: 2.8 },
         { t: 'sprite', s: 'suitcase', x: .62, z: 1.2, y: .46, say: 'Ihr Koffer: Hemden, eine Messkette, ein Rechenschieber, das Notizbuch für das Gutachten. Und die Katastermappe in einer Lederrolle.' },
@@ -137,7 +139,7 @@
         { t: 'crow', x: 2.75, z: 4.03, n: 5, y: 6.93 }, { t: 'crow', x: 6.3, z: 4.03, n: 6, flip: 1, y: 6.93 },
         { t: 'crow', x: 19.4, z: 8.6, n: 3 },
         { t: 'sprite', s: 'wayCross', x: 22.6, z: 7.6, w: .5, d: .3, say: 'Ein Wegkreuz mit Blechdach. Davor stehen frische Astern. Daneben liegen, ordentlich aufgereiht, drei tote Krähen.',
-          comp: { ostrowski: [[OS, 'Ein Brauch der Bauern. Man legt dem Herrgott hin, was einem nicht gehört.'], [ME, 'Und was bedeutet das?'], [OS, 'Dass es einem nicht gehört.']] } },
+          comp: { ostrowski: [[OS, 'Ein Brauch der Bauern.'], [ME, 'Tote Krähen?'], [OS, 'Astern auch, Herr Hollerer.']] } },
         { t: 'sprite', s: 'deadCrows', x: 21.7, z: 7.75 },
         // Feldrand: Zaun und Kornmandln vor der Spielfläche
         { t: 'fence', x: -5, z: 9.1, w: 13, d: .05, solid: false }, { t: 'fence', x: 10.2, z: 9.1, w: 19, d: .05, solid: false },
@@ -210,8 +212,7 @@
     { learn: [['Слава Ісусу Христу', 'uk', 'gelobt sei Jesus Christus'], ['Слава навіки', 'uk', 'in Ewigkeit']] },
     [ME, 'Und wenn ich einen Polen vor mir habe?'], [WE, 'Dann sagen Sie „dzień dobry“, „dziękuję“ und „proszę“. Guten Tag, danke, bitte. Der Herr heißt „pan“, das ist fast dasselbe.'],
     { learn: [['dzień dobry', 'pl', 'guten Tag'], ['dziękuję', 'pl', 'danke'], ['proszę', 'pl', 'bitte'], ['pan', 'pl', 'Herr'], ['pana', 'pl', 'Herrn']] },
-    [ME, 'Das merke ich mir. Danke, Herr Wechsler.'],
-    [WE, 'Noch ein Rat, der ist mehr wert als alle Wörter. Wenn Ihnen jemand übersetzt, hören Sie auch auf das Original. Ist der Satz lang und die Übersetzung kurz, dann fehlt etwas.'], { set: 'sprache' }];
+    [ME, 'Das merke ich mir. Danke, Herr Wechsler.'], [WE, 'Schreiben Sie es sich lieber auf.'], { set: 'sprache' }];
 
   const KONTROLLE = [
     { set: 'kontrolle_on' }, { sync: true }, { sound: 'door' }, { walk: [KO, 3, 2.75], speed: 1.2 }, { face: [KO, 'me'] },
@@ -295,7 +296,7 @@
           [WE, 'Passen Sie auf sich auf, Herr Hollerer.'], { set: 'we_os' }];
         if (G.flag('ostrowski')) return [[WE, 'Gute Reise, Herr Hollerer.']];
         return [[WE, 'Ah, Herr Hollerer. Setzen Sie sich ruhig zu mir.'], { id: 'w_saal', ask: [
-          ['Nach dem alten Mann fragen', [[ME, 'Wissen Sie, auf wen der alte Mann dort wartet?'], [WE, 'Der Vorstand sagt, er kommt seit dem Frühjahr jeden Tag zum Zug. Fragen Sie ihn selbst, ich übersetze.']]],
+          ['Nach dem alten Mann fragen', [[ME, 'Wissen Sie, auf wen der alte Mann dort wartet?'], [WE, 'Der Vorstand sagt, er kommt seit dem Sommer jeden Tag zum Zug. Fragen Sie ihn selbst, ich übersetze.']]],
           ['Nach dem Frachtbuch fragen', [[ME, 'Im Frachtbuch steht kein einziger Stamm aus dem Tal der Tycha.'], [WE, 'Ein ganzes Tal voller Tannen, und seit neunundvierzig Jahren verkauft dort niemand auch nur einen Zaunpfahl. Mich wundert das jede Woche aufs Neue.']], false, 'frachtbuch'],
           ['Ihn in Ruhe lassen', [[WE, 'Bitte.']], true]] }];
       }
@@ -344,7 +345,7 @@
         { id: 'os1', ask: [
           ['Der Zug war pünktlich.', [[ME, 'Der Zug war pünktlich.'], [OS, 'Der Zug, ja.']], true],
           ['Sich entschuldigen', [[ME, 'Verzeihen Sie. Ich bin gekommen, so schnell es ging.'], [OS, 'Schon gut. Der Weg ins Tal ist lang, und es wird früh dunkel.']], true],
-          ['Nach seinen Briefen fragen', [[ME, 'Sie haben dem Grafen geschrieben, ein Besuch sei nicht nötig.'], [OS, 'Das ist er auch nicht.'], [OS, 'Aber der Herr Graf schickt, wen er will. Das ist sein Recht.'], [OS, 'Wie es mein Recht ist, mich zu wundern.']], true],
+          ['Nach seinen Briefen fragen', [[ME, 'Sie haben dem Grafen geschrieben, ein Besuch sei nicht nötig.'], [OS, 'Das ist er auch nicht.'], [OS, 'Aber der Herr Graf schickt, wen er will. Das ist sein Recht.'], [OS, 'Wie es mein Recht ist, mich zu wundern.']], true, () => G.flag('briefe') || G.flag('g_ostrowski')],
         ] },
         [OS, 'Ihr Gepäck.'], [I, 'Bevor Sie antworten können, nimmt er Ihren Koffer. Der junge Fuhrmann am Wagen will danach greifen.'],
         [OS, 'Не чіпай. Я сам.', { lang: 'uk' }], [I, 'Der junge Mann zieht die Hand zurück, als hätte er sich verbrannt.'],
@@ -386,10 +387,10 @@
           ['„Слава навіки“ antworten', [[ME, 'Слава навіки.', { lang: 'uk' }], [I, 'Er nickt langsam.']], true, S2 => !!S2.words['Слава навіки']],
           ['Nicken', [], true],
         ] },
-        ['dido', 'Мій син пішов у долину на заробітки, ще навесні. Не вернувся. Я щодня чекаю на потяг.', { lang: 'uk', trs: { ostrowski: 'Er sagt, er wartet auf den Zug.', wechsler: 'Sein Sohn ist im Frühjahr ins Tal gegangen, um Arbeit zu suchen. Er ist nicht zurückgekommen. Er wartet jeden Tag auf den Zug.' } }],
+        ['dido', 'Мій син пішов у долину на заробітки, ще влітку. Не вернувся. Я щодня чекаю на потяг.', { lang: 'uk', trs: { ostrowski: 'Er sagt, er wartet auf den Zug.', wechsler: 'Sein Sohn ist im Sommer ins Tal gegangen, um Arbeit zu suchen. Er ist nicht zurückgekommen. Er wartet jeden Tag auf den Zug.' } }],
         ...(both ? [
           [I, 'Von der anderen Bank räuspert sich Wechsler.'],
-          [WE, 'Verzeihen Sie, dass ich mich einmische. Er sagt, sein Sohn ist im Frühjahr ins Tal gegangen, zur Arbeit. Er ist nicht zurückgekommen.'],
+          [WE, 'Verzeihen Sie, dass ich mich einmische. Er sagt, sein Sohn ist im Sommer ins Tal gegangen, zur Arbeit. Er ist nicht zurückgekommen.'],
           [OS, 'Herr Wechsler versteht viel Ruthenisch. Für einen Holzhändler.'], [WE, 'Man lernt, was man braucht.'],
           [I, 'Ostrowski sieht auf die Wanduhr, dann zur Tür.'], { set: 'dido_both' }] : []),
         ['dido', 'Там, у Глибокому, люди не пропадають. Їх просто більше не видно.', { lang: 'uk', trs: { ostrowski: 'Er sagt, in Hlyboke gibt es Arbeit für jeden.', wechsler: 'In Hlyboke verschwindet niemand, sagt er. Man sieht die Leute nur nicht mehr.' } }],

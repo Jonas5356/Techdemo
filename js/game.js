@@ -567,7 +567,7 @@
     if (cand) {
       let p; if (cand.seat) p = G.screenOf(room, cand.seat.x, cand.seat.z, 30); else if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : cand.npc.sit ? 58 : 70); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }
       bubble.style.left = Math.round(p.x) + 'px'; bubble.style.top = Math.round(p.y) + 'px'; bubble.classList.add('on');
-      bubble.textContent = cand.seat ? '▾' : cand.npc ? (cand.npc.cat ? '♥' : '…') : cand.view ? '◉' : '!';
+      bubble.textContent = cand.seat ? '▾' : cand.npc ? (cand.npc.cat ? '♥' : '…') : cand.view || cand.nah ? '◉' : '!';
     } else bubble.classList.remove('on');
     fadeV += (fadeTo - fadeV) * Math.min(1, dt * 9); if (fadeCb && fadeV < .02) { const c = fadeCb; fadeCb = null; fadeV = 0; c(); }
     if (!room) return;

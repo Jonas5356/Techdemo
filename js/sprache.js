@@ -10,7 +10,7 @@
   s('Pociąg wraca jutro o szóstej rano. Jeżeli pan zmieni zdanie.', 'Der Zug fährt morgen um sechs Uhr früh zurück. Falls der Herr es sich anders überlegt.', pl);
   s('Dzień dobry. Pan do Hłybokiego? Pan Ostrowski czeka na pana od rana. Niech pan na siebie uważa.', 'Guten Tag. Der Herr will nach Hlyboke? Herr Ostrowski wartet seit der Früh auf Sie. Geben Sie auf sich acht.', pl);
   s('Ви до Глибокого, пане? Не їдьте туди. Там тепер не спить те, що мало б спати.', 'Nach Hlyboke, Herr? Fahren Sie nicht hin. Dort schläft jetzt nicht mehr, was schlafen sollte.');
-  s('Мій син пішов у долину на заробітки, ще навесні. Не вернувся. Я щодня чекаю на потяг.', 'Mein Sohn ist im Frühjahr ins Tal gegangen, um Arbeit zu suchen. Er ist nicht zurückgekommen. Ich warte jeden Tag auf den Zug.');
+  s('Мій син пішов у долину на заробітки, ще влітку. Не вернувся. Я щодня чекаю на потяг.', 'Mein Sohn ist im Sommer ins Tal gegangen, um Arbeit zu suchen. Er ist nicht zurückgekommen. Ich warte jeden Tag auf den Zug.');
   s('Там, у Глибокому, люди не пропадають. Їх просто більше не видно.', 'Dort in Hlyboke gehen die Leute nicht verloren. Man sieht sie nur nicht mehr.');
   s('НЕ БУДІТЬ.', 'Nicht wecken.', { von: 'Kundmachung am Bahnhof', dazu: [[IO, 'Das habe ich geschrieben. Im Juli. Es war weit zu gehen.']] });
   // Dorf
@@ -54,7 +54,7 @@
   s('Kopią. Nie ja.', 'Sie graben. Nicht ich.', HEFT); s('Dolina rośnie.', 'Das Tal wächst.', HEFT);
   s('Kto im pokazał drogę?', 'Wer hat ihnen den Weg gezeigt?', { ...HEFT, dazu: [[IO, 'Da fragt einer nicht nach einem Weg. Er fragt nach einem Mann.']] });
   s('Kto będzie mierzył po mnie?', 'Wer wird nach mir messen?', { ...HEFT, dazu: S => S.mess ? [[I, 'Ioann sieht auf die Messkette, die aus Ihrer Tasche hängt.']] : [] });
-  s('Nie mówić.', 'Nicht aussprechen.', { lang: 'pl', von: 'Am Rand des Wörterbuchs', dazu: [[I, 'Er streicht mit dem Daumen über seine eigenen Kalkfinger.'], [IO, 'Daran hat er sich gehalten. Bis zum Juli.']] });
+  s('Nie mówić.', 'Nicht aussprechen.', { lang: 'pl', von: 'Am Rand des Wörterbuchs', dazu: [[I, 'Er streicht mit dem Daumen über seine eigenen Kalkfinger.'], [IO, 'Daran hat er sich gehalten. Bis zum Juni.']] });
   G.SAETZE = Z; G.neuerSatz = s;
   G.satz = o => Z[o.replace(/^„|“$/g, '')];
 

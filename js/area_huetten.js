@@ -59,7 +59,7 @@
   const ost = S => nacht(S) || morgen(S), daheim = S => !ost(S);
   G.ROOMS.h_olena = haus({
     name: 'Olenas Haus', W: 12.5, floor: 'lehm_olena', paper: 'olenawand', ambNacht: 'dach',
-    win: [fenster(4.8)], deco: [{ s: 'topfbord', at: 7.2, y: 3.2 }, { s: 'ikonenecke', at: 11.2, y: 3.5 }], doors: [tuer(4.4, [27.5, 22.15, 0], OL, 'Beide Riegel sind vorgelegt. Olena schüttelt den Kopf und zeigt auf die Bank.')],
+    win: [fenster(4.8)], deco: [{ s: 'topfbord', at: 7.2, y: 3.2 }, { s: 'ikonenecke', at: 11.2, y: 3.5 }], doors: [tuer(4.4, [27.5, 22.15, 0], OL, 'Beide Riegel sind vorgelegt. Die Frau schüttelt den Kopf und zeigt auf die Bank.')],
     obj: [
       { t: 'lehmofen', x: .2, z: 0, w: 3.2, d: 1.5, H: 3.4, farbe: '#a8584a', decke: '#5a4048', noShade: true },
       { t: 'bettspur', prio: -.9, x: 5.2, z: 2.75, w: 7.1, d: 1.1, ...boden, keyZ: .01, say: 'Rillen im Lehm. Sie führen vom Pflock bis zur Ostwand.' },

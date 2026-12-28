@@ -26,7 +26,7 @@
   const glows = {}; const glowOf = col => glows[col] || (glows[col] = tint(glowC, col));
   const cache = {}; const C = (k, f) => cache[k] || (cache[k] = f());
 
-  const ip = o => ({ say: o.say, act: o.act, steps: o.steps, view: o.view, note: o.note, if: o.if ?? o.show, prio: o.prio, comp: o.comp });
+  const ip = o => ({ say: o.say, act: o.act, steps: o.steps, view: o.view, note: o.note, if: o.if ?? o.show, prio: o.prio, nah: o.nah, comp: o.comp });
   G.build = id => {
     const d = G.ROOMS[id], ext = !!d.ext, wallPx = ext ? 0 : Math.round((d.H || 3.2) * VH), FY = ext ? (d.top || 150) : wallPx, OX = ext ? (d.margin || SIDE) : SIDE;
     const W = d.W * T + OX * 2, H = FY + d.D * T + (ext ? (d.bottom || SOUTH) : SOUTH);

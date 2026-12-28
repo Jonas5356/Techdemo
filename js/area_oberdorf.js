@@ -45,7 +45,7 @@
       { ch: 'e', pts: WEG, w: 1.9 }, { ch: 'e', pts: [[2, 13], [9.4, 12.9], [18.2, 13], [30, 13], [41, 12.8]], w: 1.4 }, { ch: 'e', pts: [[3, 22.7], [10, 22.5], [22, 22.6], [31, 22.8], [42, 22.6]], w: 1.4 }, { ch: 'e', pts: [[6, 32.9], [14, 32.7], [22, 32.3], [33.4, 32.1], [37.4, 32.6]], w: 1.4 }],
     tracks: [WEG], arrive: { any: [22.4, 34.4, 1] }, solids: [[0, 0, 48, 5.4]],
     doors: [...TUER, { rect: [20.4, 35.5, 4.2, .5], map: true }],
-    onEnter: S => [[I, 'Über der Kirche stehen noch einmal zehn Häuser am Hang. Von unten hat man sie nicht gesehen.'], { note: { id: 'oberdorf', sec: 'Gebäude', name: 'Oberdorf', note: 'Zehn Höfe am Hang über der Kirche, einer davon verlassen. Gehören den Bauern, nicht dem Gut.' } }],
+    onEnter: S => [[I, 'Über der Kirche stehen noch einmal zehn Häuser am Hang. Von unten hat man sie nicht gesehen.'], { note: { id: 'oberdorf', sec: 'Gebäude', name: 'Oberdorf', note: 'Zehn Höfe am Hang über der Kirche, einer davon verlassen.' } }],
     obj, seats: [{ id: 'bank_oberdorf', x: 9.7, z: 32.5, dir: 0, keyOff: .25, stand: [9.7, 33.1], standDir: 0, onSit: warten('Unten im Dorf ist jemand über die Brücke gegangen. Sonst hat sich nichts gerührt.', 'Die Leute gehen den Weg hinunter zur Kirche. Zwei bleiben am Brunnen stehen.', 'Alle Türen sind zu. Aus einem Haus kommt ein Schaben.', 'Es ist hell. Die Leute gehen mit ihren Hacken den Weg hinunter.') }],
     lights: KERZEN.map(([x, z]) => [x, .25, z + .15, 0xffb050, .55, 2, 1]), npc: [],
   };

@@ -7,7 +7,7 @@
   Object.defineProperty(G.NAMES, HF, { enumerable: true, get: () => F('hafia_name') ? 'Hafia' : 'Alte Frau mit Schlüsseln' });
   s('Не стукай. Я чую.', 'Klopf nicht. Ich höre dich.'); s('Новий ще малий. Не руш його.', 'Der Neue ist noch klein. Rühr ihn nicht an.');
   s('Він тобі руки не подав.', 'Er hat dir die Hand nicht gegeben.'); s('Подав руку. Тепер спи.', 'Er hat die Hand gegeben. Schlaf jetzt.');
-  s('Я сорок дев’ять років замикаю.', 'Ich sperre seit neunundvierzig Jahren zu.', { dazu: [[I, 'Ioann rechnet nicht nach.'], [IO, 'Sie hat uns damals aufgesperrt.']] }); s('Теплий.', 'Warm.'); s('Гафія.', 'Hafia.');
+  s('Я сорок дев’ять років замикаю.', 'Ich sperre seit neunundvierzig Jahren zu.', { dazu: () => G.flag('io_1851') ? [[I, 'Ioann rechnet nicht nach.'], [IO, 'Sie hat uns damals aufgesperrt.']] : [[ME, 'Neunundvierzig Jahre?'], [IO, 'Sie wird es wissen.']] }); s('Теплий.', 'Warm.'); s('Гафія.', 'Hafia.');
 
   /* ---------- Schlafen: unruhige Nächte ---------- */
   const spaet = [{ if: S => !nacht(S), then: [{ pass: 'nacht' }] }], MORGEN = [{ do: () => G.sleep() }, { sync: true }, { pass: 1 }, [I, 'Es ist Morgen. Jemand hat frisches Wasser gebracht und den Stuhl an den Tisch zurückgestellt.']];
