@@ -103,11 +103,13 @@
           return p.rv(r, v, x, y, .6);
         }
         case 'dirt': {
-          const hz = horiz(ix, iz), wob = (fbm((hz ? x : y) / 30, 2, 17) - .5) * .12, f = (hz ? lz : lx) / T + wob, rut = (f > .22 && f < .34) || (f > .66 && f < .78), lip = (f > .34 && f < .38) || (f > .78 && f < .82), pud = fbm(x / 19, y / 5, 41);
-          if ((rut || (f > .15 && f < .85 && pud > .8)) && pud > .67) { const sky = R('#7c98ac', 7), e = pud - (rut ? .67 : .8); return p.rv(sky, e < .025 ? .16 : .5 + Math.sin(y * 1.9 + x * .12) * .12 + (hash(x >> 2, y, 9) < .08 ? .3 : 0) - (lz < 8 ? .1 : 0), x, y, .5); } // Pfützen in den Wagenspuren
+          const hz = horiz(ix, iz), wob = (fbm((hz ? x : y) / 30, 2, 17) - .5) * .12, f = (hz ? lz : lx) / T + wob, rut = (f > .22 && f < .34) || (f > .66 && f < .78), lip = (f > .34 && f < .38) || (f > .78 && f < .82), pud = fbm(x / 21, y / 9, 41);
+          const spur = Math.max(0, 1 - Math.abs(f - .28) / .13, 1 - Math.abs(f - .72) / .13) * .06 + (f > 0 && f < 1 ? 0 : -.2), nass = pud + spur - .765 + (hash(x, y, 13) - .5) * .02;
+          if (nass > 0) { const tief = Math.min(1, nass / .09); return p.rv(R('#86908e', 9), .3 + tief * .22 + (fbm(x / 26, y / 7, 43) - .5) * .5 + (hash(x >> 2, y, 9) < .05 ? .22 : 0), x, y, .9); } // Pfützen in den Wagenspuren
           let v = .5 + (n - .5) * .4 + (rut ? -.2 - (hash(x >> 2, y, 3) < .3 ? .07 : 0) : 0) + (lip ? .14 : 0) + ((f > .38 && f < .62) ? .05 + (hash(x >> 2, y >> 1, 12) < .06 ? -.24 : 0) : 0);
           if (h1 < .05) v += .22; if (h1 > .96) v -= .2;
-          if (fbm(x / 5, y / 5, 21) > .74) v -= .1; // Pfützenränder, Hufspuren
+          if (fbm(x / 5, y / 5, 21) > .74) v -= .1; // Hufspuren
+          if (nass > -.13) v -= .34 * (1 + nass / .13); // um eine Pfütze ist die Erde nass
           return p.rv(m.r, v, x, y, .5);
         }
         case 'slab': {
@@ -119,8 +121,9 @@
           return p.rv(m.r, v, x, y, .3);
         }
         case 'earth': { // festgetretener Lehm mit Steinchen, Strohhalmen und Trittspuren
-          const wet = fbm(x / 34, y / 17, 61); if (wet > .815) return p.rv(R('#7e8c90', 7), wet < .825 ? .14 : .42 + Math.sin(y * 1.7 + x * .1) * .1 + (hash(x >> 2, y, 9) < .06 ? .3 : 0), x, y, .5);
-          let v = .52 + (n - .5) * .42 + (fbm(x / 40, y / 28, 19) - .5) * .4 - (wet > .76 ? .15 : 0);
+          // Pfützen: runder Umriss, der Himmel darin matt, ringsum nasse Erde, die langsam trocknet
+          const wet = fbm(x / 34, y / 17, 61) + (hash(x, y, 13) - .5) * .008, nass = wet - .8; if (nass > 0) { const tief = Math.min(1, nass / .05); return p.rv(R('#87908e', 9), .26 + tief * .24 + (fbm(x / 24, y / 6, 43) - .5) * .5 + (hash(x >> 2, y, 9) < .04 ? .2 : 0), x, y, .9); }
+          let v = .52 + (n - .5) * .42 + (fbm(x / 40, y / 28, 19) - .5) * .4 - Math.max(0, Math.min(1, (wet - .7) / .1)) * .34;
           if (h1 < .035) v += .26; else if (h1 > .97) v -= .22; if (hash(x >> 1, y, 27) < .02) return p.rv(R('#c8a862', 6), .7, x, y); if (hash(x + 1, y + 1, 9) < .035) v -= .12;
           return p.rv(m.r, v, x, y, .55);
         }

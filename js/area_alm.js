@@ -16,7 +16,7 @@
     const rand = Math.max(0, 1 - Math.min(x + 2, 62 - x, z - 1) / 7), de = .05 + rand * .24; if (q > de + .1) continue; if (q < de * .6) wuchs.push(spr('latsche', x, z, { v: 1 + (k * 6 | 0), x: x - 1, w: 2, d: .5 })); else if (q < de) wuchs.push(spr('boulder', x, z, { v: 1 + (k * 8 | 0), x: x - .8, w: 1.6, d: .6 })); else wuchs.push(deko(q < de + .05 ? 'rock' : 'shrub', x, z, 1 + (k * 5 | 0))); }
 
   G.ROOMS.alm = {
-    name: 'Die Alm', valley: 'alm', W: 60, D: 33, ext: true, compose: true, leaves: 0, top: 150, margin: 60, bottom: 270, play: [-3, -8, 63, 60], amb: 'tal', blick: { z: [24.5, 29.4], dy: 132, nz: [9, 4.6], ndy: -84 },
+    name: 'Die Alm', valley: 'alm', W: 60, D: 33, ext: true, compose: true, leaves: 0, top: 150, margin: 60, bottom: 300, play: [-3, -8, 63, 60], amb: 'tal', blick: { z: [24.5, 29.4], dy: 158, nz: [9, 4.6], ndy: -84 },
     map: rows(33, 60, 'm'), mapPad: {},
     strokes: [{ ch: 'B', poly: [[0, 3], [9, 2.4], [12, 6], [7, 9.6], [-1, 9]], rag: 18 }, { ch: 'B', poly: [[3, 22], [10, 21.4], [13, 25], [8, 27.6], [1, 27]], rag: 18 }, { ch: 'B', poly: [[52, 20], [60, 18], [62, 24], [54, 25]], rag: 18 }, { ch: 'B', poly: [[17, 3], [23, 2.6], [22, 5.4], [16, 5.6]], rag: 16 }, { ch: 'B', poly: [[26, 25], [33, 26.4], [32, 28.4], [27, 28]], rag: 16 },
       { ch: 'i', poly: [[-4, 11], [1, 11.4], [3, 14], [-4, 14.8]], rag: 16 }, { ch: 'i', poly: [[55, 2], [63, 2], [63, 9], [58, 8]], rag: 18 },
@@ -26,7 +26,7 @@
     solids: Array.from({ length: 64 }, (_, k) => [k - 2, L(KANTE, k - 1.5) - .2, 1, 5]).concat([[-3, -2, 66, 3.1]]),
     obj: [
       { t: 'fernblick', x: -2.5, z: 0, w: 65, d: .9, h: 172, berg: 47.5, keyZ: -6, low: true, noGrass: true, shadow: false, sol: [], solid: false },
-      { t: 'talblick', x: -2.5, z: 29.5, w: 65, d: 14.75, keyZ: 26.2, low: true, noGrass: true, shadow: false, solid: false, sol: [], mitte: [574, 172], kante: KANTE, orte: [['dorf', 850, 116, 92], ['schloss', 1060, 122, 78], ['minen', 1030, 256, 66], ['klause', 96, 176, 74], ['lager', 210, 118, 52]] },
+      { t: 'talblick', x: -2.5, z: 29.5, w: 65, d: 16, eigen: true, keyZ: 26.2, low: true, noGrass: true, shadow: false, solid: false, sol: [], mitte: [574, 206], kante: KANTE, fuss: FUSS, orte: [['dorf', 856, 152, 92], ['schloss', 1070, 146, 78], ['minen', 1030, 288, 66], ['klause', 96, 206, 74], ['lager', 210, 152, 52]] },
       { t: 'cliff', x: -2.5, z: 26, w: 65, d: 8, seed: 14, top: KANTE, bot: FUSS, keyZ: 26.3, low: true, noGrass: true, shadow: false, solid: false, sol: [], alt: [[33, 31.6, 3.4, 1.6]] },
       ...wuchs, ...herde, ...nachts,
       { t: 'staja', x: 23.4, z: 9, w: 8.4, d: 2.2, door: 2.6, noGrass: true, noShade: true, castH: 60, steps: S => nacht(S) ? [[I, 'Die Tür ist zu. Durch die Ritzen fällt Feuerschein.'], [I, 'Drinnen spricht jemand leise vor sich hin, immer dieselben paar Worte.']] : [[I, 'Die Hütte der Hirten. Auf dem Dach liegen Steine gegen den Wind, der Rauch zieht durch den First ab.'], [I, 'Auf dem Brett an der Wand reifen Käselaibe.']], note: G.posten('alm') },

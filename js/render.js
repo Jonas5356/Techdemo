@@ -114,7 +114,7 @@
         const pr = G.PROP[o.t](o), fz = hasW ? o.z + o.d : cz, x = Math.round(sx(o.x) - pr.ox), y = Math.round(sy(fz) - (o.y || 0) * VH - pr.c.height + pr.oy);
         it = { key: o.keyZ ?? (o.t === 'house' ? -1 : fz), c: pr.c, x, y, pr };
         if (o.t === 'stairs' || o.t === 'herd') it.shadow = o.t === 'stairs';
-        if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y, q.s || 1]); it.over = (ctx, t) => { if (pr.fire && pr.fire.tags && G.late) return; for (const [px, py, sc] of pts) for (let k = 0; k < 9; k++) { const ph = (t * .09 + k / 9) % 1, r = (2 + ph * 7) * sc; ctx.fillStyle = `rgba(246,242,240,${.55 * sc * (1 - ph) * Math.min(1, ph * 6)})`; ctx.beginPath(); ctx.arc(Math.round(px + ph * 34 + Math.sin(t * .8 + k) * 2), Math.round(py - ph * 70 * (.5 + sc / 2)), r, 0, 6.3); ctx.fill(); } }; }
+        if (pr.smoke) { const pts = pr.smoke.map(q => [x + q.x, y + q.y, q.s || 1]); it.over = (ctx, t) => { if (pr.fire && pr.fire.tags && G.late) return; for (const [px, py, sc] of pts) G.rauch(ctx, t, px, py, sc); }; }
         if (pr.panes && pr.panes.length) { // Fenster, hinter denen abends Licht brennt
           const prev = it.over; it.over = (ctx, t) => { prev && prev(ctx, t); if (!G.dark) return; (G.late && !(o.t === 'hut' && G.dorfWach()) ? pr.panes.late || [] : pr.panes).forEach(([a, b, w, h], k) => { const f = .8 + Math.sin(t * 7 + k * .1 + x) * .06; ctx.fillStyle = `rgba(255,${176 + (k & 1) * 14},86,${f})`; ctx.fillRect(x + a, y + b, w, h); }); };
           for (let k = 0; k < pr.panes.length; k += 4) room.lights.push({ x: x + pr.panes[k][0] + 6, y: y + pr.panes[k][1] + 14, r: 58, col: 'rgba(255,176,90,', on: true, k: .75, flick: true, haus: o.t === 'hut', dusk: pr.panes.late && pr.panes.late[0] === pr.panes[k] ? 1 : 'abend' });
@@ -135,7 +135,7 @@
         if (pr.under) { it.under = (ctx, t) => pr.under(ctx, t, x, y); it.dyn = true; }
         if (pr.fire) room.lights.push({ x: x + pr.fire.x, y: y + pr.fire.y, r: 90, col: 'rgba(255,140,50,', on: true, k: 1.2, fire: true, tags: pr.fire.tags });
       }
-      Object.assign(it, { low: !!o.low, immer: !!o.immer, far: !!o.far, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, noShade: !!o.noShade, castH: o.castH, tag: o.tag, show: o.show });
+      Object.assign(it, { low: !!o.low, immer: !!o.immer, far: !!o.far, eigen: !!o.eigen, dyn: !!(o.drift || it.pr?.frames || it.under || o.tag || o.show !== undefined), noGrass: !!o.noGrass, noShade: !!o.noShade, castH: o.castH, tag: o.tag, show: o.show });
       room.items.push(it);
       if (o.say !== undefined || o.act || o.steps || o.view) room.inter.push(Object.assign(ip(o), { rect: hasW ? [o.x, o.z, o.w, o.d] : [o.x - .3, o.z - .3, .6, .6], item: it }));
     }
@@ -161,6 +161,12 @@
     abend: { fleck: 'rgba(255,130,70,.18)', karte: 'rgba(140,74,40,.55)', bahn: 'rgba(120,64,36,', strahl: 'rgba(255,150,90,', k: .17, ton: '#ffa060', hof: .3, staub: 1 },
     nacht: { fleck: 'rgba(80,110,190,.1)', karte: 'rgba(46,60,104,.6)', bahn: 'rgba(56,72,120,', strahl: 'rgba(120,150,230,', k: .07, ton: '#7c98e0', hof: .12, staub: 0 },
   };
+  // Rauchfahne: eine zusammenhängende Schwade, die sich mit der Höhe weitet, nach rechts zieht und im Raster ausdünnt.
+  // 24 Bilder als Schleife je Größe, jedes erst gezeichnet, wenn es gebraucht wird
+  const FAHNE = {}, RF = 24, fahne = (sc, n) => { const key = sc.toFixed(1), F = FAHNE[key] || (FAHNE[key] = []); if (F[n]) return F[n];
+    const H = Math.round(26 + 58 * sc), W = Math.round(26 + 44 * sc), sch = 44, z = n / RF, { fbm } = G.noise, TON = [[176, 172, 178], [206, 202, 202], [230, 226, 220], [246, 242, 234]];
+    return F[n] = G.pix(W, H, p => { for (let y = 0; y < H; y++) { const u = 1 - y / H, mitte = 8 + u * u * (W - 26) * .72 + Math.sin(u * 7 - z * 6.283) * (.5 + u * 2.6 * sc), br = 1.3 + sc * 1.9 + u * (4 + 8 * sc); for (let x = 0; x < W; x++) { const q = (x - mitte) / br; if (Math.abs(q) > 1.5) continue; const m = 5 + sc * 2, zug = (y + z * sch), a = fbm(x / m, zug / m, 71), b = fbm(x / m, (zug - sch) / m, 71), ru = a * (1 - z) + b * z, d = (1 - q * q) * .9 + (ru - .5) * (1.1 + u) - Math.pow(u, 3) * .95 - .04; if (d < .12) continue; const al = Math.floor(Math.min(1, d * 1.7) * (1 - u * .5) * 5 + G.bayer(x, y)) / 5; if (al <= 0) continue; const h = Math.max(0, Math.min(3, Math.floor(1.7 - q * 1.1 + (ru - .5) * 4 + G.bayer(x, y)))); p.set(x, y, TON[h], al * 215); } } }); };
+  G.rauch = (ctx, t, x, y, sc) => { const s1 = Math.max(.3, Math.round(sc * 10) / 10), c = fahne(s1, Math.floor(t * 7 + x * .37) % RF); ctx.globalAlpha = .45 + Math.min(.4, s1 * .4); ctx.drawImage(c, Math.round(x) - 8, Math.round(y) - c.height + 2); ctx.globalAlpha = 1; };
   let cam = { x: 0, y: 0 };
   const [sc, s] = G.cv(16, 16), [lc, l] = G.cv(16, 16), [bc, bx] = G.cv(16, 16);
   G.screenOf = (room, wx, wz, hpx = 0) => ({ x: (room.sx(wx) - cam.x) * G.view.scale + G.view.offX, y: (room.sy(wz) - hpx - cam.y) * G.view.scale + G.view.offY });

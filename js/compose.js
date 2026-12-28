@@ -107,8 +107,9 @@
       if (a <= 0) continue; const p = pi * 4, l = (D[p] + D[p + 1] + D[p + 2]) / 3;
       for (let c = 0; c < 3; c++) D[p + c] = (D[p + c] * .75 + l * .25) * (1 - a) + HZ[c] * a;
     }
-    // 6. gemeinsame Palette
-    G.palMap(D, W, H);
+    // 6. gemeinsame Palette; was weit weg liegt (eigen), behält seine Töne im Dunst
+    const fern = items.some(it => it.eigen) ? new Uint8ClampedArray(D) : null; G.palMap(D, W, H);
+    if (fern) for (let i = 0; i < W * H; i++) if (own[i] >= 0 && items[own[i]].eigen) for (let c = 0; c < 3; c++) D[i * 4 + c] = fern[i * 4 + c];
     b.putImageData(img, 0, 0);
     // 7. Ausschnitte für die Tiefensortierung; flache und hintere Objekte brauchen keinen
     const minZ = room.d.play ? room.d.play[1] + .2 : -1e9, keep = [];

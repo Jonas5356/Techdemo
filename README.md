@@ -62,7 +62,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/art_forest.js` | Holzfällerlager: Stümpfe, Stämme, Holzriese, Sägegrube, Meiler, die alte Tanne |
 | `js/art_klause.js` | Nahansichten der fünfzehn Tafeln am Kreuzweg, Felswand in der Zelle |
 | `js/art_rock.js` | Klause: Felswände, Felstreppen, Lärchen, Kreuzwegstationen, Zelle, Spalt, Quelle |
-| `js/art_alm.js` | Alm: Horizont mit dem Berg, das Tal von oben, Sennhütte, Pferch, See, Kessel |
+| `js/art_alm.js` | Alm: Horizont mit dem Berg und ziehenden Wolken (`G.wolke`), das Tal von oben mit den beleuchteten Furchen, Sennhütte, Pferch, See, Kessel |
 | `js/art_mine.js` | Schächte: Einbruch, Bohrturm, Handschächte, Stollen, Halden, Ölgrube; alles bewegt sich im selben Takt (`G.atem`) |
 | `js/art_manor.js` | Schloss innen: Wände, Böden, Prunktreppe, Turmwölbung, Staublaken, Bücherwände, Tafel, Küche, Fenster je Tageszeit (`G.ART.fenster`) |
 | `js/worldmap.js` | Talkarte: Orte, Wege mit Gehzeiten, Wegsuche und die gezeichnete Karte |
@@ -118,7 +118,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/area_alm.js` | Die Alm, mit Herde und Aussicht (`blick` verschiebt die Kamera an der Kante) |
 | `js/area_mine.js` | Die Schächte, menschenleer |
 | `js/views.js` | Nahansichten im Pixelstil: Fotografie des Onufry, Katastermappe von 1852 |
-| `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild. Dinge, die sich auf der Stelle bewegen (`G.PX.folge`: Schafe, Weiden, Wäsche, Ochsen), werfen ihren Schatten ebenfalls hier |
+| `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild. Dinge, die sich auf der Stelle bewegen (`G.PX.folge`: Schafe, Weiden, Wäsche, Ochsen), werfen ihren Schatten ebenfalls hier; was weit weg liegt (`eigen: true`), behält seine eigenen Töne |
 | `js/rooms.js` | Orte, Figuren und alle Texte des Prologs |
 | `js/render.js` | Raumaufbau, Tiefensortierung, Lichtkarte, Tageszeit, Laterne, Lichtstrahlen, Staub |
 | `js/game.js` | Steuerung, Kollision, Sitzen, Begleiter, Dialoge mit Übersetzung, gespielte Szenen und Auslöser, Notizbuch, Nahansicht, Spielschleife |
