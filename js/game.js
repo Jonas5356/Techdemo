@@ -64,7 +64,7 @@
   function enter(id, sp) {
     if (!rooms[id]) rooms[id] = G.build(id);
     room = rooms[id]; G.S.room = id; G.S.seen[id] = 1; G.messung = null; G.zaehler(''); G.betreten(G.S, id);
-    if (player.seat) standUp(true);
+    if (player.seat) standUp(true); if (player.sit) pose(player, false); // auch wer in einer Szene Platz genommen hat (Fuhrwerk), kommt stehend an
     player.x = sp[0]; player.z = sp[1]; player.dir = sp[2] ?? 0; player.moving = false; player.hidden = false; player.path = null; frame(player);
     room.idleT = 0; room.seats = room.seats || seatsOf(room.d);
     G.trainV = room.d.rock ? 1 : 0; G.trainPos = 0; G.trainBrake = false;

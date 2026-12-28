@@ -83,10 +83,10 @@
         const x = gx + s * k, y = ap + k * (wt - ap) / hw | 0; p.rect(x, y - 4, 1, 2, sl[s < 0 ? 6 : 3]); p.rect(x, y - 2, 1, 3 + (k % 4 < 2 ? 2 : 0), wd[s < 0 ? 4 : 3]); p.set(x, y - 2, wd[5]);
       }
       p.rect(gx - 1, ap - 13, 2, 11, wd[3]); p.ell(gx, ap - 13, 2, 2, wd, { spec: .5 }); // Giebelspieß
-      // Uhr: steht auf Viertel vor zwölf
+      // Uhr: zeigt drei, der Zug ist um zwei Uhr fünfzig angekommen
       const cy = fy - 14; p.ell(gx, cy, 11, 11, wd, { rim: .15 }); p.ell(gx, cy, 9.4, 9.4, brass, { v: .45 }); p.ell(gx, cy, 8.4, 8.4, R('#f2eedc', 5), { v: .86 });
       for (let k = 0; k < 12; k++) p.set(Math.round(gx - .5 + Math.cos(k * .5236) * 7), Math.round(cy - .5 + Math.sin(k * .5236) * 7), k % 3 ? [120, 104, 100] : [30, 24, 30]);
-      p.line(gx - 1, cy - 1, gx - 7, cy - 1, [26, 20, 28]); p.line(gx - 1, cy - 1, gx - 1, cy - 4, [26, 20, 28]); p.line(gx, cy - 1, gx, cy - 3, [26, 20, 28]); p.rect(gx - 1, cy - 1, 2, 2, [170, 60, 40]);
+      p.line(gx - 1, cy - 1, gx - 1, cy - 7, [26, 20, 28]); p.line(gx, cy - 1, gx + 4, cy - 1, [26, 20, 28]); p.line(gx, cy, gx + 3, cy, [26, 20, 28]); p.rect(gx - 1, cy - 1, 2, 2, [170, 60, 40]);
       for (let j = 0; j < 7; j++) p.set(gx - 3 + (j % 2), cy + 11 + j, [110, 70, 40], 130 - j * 14);
       // Tür mit Oberlicht, davor zwei ausgetretene Stufen
       const dx = gx - 13, dy = fy + 24, dh = fy + Hf - 12 - dy;
@@ -118,7 +118,7 @@
       p.rect(X - 1, base - 21, 52, 6, (i, j) => p.rv(rd, .56 - (j - base + 21) * .07, i, j)); p.rect(X - 1, base - 16, 52, 1, rd[0]);
       for (const cx of [9, 25, 41]) p.rect(X + cx - 4, base - 17, 9, 3, (i, j) => p.rv(bk, .6, i, j));
       p.rect(X, base - 44, 49, 23, (i, j) => p.rv(bk, .5 - (j - base + 44) * .008 + (j === base - 44 ? .3 : 0) + (i === X ? .2 : 0), i, j)); rivets(X + 2, base - 42, 16, 3, 0); rivets(X + 2, base - 24, 16, 3, 0);
-      p.rect(X + 4, base - 39, 41, 1, brass[4]); p.rect(X + 4, base - 28, 41, 1, brass[3]); p.rect(X + 4, base - 39, 1, 12, brass[3]); p.rect(X + 44, base - 39, 1, 12, brass[3]); text(p, 'k.k.St.B', X + 9, base - 36, [226, 196, 120]);
+      p.rect(X + 1, base - 39, 35, 1, brass[4]); p.rect(X + 1, base - 28, 35, 1, brass[3]); p.rect(X + 1, base - 39, 1, 12, brass[3]); p.rect(X + 35, base - 39, 1, 12, brass[3]); text(p, 'kkStB', X + 6, base - 36, [226, 196, 120]);
       for (let k = 0; k < 70; k++) { const u = g(), x = X + 3 + u * 43, y = base - 45 - Math.sin(u * Math.PI) * 9 * g(); p.ell(x, y, 2.2 + g() * 1.4, 1.6 + g(), R('#2a262e', 7), { spec: .9, rim: .1 }); }
       p.rect(X, base - 45, 49, 1, bk[7]);
       // Laufwerk: Treibräder, Laufrad, Kuppel- und Treibstange
@@ -154,9 +154,9 @@
       // Kalk, Rost und Ruß
       for (let k = 0; k < 34; k++) { const x = X + 82 + g() * 70, L = 2 + g() * 8; for (let j = 0; j < L; j++) p.set(x, base - 40 + j + g() * 4, g() < .6 ? [30, 24, 30] : [150, 120, 100], 60); }
     });
-    // Der Heizer sitzt oben auf den Kohlen
-    const hz = G.charSheet({ skin: '#c89a7a', hair: '#3a2a20', beard: 'mustache', coat: '#3e4656', vest: '#4a3a30', legs: '#2e2e36', hat: 'cap', hatColor: '#3a3438', shirt: '#b8b0a0' }, { sit: true }), cx = r.c.getContext('2d');
-    cx.drawImage(hz, 6 * G.FW, 0, G.FW, 48, 7, sm[0].y - 9, G.FW, 48); cx.fillStyle = '#b07a42'; cx.fillRect(30, sm[0].y + 34, 6, 3); cx.fillStyle = '#e8cfa0'; cx.fillRect(30, sm[0].y + 34, 6, 1);
+    // Der Heizer sitzt auf dem Rand des Tenders, die Beine hängen davor herunter
+    const hz = G.charSheet({ skin: '#c89a7a', hair: '#3a2a20', beard: 'mustache', coat: '#3e4656', vest: '#4a3a30', legs: '#8a7658', shoes: '#6a4630', hat: 'cap', hatColor: '#3a3438', shirt: '#b8b0a0' }, { sit: true }), cx = r.c.getContext('2d');
+    cx.drawImage(hz, 6 * G.FW, 0, G.FW, G.FH, 22, sm[0].y - 9, G.FW, G.FH); cx.fillStyle = '#b07a42'; cx.fillRect(45, sm[0].y + 34, 6, 3); cx.fillStyle = '#e8cfa0'; cx.fillRect(45, sm[0].y + 34, 6, 1);
     r.smoke = sm; return r;
   };
   P.coach = o => {
@@ -281,14 +281,14 @@
   /* ---------- Leiterwagen: Pferd nach Westen, Kopf und Schweif in Bewegung ---------- */
   S.wagon = () => {
     const wd = R('#8a6440', 9), hr = R('#7a4e32', 9), hd = R('#54341f', 7), mn = R('#2e2420', 6), le = R('#3a2a22', 6);
-    const make = (nod, tail, ear) => sprite(124, 64, p => {
+    const make = (nod, tail, ear, g8 = -1) => sprite(124, 64, p => { const rot = g8 < 0 ? 0 : g8 * .19635; // g8: Bild 0-7 im Schritt
       ground(p, 64, 60, 58, 4);
-      const wheel = (cx, cy, r) => { p.ell(cx, cy, r, r, R('#6a6058', 6), { rim: .2 }); p.ell(cx, cy, r - 1.2, r - 1.2, wd, { v: .52 }); p.ell(cx, cy, r - 2.8, r - 2.8, R('#241a22', 4), { v: .4 }); for (let k = 0; k < 12; k++) { const a = k * .5236; p.line(cx, cy, cx + Math.cos(a) * (r - 2.4), cy + Math.sin(a) * (r - 2.4), wd[Math.sin(a) < 0 ? 6 : 3]); } p.ell(cx, cy, 2.4, 2.4, wd, { spec: .6, rim: .1 }); };
+      const wheel = (cx, cy, r) => { p.ell(cx, cy, r, r, R('#6a6058', 6), { rim: .2 }); p.ell(cx, cy, r - 1.2, r - 1.2, wd, { v: .52 }); p.ell(cx, cy, r - 2.8, r - 2.8, R('#241a22', 4), { v: .4 }); for (let k = 0; k < 12; k++) { const a = k * .5236 - rot; p.line(cx, cy, cx + Math.cos(a) * (r - 2.4), cy + Math.sin(a) * (r - 2.4), wd[Math.sin(a) < 0 ? 6 : 3]); } p.ell(cx, cy, 2.4, 2.4, wd, { spec: .6, rim: .1 }); };
       // Pferd: Beine mit Fesseln und Hufen, Rumpf, Hals, Kopf
-      const leg = (x0, y0, x1, x2, c) => { p.cap(x0, y0, x1, 50, 2.8, 1.7, c); p.cap(x1, 50, x2, 57, 1.5, 1.6, c); p.ell(x2, 57, 2.2, 1.6, R('#e0d4c0', 5), { v: .55 }); p.rect(x2 - 2, 58, 4, 2, mn[1]); };
-      leg(24, 42, 26, 26, hd); leg(46, 42, 49, 47, hd);
+      const leg = (x0, y0, x1, x2, c, q = 0) => { let l = 0; if (g8 >= 0) { const a = (g8 / 8 + q) * Math.PI * 2, s = Math.cos(a) * 5; l = Math.max(0, Math.sin(a)) * 4; x1 = x0 + s * .5 - l * .5; x2 = x0 + s + l * .4; } p.cap(x0, y0, x1, 50 - l * .5, 2.8, 1.7, c); p.cap(x1, 50 - l * .5, x2, 57 - l, 1.5, 1.6, c); p.ell(x2, 57 - l, 2.2, 1.6, R('#e0d4c0', 5), { v: .55 }); p.rect(x2 - 2, 58 - l, 4, 2, mn[1]); };
+      leg(24, 42, 26, 26, hd, .75); leg(46, 42, 49, 47, hd, .5);
       const tx = 51 + tail * 2; p.cap(49, 34, 52, 42, 1.8, 2.2, mn); p.cap(52, 42, tx, 53, 2.2, 1.2, mn); p.line(51, 36, tx - 1, 50, mn[4]);
-      p.ell(33, 37, 17, 8.6, hr, { spec: .25 }); p.ell(44, 36, 8, 8.6, hr, { bias: .02 }); p.ell(22, 37, 7.6, 8.4, hr, { bias: .02 }); leg(19, 42, 17, 17, hr); leg(43, 42, 41, 42, hr);
+      p.ell(33, 37, 17, 8.6, hr, { spec: .25 }); p.ell(44, 36, 8, 8.6, hr, { bias: .02 }); p.ell(22, 37, 7.6, 8.4, hr, { bias: .02 }); leg(19, 42, 17, 17, hr, .25); leg(43, 42, 41, 42, hr, 0);
       const hy = 17 + nod, hx = 7 - nod * .2; p.cap(20, 34, 11, 19 + nod * .6, 6, 4, hr); p.cap(11, 18 + nod * .7, hx - 3, hy + 6, 3.8, 2.4, hr); p.ell(hx - 3.5, hy + 7, 2.6, 2.2, hd); p.set(hx - 5, hy + 6, [20, 14, 18]); p.set(hx + 1, hy + 1, [18, 12, 16]); p.set(hx + 1, hy, [236, 220, 200]); p.line(hx + 3, hy - 1, hx - 1, hy + 3, R('#e8dcc8', 4)[2]);
       p.poly([[11, 15 + nod * .7], [12 + ear, 9 + nod * .7], [14.5, 15 + nod * .7]], hr, { v: .6 }); p.poly([[13.5, 15 + nod * .7], [15.5 + ear, 10 + nod * .7], [16.5, 16 + nod * .7]], hd, { v: .5 });
       for (let k = 0; k < 11; k++) { const t = k / 10, x = 14 + t * 9, y = 14 + nod * (.7 - t * .6) + t * 15; p.line(x, y, x + 2 + Math.sin(k) * 1.4, y + 6, mn[k % 3 + 1]); } p.line(10, 14 + nod * .7, 9, 18 + nod, mn[3]);
@@ -303,7 +303,7 @@
       wheel(71, 49, 9.5); wheel(110, 48, 11);
     }, 64);
     const a = make(0, 0, 0), b = make(1, .6, 0), c = make(2.5, -.4, 0), e = make(0, 1.4, -1), f = make(0, -1.2, 0);
-    a.frames = [a, a, a, e, a, f, a, a, b, c, c, c, b, a, a, a, e, f, a, a, a, a]; a.idle = 2.6; return a;
+    a.frames = [a, a, a, e, a, f, a, a, b, c, c, c, b, a, a, a, e, f, a, a, a, a]; a.idle = 2.6; a.go = [0, 1, 2, 3, 4, 5, 6, 7].map(k => make(1 + Math.sin(k / 8 * Math.PI * 4) * 1.1, Math.sin(k / 8 * Math.PI * 2) * .8, 0, k)); a.schritt = 34; return a;
   };
 
   /* ---------- Wald ---------- */

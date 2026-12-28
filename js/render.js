@@ -63,6 +63,7 @@
         const c = w.s ? C('win' + w.s + w.v, () => G.ART.fenster[w.s](w.v)) : C('win' + w.v + (w.out || (w.y ? 's' : '')), () => G.ART.deco.window(w.v, w.out || (w.y ? 'sky' : 'garden'))), y = w.y || 1.75;
         const x = Math.round(sx(w.at) - c.width / 2), yy = Math.round(sy(0) - y * VH - c.height / 2); b.drawImage(c, x, yy);
         if (w.s) (room.fen = room.fen || []).push({ x, y: yy, ...Object.fromEntries(['abend', 'nacht'].map(z => [z, C('win' + w.s + w.v + z, () => G.palCanvas(G.ART.fenster[w.s](w.v, z)))])) });
+        else (room.fen = room.fen || []).push({ x, y: yy, nacht: C('win' + w.v + (w.out || (w.y ? 's' : '')) + 'nacht', () => { const [n, q] = G.cv(c.width, c.height); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = '#26305a'; q.fillRect(7, 5, c.width - 14, c.height - 14); return n; }) }); // einfache Fenster: nachts ist es draußen dunkel
         if (w.s === 'hof') (room.glows = room.glows || []).push((ctx, t) => { if (!G.late) return; const f = .8 + Math.sin(t * 7) * .12, X = x + 28, Y = yy + 49; ctx.globalAlpha = .5 * f; ctx.drawImage(glowOf('#ffb060'), X - 9, Y - 9, 18, 18); ctx.globalAlpha = 1; ctx.fillStyle = `rgba(255,206,120,${f})`; ctx.fillRect(X - 1, Y - 1, 2, 3); }); // jemand mit einer Laterne
         const gx0 = x + 7, gx1 = x + c.width - 7, gy0 = yy + 5, gy1 = yy + c.height - 9, fx = 1.4 * T, fz = (y * VH + c.height / 2) * .9;
         room.shafts.push({ poly: [[gx0, gy0], [gx1, gy0], [gx1 + fx, gy1 + fz], [gx0 + fx, gy1 + fz]], src: [(gx0 + gx1) / 2, gy0], dst: [(gx0 + gx1) / 2 + fx, gy1 + fz], patch: [[gx0 + fx - 2, sy(0) + fz * .55], [gx1 + fx + 2, sy(0) + fz * .55], [gx1 + fx + 10, sy(0) + fz * 1.05], [gx0 + fx + 8, sy(0) + fz * 1.05]], win: [gx0, gy0, gx1 - gx0, gy1 - gy0] });
@@ -97,7 +98,7 @@
       const hasW = o.w !== undefined;
       const rects = o.sol || (hasW && o.solid !== false ? [[o.x, o.z, o.w, o.d]] : []); room.solids.push(...rects);
     }
-    const animate = (it, pr) => { const n = pr.frames.length; it.spin = 0; it.fi = 0; room.upd.push((t, dt) => { let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); };
+    const animate = (it, pr) => { const n = pr.frames.length; it.spin = 0; it.fi = 0; room.upd.push((t, dt) => { if (pr.go && it.mv && it.mv.t < it.mv.secs) { it.c = pr.go[Math.floor(Math.hypot(it.x - it.mv.bx, it.y - it.mv.by) / pr.schritt * pr.go.length) % pr.go.length].c; return; } let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); };
     for (const o of d.obj) {
       if (o.t === 'rug') continue;
       const hasW = o.w !== undefined, cx = hasW ? o.x + o.w / 2 : o.x, cz = hasW ? o.z + o.d / 2 : o.z;

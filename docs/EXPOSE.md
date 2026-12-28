@@ -194,7 +194,7 @@ Ostrowski übersetzt jeden von ihnen falsch. Wer allein kommt, bekommt das Anlie
 - Kurzes Erkunden der Kanzlei, dann die Abreise.
 
 **Anreise**
-- **Im Zug** hinter Stryj teilt Hollerer das Abteil mit Salomon Wechsler. Man kommt ins Gespräch, und Hollerer erzählt, wohin er fährt. Wechsler wird still und rät ihm dringend davon ab, ins Tal der Tycha zu fahren: „Schätzen Sie es aus Wien. Schreiben Sie irgendeine Zahl.“ Genauer wird er nicht. Er erwähnt nur, dass seine Familie dort einmal die Schenke hatte. Beim Aussteigen in Turzany gibt er Hollerer seine Karte: „Falls Sie es sich anders überlegen.“
+- **Im Zug** hinter Stryj teilt Hollerer das Abteil mit Salomon Wechsler. Man kommt ins Gespräch, und Hollerer erzählt, wohin er fährt. Wechsler wird still und rät ihm dringend davon ab, ins Tal der Tycha zu fahren: „Schätzen Sie es aus Wien. Schreiben Sie irgendeine Zahl.“ Genauer wird er nicht. Er erwähnt nur, dass seine Familie dort einmal die Schenke hatte. Beim Aussteigen in Turzany erinnert er ihn noch einmal an den Zug zurück.
 - **Am Bahnhof Turzany** wartet Feliks Ostrowski mit einem Leiterwagen, den der schweigsame Vasyl lenkt. Er gibt nicht die Hand. Er sagt, man hätte schreiben sollen, und dass er bereits festgelegt hat, welche Räume Hollerer sehen kann. Hollerers Koffer lädt er selbst auf, damit Vasyl ihn nicht anfassen muss. Gleich ist spürbar: Man ist nicht willkommen.
 - **Die Fahrt ins Tal:** Die Telegrafenmasten hören auf, dann kommt die Talpforte mit dem Wegkreuz. Ab hier gibt es keine Vögel mehr. Bauern auf den Feldern halten inne, nehmen die Mützen ab und verbeugen sich tief. Hollerer fragt, was das soll, und Ostrowski übersetzt nichts.
 

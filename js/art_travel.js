@@ -115,12 +115,11 @@
         p.set(1, 1, [150, 150, 150]); p.set(20, 1, [150, 150, 150]);
       });
     },
-    wallClock() { // runde Wanduhr, steht auf Viertel vor zwölf, Zeiger mit rotem Faden
+    wallClock(v) { // runde Wanduhr: am Tag der Ankunft drei Uhr, in der Nacht der Abreise zehn
       const w = 24, h = 24; return G.pix(w, h, p => {
         p.ell(12, 12, 11.5, 11.5, R('#54382a', 7), { spec: .5, rim: .15 }); p.ell(12, 12, 9.4, 9.4, brass, { v: .5 }); p.ell(12, 12, 8.6, 8.6, R('#f2ead4', 5), { v: .85 });
         for (let k = 0; k < 12; k++) p.set(Math.round(11.5 + Math.cos(k / 12 * 6.283) * 7), Math.round(11.5 + Math.sin(k / 12 * 6.283) * 7), k % 3 ? [130, 112, 104] : [40, 32, 40]);
-        const ink = [30, 24, 32]; p.line(11, 12, 5, 12, ink); p.line(11, 12, 11, 8, ink); p.line(12, 12, 12, 9, ink);
-        const rd = [204, 44, 44]; p.line(6, 12, 11, 8, rd); p.set(6, 11, rd); p.set(6, 13, rd); p.set(10, 8, rd); p.set(12, 8, rd); p.line(6, 13, 7, 17, rd); p.rect(11, 12, 2, 2, brass[5]);
+        const ink = [30, 24, 32]; if (v === 'spaet') { p.line(11, 12, 11, 5, ink); p.line(11, 12, 8, 10, ink); p.line(11, 13, 8, 11, ink); } else { p.line(11, 12, 11, 5, ink); p.line(12, 12, 16, 12, ink); p.line(12, 13, 15, 13, ink); } p.rect(11, 12, 2, 2, brass[5]);
       });
     },
   });
@@ -301,7 +300,9 @@
   G.reflect = (ctx, mx, my) => { const { room, actors } = G.scene || {}; if (!room) return;
     for (const a of actors.slice().sort((p, q) => q.z - p.z)) { if (a.cat || a.z > 3.2) continue; const d = room.sx(a.x) - mx, dx = Math.round(d * .2 + Math.sign(d) * Math.max(0, Math.abs(d) - 18) * 1.3), row = [1, 0, 2, 3][a.dir], y = my - 14 + Math.round(Math.max(0, a.z - .9) * 7); if (Math.abs(dx) < 30) ctx.drawImage(a.sheet, a.sx, row * G.FH, G.FW, G.FH, mx + dx - 20, y, G.FW, G.FH); }
   };
-  // Spiegel im Mahagonirahmen; hinter dem Hut zieht der Wald vorbei, auf der falschen Seite
+  // Spiegel im Mahagonirahmen. Er hängt neben dem Fenster und zeigt, was ihm gegenüberliegt: die Wand zum Gang und die Schiebetür
+  let GANG; const gang = () => GANG || (GANG = G.pix(21, 32, p => { const wd = R('#6a4030', 8), tp = R('#8a6a4a', 7), gl = R('#8a9698', 6);
+    p.rect(0, 0, 21, 32, (i, j) => i < 8 ? (i > 6 ? wd[1] : i < 5 && j > 4 && j < 20 ? p.rv(gl, .62 - j * .012 + (i - j + 14 === 0 || i - j + 13 === 0 ? .2 : 0), i, j) : p.rv(wd, i === 5 || j === 4 ? .75 : .46, i, j)) : j < 17 ? p.rv(tp, .5 + ((i * 2 + j) % 7 === 0 ? .14 : 0) - (i - 8) * .008, i, j) : j === 17 ? wd[6] : p.rv(wd, .42 + (i % 5 === 0 ? -.16 : 0), i, j)); }));
   P.trainMirror = o => {
     const w = 26, h = 36, fr = R('#7a4430', 8), si = R('#2e2430', 7); const r = mk(w, h, (p, X, Y) => {
       const inn = (i, j) => { const u = i - X - w / 2 + .5, v = j - Y; return Math.abs(u) < 9.5 && v < h - 5 && (v > 12 || Math.hypot(u, v - 13) < 9.6); }, out = (i, j) => { const u = i - X - w / 2 + .5, v = j - Y; return v > 13 || Math.hypot(u, v - 13) < 13; };
@@ -309,7 +310,7 @@
       p.rect(X + 3, Y + 24, 20, 8, (i, j) => inn(i, j) ? p.rv(R('#5e2a2c', 6), .4 + ((i + j) % 6 === 0 ? .15 : 0), i, j) : null); // Lehne gegenüber
       for (let k = 0; k < 9; k++) if (inn(X + 5 + k, Y + 16 - k)) { p.set(X + 5 + k, Y + 16 - k, [255, 255, 255], 70); p.set(X + 6 + k, Y + 16 - k, [255, 255, 255], 50); }
     }, 2);
-    r.oy = 2 - Math.round(.98 * VH); r.under = (ctx, t0, x, y) => { ctx.save(); ctx.beginPath(); ctx.arc(x + 15, y + 15, 9.5, Math.PI, 0); ctx.rect(x + 6, y + 15, 19, 20); ctx.clip(); G.landscape(ctx, x + 5, y + 4, 20, 26, (G.trainPos ?? t0) + 40, -1); G.reflect(ctx, x + 15, y + 17); ctx.fillStyle = 'rgba(60,40,70,.22)'; ctx.fillRect(x + 5, y + 4, 21, 32); ctx.restore(); }; return r;
+    r.oy = 2 - Math.round(.98 * VH); r.under = (ctx, t0, x, y) => { ctx.save(); ctx.beginPath(); ctx.arc(x + 15, y + 15, 9.5, Math.PI, 0); ctx.rect(x + 6, y + 15, 19, 20); ctx.clip(); ctx.drawImage(gang(), x + 5, y + 4); G.reflect(ctx, x + 15, y + 17); ctx.fillStyle = 'rgba(60,40,70,.22)'; ctx.fillRect(x + 5, y + 4, 21, 32); ctx.restore(); }; return r;
   };
   S.suitcase = () => sprite(26, 20, p => { const le = R('#7a4a2a', 8); blk(p, 1, 4, 24, 5, 10, le); p.rect(1, 11, 24, 1, le[2]); for (const x of [6, 19]) p.rect(x, 4, 2, 15, R('#4a2a18', 5)[2]); p.rect(11, 1, 4, 4, brass[4]); p.rect(12, 2, 2, 1, [40, 30, 20]); p.rect(2, 13, 6, 3, R('#ece2c8', 4)[3]); }, 13);
   S.hat = () => sprite(16, 10, p => { const h = R('#1a1618', 6); p.ell(8, 7, 7, 2, h, { v: .6 }); p.ell(8, 4.5, 4.4, 3.4, h, { spec: .8, clip: (x, y) => y < 7 }); });

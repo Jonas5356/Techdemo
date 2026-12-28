@@ -15,7 +15,6 @@
     oel: { id: 'oel', sec: 'Anmerkungen', name: 'Mögliche Ölvorkommen', note: 'Laut Lemberger Geologen könnten ölführende Schichten unter dem Tal liegen. Vertraulich, auch gegenüber dem Verwalter.' },
     kataster: { id: 'kataster', sec: 'Grundlagen', name: 'Katastralmappe von 1852', note: 'Gemeinde Hlyboke, Kreis Stryj. Gutshof, Dorf, Kirche, Schenke, alte Schächte am Osthang. Das obere Tal ist „nicht aufgenommen“.' },
     holz: { id: 'holz_tycha', sec: 'Anmerkungen', name: 'Holz aus dem Tal', note: 'Laut einem Holzhändler aus Drohobycz kauft niemand Holz aus dem Tal der Tycha. Gründe nennt er nicht.' },
-    karte: { id: 'karte_wechsler', sec: 'Anmerkungen', name: 'Visitenkarte von S. Wechsler', note: 'Holzhandel, Drohobycz, Ringplatz 9. „Falls Sie es sich anders überlegen.“' },
   };
 
   // Telegrafendrähte am Bahnhof: Mastköpfe [Kachel-x, Bildzeile], dazu das Drahtstück, auf dem eine Krähe sitzt
@@ -81,7 +80,7 @@
       ],
       obj: [
         { t: 'trainWindow', x: 1.4, z: 0, w: 3.2, d: .02, solid: false, say: 'Erst Hügel mit Bohrtürmen, dann nur noch Wald: Buchen, rostrot und gelb, Fichten dazwischen wie dunkle Nadeln. Dahinter die Berge, blau und sehr still.' },
-        { t: 'trainMirror', x: 4.76, z: 0, w: 1.1, d: .02, solid: false, say: 'Ein Spiegel. Sie sehen müde aus. Hinter Ihnen im Spiegel zieht der Wald vorbei, auf der falschen Seite.' },
+        { t: 'trainMirror', x: 4.76, z: 0, w: 1.1, d: .02, solid: false, say: 'Ein Spiegel. Sie sehen müde aus. Nach der Nacht im Zug ist der Kragen nicht mehr weiß.' },
         { t: 'foldTable', x: 2.3, z: 0, w: 1.4, d: .55, steps: [[I, 'Auf dem Klapptisch liegt die Zeitung des Herrn gegenüber.'], [I, 'Gazeta Narodowa. Nowe szyby naftowe pod Borysławiem.', pl('Neue Ölschächte bei Borysław. Steht da. Lauter gute Nachrichten für Ihren Herrn.', WE)]] },
         { t: 'trainBench', side: 'w', x: 0, z: .6, w: 1.1, d: 2.8, seat: { id: 'bank', x: .78, z: 2.05, dir: 2, keyOff: 1.5, stand: [1.55, 2.05], standDir: 2 } },
         { t: 'trainBench', side: 'e', x: 4.9, z: .6, w: 1.1, d: 2.8 },
@@ -107,15 +106,15 @@
       mapPad: { n: 't', s: 'o' }, rails: [[-6, 30, .12]], solids: [[0, 0, 24, 1.05]],
       onEnter: [[I, 'Turzany. Ein Bahnsteig, ein Gebäude, ein Wasserkran. Dahinter fängt der Wald an und hört nicht mehr auf.'],
         { face: [WE, 'me'] }, { face: ['me', WE] },
-        [WE, 'Also dann, Herr Hollerer. Ich warte drinnen auf mein Fuhrwerk. Der Tee ist schlecht, aber heiß.'],
-        [WE, 'Ihr Verwalter steht übrigens dort unten auf dem Vorplatz. Der im grünen Rock. Er hat schon zweimal auf die Bahnhofsuhr gesehen.'], [WE, 'Die Uhr steht.'],
+        [WE, 'Der Herr im grünen Rock dort unten wird Ihr Verwalter sein. Er hat schon zweimal auf die Uhr gesehen.'],
+        [WE, 'Ich warte drinnen auf mein Fuhrwerk. Kommen Sie ruhig nach, wenn Sie noch Zeit haben. Der Tee ist schlecht, aber heiß.'],
         { set: 'wechsler_drinnen' }, { walk: [WE, [[12.6, 2.9], [10.3, 2.9], [10.3, 4.55], [5, 4.55], [5, 4.15]]], speed: 2 },
         { sound: 'door' }, { sync: true }, [I, 'Wechsler trägt seinen Koffer selbst ins Stationsgebäude. Die Tür fällt hinter ihm zu.']],
       triggers: [{ id: 'os_meet', if: '!ostrowski', zone: [0, 4.2, 24, 5], idle: 35, steps: [{ walk: [OS, 'me'], speed: 1.4 }, { face: [OS, 'me'] }, { face: ['me', OS] }, { talk: OS }] }],
       doors: [{ rect: [4.4, 3.9, 1.2, .55], to: 'wartesaal', spawn: [5, 4.3, 1] }],
       obj: [
-        { t: 'station', noGrass: true, x: 1, z: 1.2, w: 8, d: 2.8, door: 4, win: [1.1, 2.5, 5.5, 6.9], bell: true, name: 'TURZANY', castH: 90, say: 'Das Stationsgebäude, kaisergelb, mit Ziegellisenen. Der Putz ist fleckig. Die Uhr am Giebel steht auf Viertel vor zwölf, und niemand scheint es zu stören.',
-          comp: { ostrowski: [[OS, 'Die Uhr steht seit dem Frühjahr. Der Vorstand sagt, man braucht sie nicht. Es kommt ohnehin nur ein Zug am Tag.']] } },
+        { t: 'station', noGrass: true, x: 1, z: 1.2, w: 8, d: 2.8, door: 4, win: [1.1, 2.5, 5.5, 6.9], bell: true, name: 'TURZANY', castH: 90, say: 'Das Stationsgebäude, kaisergelb, mit Ziegellisenen. Der Putz ist fleckig. Die Uhr am Giebel zeigt drei.',
+          comp: { ostrowski: [[OS, 'Drei Uhr, Herr Hollerer. Um sechs sollten wir am Wegkreuz sein.']] } },
         { t: 'coach', noGrass: true, x: 9.5, z: 0, w: 6, d: 1, open: 4, c: '#3a5a46', say: 'Der Personenwagen zweiter Klasse. Der Zug fährt erst morgen früh zurück.' },
         { t: 'loco', noGrass: true, x: 15.75, z: 0, w: 7, d: 1, say: 'Die Lokomotive atmet Dampf. Der Heizer sitzt auf dem Tender, isst Brot mit Speck und sieht zum Wald hinüber, als würde er etwas zählen.' },
         { t: 'sprite', s: 'waterCrane', x: 23.1, z: 1.7, w: .5, d: .4, say: 'Ein Wasserkran für die Lokomotiven. Aus dem Rohr tropft es braun.' },
@@ -129,7 +128,7 @@
           comp: { ostrowski: [[OS, 'Holz aus Smorze. Zu nass geschlagen, das reißt Ihnen im ersten Winter.'], [ME, 'Und das Holz aus der Tycha?'], [OS, 'Das verkaufen wir nicht. Der alte Herr wollte es so.'], [ME, 'Der alte Herr ist tot.'], [OS, 'Ja.']] } },
         { t: 'sprite', s: 'wagon', x: 3.1, z: 6.3, w: 5.2, d: .85, noGrass: true, tag: 'wagen', steps: S => !G.flag('ostrowski')
           ? [[I, 'Ein Leiterwagen mit einem braunen Pferd. Auf der Bank liegt eine Decke. Der junge Mann daneben wartet auf jemanden, aber offenbar nicht auf Sie.']]
-          : [[I, 'Ostrowski verstaut Ihren Koffer unter der Bank, so tief, dass Sie nicht mehr herankommen.'], [OS, 'Steigen Sie auf, Herr Hollerer. Wir haben drei Stunden, und die letzte davon im Dunkeln.'],
+          : [[I, 'Ostrowski verstaut Ihren Koffer unter der Bank, so tief, dass Sie nicht mehr herankommen.'], [OS, 'Steigen Sie auf, Herr Hollerer. Es sind drei Stunden bis ins Tal, und ich möchte vor der Dunkelheit im Dorf sein.'],
             { ask: [['Aufsteigen', ABFAHRT, true], ['Noch einen Moment', [[OS, 'Wie Sie wünschen. Das Licht wartet nicht.']], true]] }] },
         { t: 'sprite', s: 'telegraph', v: 134, x: .45, z: 1.35, say: 'Die Telegrafenleitung führt nach Westen, zurück nach Stryj. Ins Tal führt keine.' },
         ...[-4.6, 9.3, 18, 27].map(x => ({ t: 'sprite', s: 'telegraph', v: 96, x, z: -.32, solid: false })),
@@ -168,11 +167,11 @@
       win: [{ wall: N, at: 4.5, v: '#5a4a36', out: 'garden', say: 'Hinter dem Fenster die Gleise, die Lokomotive und der Wald. Der Wald steht sehr nah an den Schienen, als hätte man ihn nur gerade eben zurückgeschoben.' }],
       deco: [
         { s: 'kaiser', at: 6.06, y: 2.15, say: 'Seine Majestät Kaiser Franz Joseph in Galauniform. Das Bild ist so ausgeblichen, dass nur noch der Backenbart und die Orden zu erkennen sind.' },
-        { s: 'fahrplan', at: 7.58, y: 2.1, say: 'Der Fahrplan. Ein Zug am Tag nach Stryj, ab sechs Uhr früh. Ein Zug am Tag aus Stryj, an vier Uhr fünfzig nachmittags. Darunter ein rotes Blatt: „Weiterfahrt ins Tychatal: keine“.' },
+        { s: 'fahrplan', at: 7.58, y: 2.1, say: 'Der Fahrplan. Ein Zug am Tag nach Stryj, ab sechs Uhr früh. Ein Zug am Tag aus Stryj, an zwei Uhr fünfzig nachmittags. Darunter ein rotes Blatt: „Weiterfahrt ins Tychatal: keine“.' },
         { s: 'notice', at: 3.1, y: 1.95, steps: [[I, 'Eine Kundmachung der Bezirkshauptmannschaft Stryj, deutsch und polnisch.'], [I, '„Das Betreten der aufgelassenen Grubenbaue im Gemeindegebiet Hlyboke ist bei Strafe verboten.“'],
           [I, 'Wstęp do opuszczonych wyrobisk w gminie Hłyboke surowo wzbroniony.', { lang: 'pl' }], [I, 'Darunter hat jemand mit Kohle etwas dazugeschrieben, auf Ruthenisch, schief und sehr groß.'],
           [I, 'НЕ БУДІТЬ.', { lang: 'uk', trs: { ostrowski: 'Nicht betreten. Dasselbe wie oben, für die Bauern.', wechsler: 'Nicht wecken.' } }], { set: 'kundmachung' }] },
-        { s: 'wallClock', at: .75, y: 2.45, say: 'Auch die Wanduhr steht auf Viertel vor zwölf. Jemand hat die Zeiger mit einem roten Faden aneinandergebunden.' },
+        { s: 'wallClock', at: .75, y: 2.45, nacht: 'spaet', steps: S => [[I, S.time === 'nacht' ? 'Die Wanduhr zeigt zehn. Bis sechs Uhr früh ist es noch lang.' : 'Die Wanduhr zeigt drei, genau wie die Uhr am Giebel.']] },
       ],
       obj: [
         { t: 'counter', x: .2, z: .1, w: 2.4, d: .7, say: 'Der Fahrkartenschalter. Hinter dem Gitter liegt ein Stempel, und daneben ein Teller mit einem halben Apfel, schon braun.' },
@@ -181,7 +180,7 @@
           [I, 'Sie blättern zurück. Holz aus dem Tal der Tycha: kein einziger Eintrag. Nicht dieses Jahr, nicht im letzten. Vorn ist das alte Fuhrbuch des Marktes eingebunden, es reicht zurück bis 1851.'],
           { set: 'frachtbuch' }, { note: { id: 'frachtbuch', sec: 'Anmerkungen', name: 'Frachtbuch Turzany', note: 'Seit 1851 kein Holz aus dem Tal der Tycha verladen. Regelmäßig Salz, Petroleum und auffallend viele Kerzen für Hlyboke.' } }],
           comp: { ostrowski: [[OS, 'Der alte Herr hat den Wald geschont. Er war ein sentimentaler Mensch.'], [ME, 'Seit 1851?'], [OS, 'Er war sehr lange sentimental.'], [ME, 'Und die Kerzen?'], [OS, 'Das Haus ist groß, Herr Hollerer. Und die Nächte sind lang.']] } },
-        { t: 'sprite', s: 'morse', x: 1.9, z: .4, y: 1.05, prio: .1, say: 'Ein Morseapparat. Der Papierstreifen ist leer bis auf ein Wort, das jemand mit Bleistift darübergeschrieben hat: „angekommen“. Es ist datiert, auf heute, Viertel vor zwölf.' },
+        { t: 'sprite', s: 'morse', x: 1.9, z: .4, y: 1.05, prio: .1, say: 'Ein Morseapparat. Der Papierstreifen ist leer bis auf ein Wort, das jemand mit Bleistift darübergeschrieben hat: „angekommen“. Daneben stehen das heutige Datum und eine Uhrzeit: neun Uhr früh.' },
         { t: 'sprite', s: 'logBasket', x: 7.35, z: .8, w: .8, d: .4 },
         { t: 'sprite', s: 'spittoon', x: 5.75, z: 2.35 }, { t: 'sprite', s: 'teaStool', x: 2.62, z: 2.35, w: .5, d: .3 },
         { t: 'sprite', s: 'stove', x: 8.2, z: .75, w: .7, d: .5, shadow: false, say: 'Ein gusseiserner Ofen, gut eingeheizt. Daneben ein Korb mit Fichtenscheiten. Auf jedes Scheit hat jemand ein kleines Kreuz geritzt.' },
@@ -204,15 +203,15 @@
   };
 
   /* ---------- Gespielte Abläufe ---------- */
-  const LEKTION = [[WE, 'Auf dem Land sprechen die Bauern ruthenisch, die Herren polnisch, die Beamten deutsch, und alle verstehen einander schlecht.'],
-    [WE, 'Guten Tag heißt bei den Ruthenen „добрий день“. Danke: „дякую“. Und man wird Sie „пане“ nennen, Herr. Öfter, als Ihnen lieb ist.'],
+  const LEKTION = [[WE, 'Gern. Fangen wir mit dem Ruthenischen an, das werden Sie am ehesten brauchen. Guten Tag heißt „добрий день“, danke heißt „дякую“. Und wenn jemand „пане“ sagt, Herr, dann sind Sie gemeint.'],
     { learn: [['добрий день', 'uk', 'guten Tag'], ['дякую', 'uk', 'danke'], ['пане', 'uk', 'Herr (Anrede)'], ['пан', 'uk', 'Herr']] },
-    [ME, 'Добрий день, пане.', { lang: 'uk' }], [WE, 'Sehr gut. Mit Wiener Akzent, aber gut.'],
-    [WE, 'Die Bauern grüßen mit „Слава Ісусу Христу“, gelobt sei Jesus Christus. Man antwortet „Слава навіки“, in Ewigkeit. Wer nicht antwortet, ist entweder ein Fremder oder ein Heide.'],
+    [ME, 'Добрий день, пане.', { lang: 'uk' }], [WE, 'Sehr gut! Man hört Wien noch ein wenig durch, aber das macht nichts.'],
+    [WE, 'Die Bauern grüßen allerdings anders. Sie sagen „Слава Ісусу Христу“, gelobt sei Jesus Christus, und darauf antwortet man „Слава навіки“, in Ewigkeit. Das hören sie gern, gerade von einem Fremden.'],
     { learn: [['Слава Ісусу Христу', 'uk', 'gelobt sei Jesus Christus'], ['Слава навіки', 'uk', 'in Ewigkeit']] },
-    [WE, 'Und für die Polen: „dzień dobry“, „dziękuję“, „proszę“. Guten Tag, danke, bitte. Ein Herr ist „pan“.'],
+    [ME, 'Und wenn ich einen Polen vor mir habe?'], [WE, 'Dann sagen Sie „dzień dobry“, „dziękuję“ und „proszę“. Guten Tag, danke, bitte. Der Herr heißt „pan“, das ist fast dasselbe.'],
     { learn: [['dzień dobry', 'pl', 'guten Tag'], ['dziękuję', 'pl', 'danke'], ['proszę', 'pl', 'bitte'], ['pan', 'pl', 'Herr'], ['pana', 'pl', 'Herrn']] },
-    [WE, 'Noch etwas, und das ist wichtiger als jedes Wort. Wenn Ihnen jemand übersetzt, achten Sie darauf, wie lang die Antwort ist und wie kurz die Übersetzung.'], { set: 'sprache' }];
+    [ME, 'Das merke ich mir. Danke, Herr Wechsler.'],
+    [WE, 'Noch ein Rat, der ist mehr wert als alle Wörter. Wenn Ihnen jemand übersetzt, hören Sie auch auf das Original. Ist der Satz lang und die Übersetzung kurz, dann fehlt etwas.'], { set: 'sprache' }];
 
   const KONTROLLE = [
     { set: 'kontrolle_on' }, { sync: true }, { sound: 'door' }, { walk: [KO, 3, 2.75], speed: 1.2 }, { face: [KO, 'me'] },
@@ -221,10 +220,10 @@
     { face: [KO, 'me'] }, [KO, 'Turzany za pół godziny. Stacja końcowa. Dalej pociąg nie jedzie.', pl('Turzany in einer halben Stunde. Endstation. Weiter fährt der Zug nicht.', WE)],
     [KO, 'Dalej nikt nie jedzie.', pl('… Weiter fährt niemand.', WE)], [I, 'Er tippt an die Mütze und geht.'],
     { walk: [KO, 3, 3.95], speed: 1.3 }, { set: 'fahrkarte' }, { sync: true }, { sound: 'door' },
-    [WE, 'Sie sprechen kein Polnisch, Herr Hollerer.'], [ME, 'Kein Wort.'], [WE, 'Und kein Ruthenisch. Dann sind Sie dort auf Ostrowski angewiesen.'],
+    [WE, 'Haben Sie etwas davon verstanden, Herr Hollerer?'], [ME, 'Kein Wort.'], [WE, 'Im Tal wird es nicht leichter. Dort reden sie ruthenisch, und Deutsch kann höchstens der Verwalter.'],
     { ask: [
-      ['Um ein paar Wörter bitten', [[ME, 'Bringen Sie mir ein paar Wörter bei? Wir haben noch eine halbe Stunde.'], ...LEKTION], true, '!sprache'],
-      ['Danke, es wird schon gehen', [[ME, 'Danke. Es wird schon gehen.'], [WE, 'Gewiss. Das Angebot steht, bis Turzany.']], true],
+      ['Um ein paar Wörter bitten', [[ME, 'Können Sie mir bis Turzany ein paar Wörter beibringen?'], ...LEKTION], true, '!sprache'],
+      ['Es wird schon gehen', [[ME, 'Es wird schon gehen.'], [WE, 'Wie Sie meinen. Wenn Sie doch ein paar Wörter brauchen, ich sitze hier.']], true],
     ] },
   ];
 
@@ -232,9 +231,8 @@
     [I, 'Die Bremsen kreischen. Der Wald vor dem Fenster wird langsamer, Stamm für Stamm.'], { brake: true }, { amb: 'in' },
     [KO, 'Turzany! Stacja końcowa! Proszę wysiadać!', pl('Turzany. Endstation. Alle aussteigen.', WE)],
     { pose: [WE, 'stand', 4.55, 2.15, 3, 0] }, { stand: true }, { face: ['me', WE] },
-    [WE, 'Herr Hollerer.'], [I, 'Wechsler hält Ihnen eine Visitenkarte hin.'], [WE, 'Falls Sie es sich anders überlegen. Der Zug zurück geht morgen früh um sechs.'],
-    { set: 'karte' }, { note: NOTE.karte },
-    { go: ['bahnhof', 14.4, 1.75, 0], card: 'Turzany. Endstation.\nAm späten Nachmittag.', time: 'nachmittag' },
+    [WE, 'Da wären wir. Vergessen Sie Ihren Koffer nicht.'], [WE, 'Und falls Sie es sich doch noch anders überlegen: Der Zug zurück geht morgen früh um sechs.'], [ME, 'Danke, Herr Wechsler. Ich denke daran.'],
+    { go: ['bahnhof', 14.4, 1.75, 0], card: 'Turzany. Endstation.\nKurz vor drei Uhr nachmittags.', time: 'nachmittag' },
   ];
 
   const ABFAHRT = [{ set: 'abfahrt' }];
@@ -245,7 +243,7 @@
     [VA, 'Но!', { lang: 'uk' }], [I, 'Das Pferd zieht an. Hinter Ihnen pfeift die Lokomotive, einmal, kurz, wie ein Hund, den man zurückruft.'], { sound: 'whistle' },
     { drive: ['wagen', -20, 0, 7, ['me', OS, VA]] },
     { do: S => { S.day = 1; } },
-    { go: ['talpforte', 12.2, 4.4, 0], card: 'Drei Stunden später.\nDie Straße folgt dem Bach in den Wald. Seit der letzten Stunde hat niemand gesprochen.', time: 'abend', quiet: true });
+    { go: ['talpforte', 12.2, 4.4, 0], card: 'Drei Stunden später, gegen sechs Uhr abends.\nDie Straße folgt dem Bach in den Wald. Seit einer Stunde hat niemand gesprochen.', time: 'abend', quiet: true });
 
   /* ---------- Namen (manche erst, wenn man sie kennt) ---------- */
   G.NAMES = {
@@ -256,87 +254,86 @@
 
   /* ---------- Gespräche ---------- */
   const G1 = { id: 'g1', ask: [
-    ['Was soll ich dort tun?', [[ME, 'Und was soll ich dort tun, Herr Graf?'], [GR, 'Schätzen. Das Haus, das Land, den Wald, das Vieh, die Mühle, wenn es eine gibt. Alles, was einen Preis hat.'],
-      [GR, 'Dann verkaufe ich es. Ich habe eine Raffinerie in Drohobycz und vierzehn Bohrtürme in Borysław. Für ein Dorf habe ich keine Zeit.'], [ME, 'Und die Leute im Dorf?'],
-      [GR, 'Die gehören nicht zum Gut. Seit achtundvierzig gehört niemand mehr zu einem Gut, Hollerer. So steht es jedenfalls im Gesetz.'], { set: 'auftrag_was' }]],
-    ['Warum kein Notar?', [[ME, 'Verzeihen Sie. Wäre das nicht Sache eines Notars aus Lemberg?'], [GR, 'Ein Notar zählt, was man ihm zeigt. Sie zählen, was da ist. Für diesen Unterschied bezahle ich Sie.'],
-      [GR, 'Außerdem gibt es dort einen Verwalter. Ostrowski. Er schreibt mir jede Woche.'], { set: 'g_ostrowski' }]],
-    ['Was schreibt Ostrowski?', [[ME, 'Was schreibt er?'], [GR, 'Dass alles in bester Ordnung ist. Ein Besuch sei nicht nötig.'],
-      [GR, 'Jede Woche derselbe Brief. Nicht ungefähr derselbe, Hollerer. Derselbe. Sehen Sie selbst, sie liegen auf der Anrichte.'], [ME, 'Vielleicht hat er eine Vorlage.'],
-      [GR, 'Vielleicht. Dann hat er auch eine Vorlage für den Tintenfleck.']], false, 'g_ostrowski'],
-    ['Warum ich?', [[ME, 'Darf ich fragen, warum Sie gerade mich schicken?'], [GR, 'Sie sind seit elf Jahren in meinem Dienst. In elf Jahren haben Sie nicht eine Zahl geschönt. Nicht einmal, wenn ich es wollte.'],
-      [ME, 'Das klingt nach einem Kompliment, Herr Graf.'], [GR, 'Es ist eine Feststellung.']]],
-    ['Nach dem Öl fragen', [[ME, 'In der Post lag ein Brief aus Lemberg. Vom geologischen Institut.'], [GR, 'Ah. Sie lesen meine Post.'], [ME, 'Ich sortiere sie, Herr Graf.'],
-      [GR, 'Die Geologen sagen, die Schichten, die bei Borysław Öl führen, laufen unter dem Tal durch. Wenn das stimmt, ist das Land das Zehnfache wert. Vielleicht mehr.'],
-      [GR, 'Das muss dort niemand wissen. Auch Ostrowski nicht. Schätzen Sie den Wald, als wäre er nur Wald.'], { set: 'oel' }, { note: NOTE.oel }], false, '!oel'],
-    ['Mehr über Onufry', [[ME, 'Was war Ihr Großonkel für ein Mensch?'], [GR, 'Ein Sonderling. Er hat das Tal vierzig Jahre nicht verlassen. Nicht für die Hochzeit seines Bruders, nicht für dessen Begräbnis.'],
-      [GR, 'Er hat der Familie ein einziges Mal geschrieben, 1871. Mein Vater wollte ihn nach Lemberg holen, zu sich. Die Antwort war ein einziger Satz.'], [ME, 'Welcher?'],
-      [GR, '„Ich bleibe, damit es bleibt.“'], [GR, 'Mein Vater hat den Brief verbrannt.'], { set: 'onufry' }]],
-    ['Ich fahre.', [[ME, 'Ich fahre, Herr Graf.'], [GR, 'Gut. Übermorgen früh, über Krakau und Lemberg nach Stryj, dann mit der Lokalbahn bis Turzany. Ostrowski holt Sie dort ab. Ich habe telegrafiert.'],
-      [I, 'Er schiebt Ihnen die Lederrolle mit der Katastermappe über den Tisch.'], [GR, 'Die Katastermappe. Und Hollerer.'], [GR, 'Schreiben Sie mir jeden Tag. Auch wenn nichts passiert.'], [GR, 'Gerade dann.'],
-      { set: 'auftrag' }, { note: NOTE.auftrag }, { note: NOTE.kataster }, [I, 'Der Graf nimmt den Brief wieder auf. Das Gespräch ist beendet.']], true, 'auftrag_was'],
-    ['Einen Moment, bitte.', [[GR, 'Sehen Sie sich um, wenn Sie müssen. Aber setzen Sie sich wieder hin, wenn Sie mit mir reden wollen.']], true],
+    ['Was soll in das Gutachten?', [[ME, 'Was brauchen Sie alles im Gutachten?'], [GR, 'Das Haus, die Felder, den Wald, das Vieh. Alles, was einen Preis hat. Am Ende möchte ich eine Zahl, die ich einem Käufer nennen kann.'],
+      [ME, 'Und die Leute im Dorf?'], [GR, 'Die gehören nicht zum Gut. Sie bekommen einen neuen Nachbarn, mehr ändert sich für sie nicht.']]],
+    ['Wer führt das Gut jetzt?', [[ME, 'Führt dort im Augenblick jemand die Geschäfte?'], [GR, 'Der Verwalter, ein gewisser Ostrowski. Er schreibt mir jede Woche.'], [ME, 'Und was schreibt er?'],
+      [GR, 'Dass alles in bester Ordnung ist und ein Besuch nicht nötig. Die Briefe liegen drüben auf der Anrichte. Lesen Sie ein paar davon, dann verstehen Sie, warum ich jemanden hinschicke.'], { set: 'g_ostrowski' }]],
+    ['Wäre das nicht Sache eines Notars?', [[ME, 'Wäre das nicht eher Sache eines Notars, Herr Graf? In Lemberg gibt es genug davon.'], [GR, 'Ein Notar zählt, was man ihm zeigt. Sie zählen, was da ist.'],
+      [GR, 'Sie sind seit elf Jahren bei mir und haben mir nie eine Zahl geschönt. Auch dann nicht, als ich es gern gehabt hätte.'], [ME, 'Darf ich das als Lob verstehen?'], [GR, 'Als Begründung, Hollerer.']]],
+    ['Nach dem Brief aus Lemberg fragen', [[ME, 'Gestern war ein Brief vom geologischen Institut in der Post. Hat der mit dem Gut zu tun?'], [GR, 'Ihnen entgeht auch nichts.'],
+      [GR, 'Die Geologen glauben, dass sich das Öl von Borysław unter den Bergen fortsetzt, vielleicht bis unter dieses Tal. Dann wäre das Land das Zehnfache wert.'], [ME, 'Soll ich das ins Gutachten schreiben?'],
+      [GR, 'Um Himmels willen, nein. Schätzen Sie den Wald als Wald, und reden Sie mit niemandem darüber. Auch nicht mit dem Verwalter.'], { set: 'oel' }, { note: NOTE.oel }], false, '!oel'],
+    ['Was war Ihr Großonkel für ein Mensch?', [[ME, 'Was war Ihr Großonkel für ein Mensch?'], [GR, 'Das wüsste ich selbst gern. Er hat das Tal vierzig Jahre lang nicht verlassen. Er war nicht auf meiner Hochzeit und nicht einmal auf dem Begräbnis seines Bruders.'],
+      [GR, 'Mein Vater wollte ihn 1871 zu uns nach Lemberg holen. Zurück kam ein einziger Satz: „Ich bleibe, damit es bleibt.“'], [ME, 'Damit was bleibt?'],
+      [GR, 'Das hat mein Vater auch gefragt. Darauf hat er keine Antwort mehr bekommen.'], { set: 'onufry' }]],
+    ['Gut, ich fahre.', [[ME, 'Gut, Herr Graf. Wann soll ich fahren?'], [GR, 'Morgen Abend geht der Nachtzug nach Krakau. Von dort über Lemberg nach Stryj und mit der Lokalbahn weiter bis Turzany. Ostrowski holt Sie am Bahnhof ab, ich lasse ihm telegrafieren.'],
+      [I, 'Er schiebt Ihnen eine Lederrolle über den Tisch.'], [GR, 'Die Katastermappe des Tals, von 1852. Etwas Neueres gibt es nicht.'], [ME, 'Dann werde ich wohl selbst nachmessen.'], [GR, 'Darum schicke ich Sie. Und schreiben Sie mir jeden Tag, Hollerer. Auch wenn nichts passiert.'],
+      { set: 'auftrag' }, { note: NOTE.auftrag }, { note: NOTE.kataster }, [I, 'Der Graf nimmt den Brief wieder auf.']], true],
+    ['Sich zuerst umsehen', [[ME, 'Darf ich mir vorher die Unterlagen ansehen?'], [GR, 'Bitte. Es liegt alles hier. Setzen Sie sich wieder zu mir, wenn Sie so weit sind.']], true],
   ] };
 
   G.TALK = {
     graf: S => G.flag('auftrag')
-      ? [[GR, ['Gute Reise, Hollerer. Und schreiben Sie mir jeden Tag.', 'Haben Sie die Mappe? Gut.', 'Wenn Ostrowski Ihnen Schnaps anbietet, trinken Sie ihn. Man beleidigt dort niemanden ungestraft.'][(S.flags.gt = (S.flags.gt || 0) + 1) % 3]]]
+      ? [[GR, ['Gute Reise, Hollerer. Und schreiben Sie mir jeden Tag.', 'Haben Sie die Mappe? Gut.', 'Der Nachtzug geht morgen Abend, Hollerer. Packen Sie etwas Warmes ein.'][(S.flags.gt = (S.flags.gt || 0) + 1) % 3]]]
       : G.player.seat ? [{ talk: 'graf_sitz' }] : [[GR, 'Setzen Sie sich, Hollerer. Ich rede nicht gern nach oben.']],
-    graf_sitz: S => G.flag('g_intro') ? [[GR, ['Also?', 'Weiter, Hollerer.', 'Noch etwas?'][(S.flags.gs = (S.flags.gs || 0) + 1) % 3]], G1] : [
-      [I, 'Der Graf legt den Brief beiseite, nimmt die Brille ab und putzt sie, länger als nötig.'],
-      [GR, 'Mein Großonkel ist tot. Onufry Wyszomirski, der Bruder meines Großvaters. Er ist im Juli gestorben, auf seinem Gut in den Waldkarpaten. Begraben war er, bevor uns der Brief erreicht hat.'],
-      [ME, 'Mein Beileid, Herr Graf.'], [GR, 'Sparen Sie sich das. Ich habe ihn ein einziges Mal gesehen. Da war ich sechs.'],
-      [GR, 'Mein Vater hat mich nach Hlyboke mitgenommen, zu Ostern. Der Onkel hat mir die Hand auf den Kopf gelegt und etwas auf Ruthenisch gesagt. Mein Vater wollte es mir nicht übersetzen.'],
-      [I, 'Der Graf setzt die Brille wieder auf und nimmt sie gleich wieder ab.'],
-      [GR, 'Und jetzt hat er mir sein Gut vererbt. Ausgerechnet mir. Hlyboke, im Tal der Tycha. Dreitausend Joch Wald, ein Dorf, ein Herrenhaus. Schulden vermutlich.'], { set: 'g_intro' }, G1],
+    graf_sitz: S => G.flag('g_intro') ? [[GR, ['Haben Sie alles gesehen?', 'Bitte, Hollerer.', 'Was möchten Sie noch wissen?'][(S.flags.gs = (S.flags.gs || 0) + 1) % 3]], G1] : [
+      [I, 'Der Graf legt den Brief weg, nimmt die Brille ab und putzt sie.'],
+      [GR, 'Mein Großonkel ist gestorben, Hollerer. Onufry Wyszomirski, der Bruder meines Großvaters. Schon im Juli. Als der Brief hier ankam, war er längst begraben.'],
+      [ME, 'Mein Beileid, Herr Graf. Standen Sie sich nahe?'],
+      [GR, 'Ich habe ihn ein einziges Mal gesehen, zu Ostern, da war ich sechs. Er hat mir die Hand auf den Kopf gelegt und etwas auf Ruthenisch gesagt. Mein Vater wollte es mir nicht übersetzen.'],
+      [I, 'Er setzt die Brille wieder auf.'],
+      [GR, 'Und ausgerechnet mir hat er sein Gut vermacht. Hlyboke, im Tal der Tycha, mitten in den Waldkarpaten. Ein Herrenhaus, ein Dorf und dreitausend Joch Wald.'],
+      [ME, 'Wollen Sie es behalten?'],
+      [GR, 'Ich habe eine Raffinerie in Drohobycz und vierzehn Bohrtürme in Borysław, das reicht mir. Ich möchte es verkaufen. Aber dafür muss ich wissen, was es wert ist, und das kann mir von hier aus niemand sagen.'],
+      [GR, 'Deshalb möchte ich, dass Sie hinfahren, Hollerer. Sehen Sie sich alles an, und schätzen Sie es für mich.'],
+      [ME, 'In die Karpaten.'], [GR, 'Es soll dort sehr schön sein, um diese Zeit. Fragen Sie, was Sie wissen müssen.'], { set: 'g_intro' }, G1],
     wechsler: S => {
       if (S.room === 'bahnhof') return [[WE, 'Ich warte drinnen, Herr Hollerer. Da ist es wärmer.']];
       if (S.room === 'wartesaal') {
         if (G.flag('ostrowski') && !G.flag('we_os')) return [[I, 'Wechsler steht nicht auf. Er nickt Ostrowski zu, knapp.'], [WE, 'Pan Ostrowski.', { lang: 'pl' }],
           [OS, 'Pan Wechsler. Daleko pan zajechał.', { lang: 'pl' }], [WE, 'Nie tak daleko jak pan, panie Ostrowski. Jutro rano wracam.', { lang: 'pl' }], [OS, 'Szczęśliwej drogi.', { lang: 'pl' }],
-          [WE, 'Herr Hollerer. Meine Karte haben Sie.'], { set: 'we_os' }];
+          [WE, 'Passen Sie auf sich auf, Herr Hollerer.'], { set: 'we_os' }];
         if (G.flag('ostrowski')) return [[WE, 'Gute Reise, Herr Hollerer.']];
-        return [[WE, 'Ah, Herr Hollerer. Setzen Sie sich ruhig. Der Tee ist schlecht, aber heiß.'], { id: 'w_saal', ask: [
-          ['Nach dem alten Mann fragen', [[WE, 'Er kommt jeden Tag zum Zug, sagt der Vorstand. Seit Jahren. Er steigt nie ein, und es steigt nie jemand für ihn aus.'], [WE, 'Fragen Sie ihn selbst. Ich übersetze.']]],
-          ['Nach dem Frachtbuch fragen', [[WE, 'Sie haben es gesehen? Dann wissen Sie jetzt, was ich im Zug gemeint habe.'], [WE, 'Ein ganzes Tal voller Tannen, und seit siebenunddreißig Jahren kein Stamm.']], false, 'frachtbuch'],
+        return [[WE, 'Ah, Herr Hollerer. Setzen Sie sich ruhig zu mir.'], { id: 'w_saal', ask: [
+          ['Nach dem alten Mann fragen', [[ME, 'Wissen Sie, auf wen der alte Mann dort wartet?'], [WE, 'Der Vorstand sagt, er kommt seit dem Frühjahr jeden Tag zum Zug. Fragen Sie ihn selbst, ich übersetze.']]],
+          ['Nach dem Frachtbuch fragen', [[ME, 'Im Frachtbuch steht kein einziger Stamm aus dem Tal der Tycha.'], [WE, 'Ein ganzes Tal voller Tannen, und seit neunundvierzig Jahren verkauft dort niemand auch nur einen Zaunpfahl. Mich wundert das jede Woche aufs Neue.']], false, 'frachtbuch'],
           ['Ihn in Ruhe lassen', [[WE, 'Bitte.']], true]] }];
       }
       // im Zug
       if (!G.flag('w1')) return [
-        [WE, 'Verzeihen Sie.'], [I, 'Er lässt die Zeitung sinken.'], [WE, 'Sie sind nicht von hier. Das sieht man an den Schuhen. In Galizien hat auf dem Land niemand so saubere Schuhe.'], { set: 'w1' },
+        [I, 'Der Herr gegenüber lässt die Zeitung sinken.'], [WE, 'Verzeihen Sie die Neugier. Sie sind nicht von hier, nicht wahr? Das sieht man an den Schuhen. So saubere trägt auf dieser Strecke niemand.'], { set: 'w1' },
         { id: 'w0', ask: [
-          ['Ist das ein Kompliment?', [[ME, 'Ist das ein Kompliment?'], [WE, 'Eine Beobachtung. Ich handle mit Holz. Ich sehe zuerst auf die Füße und dann ins Gesicht.']], true],
-          ['Nein, aus Wien.', [[ME, 'Nein. Ich komme aus Wien.'], [WE, 'Das dachte ich mir. Wien ist eine Stadt mit sehr sauberen Schuhen.']], true],
+          ['Ich komme aus Wien.', [[ME, 'Ich komme aus Wien.'], [WE, 'Dann haben Sie schon einen weiten Weg hinter sich.']], true],
+          ['Achten Sie immer auf die Schuhe?', [[ME, 'Achten Sie bei allen Leuten auf die Schuhe?'], [WE, 'Eine alte Gewohnheit. Ich handle mit Holz, da sehe ich gern, ob einer schon einmal in einem Wald war.'], [ME, 'Da muss ich Sie enttäuschen. Ich komme aus Wien.']], true],
         ] },
-        [WE, 'Wechsler. Salomon Wechsler, Holzhandel, Drohobycz.'], { set: 'wname' }, [ME, 'Hollerer. Anton Hollerer.'],
-        [WE, 'Und was führt einen Wiener in die Lokalbahn nach Turzany, Herr Hollerer? Hinter Turzany gibt es nur noch Wald.'],
+        [WE, 'Salomon Wechsler, aus Drohobycz.'], { set: 'wname' }, [ME, 'Anton Hollerer. Freut mich.'],
+        [WE, 'Und was führt Sie nach Turzany, Herr Hollerer? Dorthin fährt sonst nur, wer Holz kauft.'],
         { id: 'w_ziel', ask: [
-          ['Die Wahrheit sagen', [[ME, 'Ich fahre nach Hlyboke, ins Tal der Tycha. Mein Dienstherr hat dort ein Gut geerbt. Ich soll es schätzen.']], true],
-          ['Ausweichen', [[ME, 'Geschäfte. Ein Gut in den Bergen.'], [WE, 'In den Bergen gibt es viele Güter. Welches?'], [ME, '… Hlyboke. Im Tal der Tycha.']], true],
+          ['Offen antworten', [[ME, 'Mein Dienstherr hat in der Gegend ein Gut geerbt. Ich soll es für ihn schätzen.'], [WE, 'Bei Turzany? Da wüsste ich keines.'], [ME, 'Es liegt weiter drinnen in den Bergen. Hlyboke heißt es, im Tal der Tycha.']], true],
+          ['Ausweichen', [[ME, 'Geschäfte. Mehr darf ich darüber nicht sagen.'], [WE, 'Das müssen Sie auch nicht. Aber wenn Sie über Nacht bleiben, sagen Sie mir wenigstens, wo. Ich kenne hier jeden Gasthof.'], [ME, 'Auf einem Gut. Hlyboke, im Tal der Tycha.']], true],
         ] },
-        [I, 'Wechsler sagt eine Weile nichts. Er faltet die Zeitung zusammen, sehr ordentlich, Kante auf Kante.'],
-        [WE, 'Ins Tal der Tycha.'], [WE, 'Hören Sie, Herr Hollerer. Ich sage Ihnen jetzt etwas, und Sie werden es für Unsinn halten.'],
-        [WE, 'Fahren Sie bis Turzany. Trinken Sie im Wartesaal einen Tee. Und nehmen Sie morgen früh den Zug zurück nach Stryj.'],
-        [WE, 'Schätzen Sie das Gut aus Wien. Schreiben Sie irgendeine Zahl. Ihr Graf wird den Unterschied nicht merken.'], { set: 'warnung' },
+        [I, 'Wechsler faltet die Zeitung zusammen, sehr ordentlich, Kante auf Kante.'],
+        [WE, 'Hlyboke. Dann ist der alte Wyszomirski also gestorben.'], [ME, 'Im Juli. Haben Sie ihn gekannt?'], [WE, 'Nein. Ich kenne niemanden, der ihn gekannt hat.'],
+        [WE, 'Darf ich Ihnen einen Rat geben, Herr Hollerer? Fahren Sie nicht hin.'], [ME, 'Wie bitte?'],
+        [WE, 'Trinken Sie in Turzany einen Tee, und nehmen Sie morgen früh den Zug zurück. Schätzen Sie das Gut von Wien aus. Schreiben Sie irgendeine Zahl, Ihr Dienstherr wird den Unterschied nicht merken.'], { set: 'warnung' },
         { id: 'w1', ask: [
-          ['Warum?', [[ME, 'Warum?'], [WE, 'Weil Sie mir sympathisch sind. Mehr kann ich nicht sagen.'], [ME, 'Können Sie nicht, oder wollen Sie nicht?'],
-            [WE, 'Meine Familie hatte dort einmal die Schenke. Mein Großvater ist 1851 weggegangen, mitten im Winter, mit sieben Kindern auf einem Schlitten.'],
-            [WE, 'Er hat nie erzählt, warum. Nicht einmal, als er gestorben ist. Er hat nur gesagt: Geht nicht zurück. Nicht einmal, um nachzusehen.'], { set: 'w_schenke' }]],
-          ['Das ist doch Aberglaube.', [[ME, 'Verzeihen Sie, aber das klingt nach Aberglauben.'], [WE, 'Möglich. Ich bin ein moderner Mensch, ich lese die Neue Freie Presse.'],
-            [WE, 'Trotzdem kaufe ich kein Holz aus diesem Tal. Kein Händler in Drohobycz kauft es. Die schönsten Tannen von ganz Galizien, und keiner will sie.'], [ME, 'Warum nicht?'],
-            [WE, 'Fragen Sie in Turzany, wen Sie wollen. Wenn Ihnen einer antwortet, schreiben Sie mir.'], { note: NOTE.holz }]],
-          ['Ich habe einen Auftrag.', [[ME, 'Ich habe einen Auftrag, Herr Wechsler.'], [WE, 'Natürlich. Jeder hat einen Auftrag.'],
-            [WE, 'Dann tun Sie mir einen Gefallen. Essen Sie dort nichts, was der Verwalter nicht vorher selbst gegessen hat.'], [WE, 'Das war ein Scherz.'], [I, 'Er lacht nicht.']], true],
+          ['Warum sollte ich das tun?', [[ME, 'Warum sollte ich das tun?'], [WE, 'Weil meine Familie aus diesem Tal kommt. Wir hatten dort die Schenke. 1851 ist mein Großvater weggegangen, mitten im Winter, mit sieben Kindern auf einem Schlitten.'],
+            [ME, 'Was ist damals passiert?'], [WE, 'Darüber hat er nie gesprochen. Wir mussten ihm nur versprechen, dass keiner von uns zurückgeht. Auch nicht, um nachzusehen.'], [ME, 'Und Sie haben sich daran gehalten?'], [WE, 'Bis heute.'], { set: 'w_schenke' }]],
+          ['Das klingt nach Aberglauben.', [[ME, 'Nehmen Sie es mir nicht übel, aber das klingt nach Aberglauben.'], [WE, 'Ich weiß. Ich lese jeden Morgen die Neue Freie Presse und halte mich für einen vernünftigen Menschen.'],
+            [WE, 'Und trotzdem kaufe ich kein Holz aus dem Tal. Die schönsten Tannen von ganz Galizien, und in Drohobycz greift kein Händler zu.'], [ME, 'Aus welchem Grund?'],
+            [WE, 'Danach habe ich auch schon viele gefragt. Es fällt dann jedem ein, dass er noch etwas zu erledigen hat.'], { note: NOTE.holz }]],
+          ['Ich habe einen Auftrag.', [[ME, 'Ich danke Ihnen für den Rat. Aber ich habe einen Auftrag, und eine erfundene Zahl schreibe ich nicht.'], [WE, 'Nein, so sehen Sie auch nicht aus.'],
+            [WE, 'Dann bleiben Sie wenigstens nicht länger, als Sie müssen.']], true],
         ] },
-        [I, 'Wechsler schlägt die Zeitung wieder auf. Er liest nicht. Er sieht durch das Papier hindurch.'],
+        [I, 'Wechsler schlägt die Zeitung wieder auf. Er blättert lange nicht um.'],
       ];
       return [[WE, 'Ja, Herr Hollerer?'], { id: 'w2', ask: [
-        ['Nach der Landessprache fragen', [[ME, 'Bringen Sie mir ein paar Wörter bei?'], ...LEKTION], false, S2 => !G.flag('sprache') && G.flag('fahrkarte')],
-        ['Nach Ostrowski fragen', [[ME, 'Kennen Sie den Verwalter von Hlyboke? Ostrowski.'], [WE, 'Jeder in Drohobycz kennt den Namen. Gesehen haben ihn wenige.'],
-          [WE, 'Er kommt einmal im Jahr in die Stadt, kauft Salz, Petroleum und Kerzen, sehr viele Kerzen, und fährt wieder. Er feilscht nie. Ein Mann, der nie feilscht, hat entweder sehr viel Geld oder sehr wenig Zeit.']], false, 'warnung'],
-        ['Nach Turzany fragen', [[ME, 'Was ist Turzany für ein Ort?'], [WE, 'Ein Bahnhof, ein Sägewerk, das stillsteht, und ein Wirtshaus, in dem man besser nicht übernachtet.'],
-          [WE, 'Die Bahn wollte die Strecke einmal weiterbauen, ins Tal hinein. Die Vermesser sind bis zur Brücke gekommen. Dann hat man die Pläne geändert.'], [ME, 'Warum?'], [WE, 'Das steht nicht in den Akten. Ich habe nachgesehen.']]],
-        ['Ihn weiterlesen lassen', [[WE, 'Bitte. Die Zeitung ist ohnehin von vorgestern.']], true],
+        ['Um ein paar Wörter bitten', [[ME, 'Ich nehme Ihr Angebot doch an. Bringen Sie mir ein paar Wörter bei?'], ...LEKTION], false, S2 => !G.flag('sprache') && G.flag('fahrkarte')],
+        ['Nach dem Verwalter fragen', [[ME, 'Kennen Sie den Verwalter von Hlyboke? Er heißt Ostrowski.'], [WE, 'Vom Sehen. Er kommt einmal im Jahr nach Drohobycz und kauft Salz, Petroleum und Kerzen. Einen ganzen Wagen voll Kerzen.'],
+          [ME, 'So viele, für ein einziges Haus?'], [WE, 'Das habe ich ihn auch gefragt. Das Haus ist groß, hat er gesagt.'], [WE, 'Er feilscht auch nie. Er zahlt, was man verlangt, und ist vor dem Abend wieder fort.']], false, 'warnung'],
+        ['Nach Turzany fragen', [[ME, 'Was ist Turzany für ein Ort?'], [WE, 'Ein Bahnhof, ein Sägewerk, das stillsteht, und ein Wirtshaus, das ich Ihnen nicht empfehle.'], [ME, 'Und weiter fährt die Bahn nicht?'],
+          [WE, 'Man wollte sie einmal ins Tal hinein bauen. Die Vermesser sind bis zur Brücke gekommen, dann hat man die Pläne geändert. In den Akten steht kein Grund, ich habe nachgesehen.']]],
+        ['Ihn weiterlesen lassen', [[ME, 'Nichts weiter. Lesen Sie ruhig.'], [WE, 'Sie stören mich nicht. Die Zeitung ist ohnehin von vorgestern.']], true],
       ] }];
     },
     conductor: S => [[KO, 'Dalej pociąg nie jedzie, proszę pana. Tylko do Turzan.', pl('Weiter als bis Turzany fährt der Zug nicht.', WE)]],
@@ -393,7 +390,7 @@
           [I, 'Von der anderen Bank räuspert sich Wechsler.'],
           [WE, 'Verzeihen Sie, dass ich mich einmische. Er sagt, sein Sohn ist im Frühjahr ins Tal gegangen, zur Arbeit. Er ist nicht zurückgekommen.'],
           [OS, 'Herr Wechsler versteht viel Ruthenisch. Für einen Holzhändler.'], [WE, 'Man lernt, was man braucht.'],
-          [I, 'Ostrowski sieht auf die Wanduhr. Die Wanduhr steht.'], { set: 'dido_both' }] : []),
+          [I, 'Ostrowski sieht auf die Wanduhr, dann zur Tür.'], { set: 'dido_both' }] : []),
         ['dido', 'Там, у Глибокому, люди не пропадають. Їх просто більше не видно.', { lang: 'uk', trs: { ostrowski: 'Er sagt, in Hlyboke gibt es Arbeit für jeden.', wechsler: 'In Hlyboke verschwindet niemand, sagt er. Man sieht die Leute nur nicht mehr.' } }],
         { set: 'dido1' },
       ];
