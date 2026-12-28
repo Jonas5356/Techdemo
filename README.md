@@ -46,7 +46,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/core.js` | Farbrampen, Dithering und ein Pixel-Maler mit schattierten Grundformen |
 | `js/state.js` | Spielzustand, Merker, Tageszeiten, Gutachten, Wörterbuch, Speichern |
 | `js/auftrag.js` | Posten des Gutachtens, Rundgang, Themen und Text des Abendbriefs, Antworten des Grafen |
-| `js/chars.js` | Figuren (40×68 Pixel, gut fünf Köpfe hoch, 4 Richtungen, Lauf- und Atembilder, Sitzhaltung, eigene Haltung je Figur) und Besetzung |
+| `js/chars.js` | Figuren (40×68 Pixel, gut fünf Köpfe hoch, 4 Richtungen, Lauf- und Atembilder, Sitzhaltung, eigene Haltung je Figur) und Besetzung; dazu Arbeitshaltungen (`werk: 'klauben'`, `'saegen'`, `'ruehren'`, `'schnitzen'`, `'pfluegen'` und `saat: 1` in der Personenliste eines Raums): Wer angesprochen oder angesehen wird, hält inne |
 | `js/portraits.js` | Dialog-Porträts (96×112 Pixel) mit Sprech- und Blinzelbild, entpackt aus `js/portraits_data.js` |
 | `js/portraits_data.js` | Fertig gemalte Porträts als Palette und Lauflängen, erzeugt mit `tools/portraits/bake.js` |
 | `js/art_room.js` | Böden, Wände, Teppiche, Wandschmuck |
@@ -118,7 +118,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/area_alm.js` | Die Alm, mit Herde und Aussicht (`blick` verschiebt die Kamera an der Kante) |
 | `js/area_mine.js` | Die Schächte, menschenleer |
 | `js/views.js` | Nahansichten im Pixelstil: Fotografie des Onufry, Katastermappe von 1852 |
-| `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild |
+| `js/compose.js` | Szenen-Guss: gemeinsame Palette, Schlagschatten, Kontaktschatten, Grashalme und Dunst über ein ganzes Bild. Dinge, die sich auf der Stelle bewegen (`G.PX.folge`: Schafe, Weiden, Wäsche, Ochsen), werfen ihren Schatten ebenfalls hier |
 | `js/rooms.js` | Orte, Figuren und alle Texte des Prologs |
 | `js/render.js` | Raumaufbau, Tiefensortierung, Lichtkarte, Tageszeit, Laterne, Lichtstrahlen, Staub |
 | `js/game.js` | Steuerung, Kollision, Sitzen, Begleiter, Dialoge mit Übersetzung, gespielte Szenen und Auslöser, Notizbuch, Nahansicht, Spielschleife |

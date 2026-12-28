@@ -103,24 +103,25 @@
     // alte Schächte am Osthang: gekreuzte Schlägel
     const mines = [[rx(96) + 48, 96], [rx(110) + 60, 110], [rx(86) + 66, 86]];
     for (const [mx, my] of mines) { p.line(mx - 2, my - 2, mx + 2, my + 2, ink); p.line(mx - 2, my + 2, mx + 2, my - 2, ink); p.set(mx - 3, my - 3, ink); p.set(mx + 3, my - 3, ink); }
-    // Beschriftung in Tinte
-    text(p, 'HOF HLYBOKE', hx - 4, hy - 8, ink);
-    text(p, 'CERKIEW', cx - 30, cy + 1, ink);
-    text(p, 'KARCZMA', kx - 34, ky - 1, ink);
-    text(p, 'TYCHA', Math.round(rx(124)) + 5, 122, [40, 60, 110]);
-    text(p, 'ALTE SCHACHTE', Math.round(rx(118)) + 26, 116, ink); p.set(Math.round(rx(118)) + 46, 114, ink); p.set(Math.round(rx(118)) + 48, 114, ink);
+    // Beschriftung in Tinte, das Papier darunter ausgespart
+    const schild = (s, x, y, c, w = s.length * 4) => { p.rect(x - 2, y - 1, w + 2, 7, (i, j) => (i === x - 2 || i === x + w - 1) && (j === y - 1 || j === y + 5) ? null : p.rv(par, .72 + (hash(i, j, 8) - .5) * .05, i, j)); text(p, s, x, y, c); };
+    schild('HOF HLYBOKE', hx + 2, hy - 10, ink);
+    schild('CERKIEW', cx - 31, cy + 1, ink);
+    schild('KARCZMA', kx - 47, ky + 3, ink);
+    schild('TYCHA', Math.round(rx(124)) + 6, 125, [40, 60, 110]);
+    schild('ALTE SCHACHTE', 138, 120, ink); p.set(138 + 28, 118, ink); p.set(138 + 30, 118, ink);
     // oberes Tal: nicht aufgenommen, gestrichelte Grenze
     for (let x = 8; x < W - 8; x++) if (x % 4 < 2) p.set(x, Math.round(TOP + Math.sin(x * .09) * 2), ink);
     text(p, 'NICHT AUFGENOMMEN', 12, 30, ink);
     // Bleistift, viel später: Kreis um das leere obere Tal, Fragezeichen, ein Satz
     for (let a = 0; a < 6.1; a += .02) { const x = W / 2 + 12 + Math.cos(a) * 30, y = 18 + Math.sin(a) * 8; if (hash(a * 50 | 0, 1, 2) < .85) p.set(x, y, pen); }
     text(p, '?', W / 2 + 44, 8, pen);
-    text(p, 'HIER NICHT WEITER', W / 2 + 18, 28, pen); text(p, 'O.W. 1871', W / 2 + 50, 34, pen);
+    text(p, 'HIER NICHT WEITER', 122, 27, pen); text(p, 'O.W. 1871', 154, 33, pen);
     // Titelkartusche
     p.rect(9, H - 33, 74, 24, (i, j) => p.rv(par, .82, i, j)); frameR(9, H - 33, 74, 24, ink); frameR(11, H - 31, 70, 20, [110, 90, 70]);
     text(p, 'GEMEINDE', 30, H - 30, ink); text(p, 'HLYBOKE', 32, H - 24, ink); text(p, 'KREIS STRYJ 1852', 14, H - 18, [90, 70, 56]);
     // Nordpfeil
-    p.poly([[W - 18, 12], [W - 21, 24], [W - 15, 24]], R('#3a2a22', 4)); text(p, 'N', W - 19, 26, ink);
+    p.poly([[18, 10], [15, 20], [21, 20]], R('#3a2a22', 4)); text(p, 'N', 17, 22, ink);
     p.outline(.15);
     return p.canvas();
   }

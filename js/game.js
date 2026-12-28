@@ -7,18 +7,20 @@
 
   /* ---------- Figuren ---------- */
   const sheets = {};
-  const sheetOf = (id, sit, bar) => { const k = id + (sit ? ':sit' : '') + (bar ? ':bar' : ''); return sheets[k] || (sheets[k] = id === 'cat' ? G.catSheet() : G.charSheet(bar ? Object.assign({}, G.CAST[id] || G.NEBEN[id], { hat: undefined }) : G.CAST[id] || G.NEBEN[id], { sit })); };
-  const kleide = a => { a.sheet = sheetOf(a.id, a.sit, a.bar); a.sil = G.silhouette(a.sheet); };
+  const sheetOf = (id, sit, bar, saat) => { const k = id + (sit ? ':sit' : '') + (bar ? ':bar' : '') + (saat ? ':saat' : ''); return sheets[k] || (sheets[k] = id === 'cat' ? G.catSheet() : G.charSheet(bar ? Object.assign({}, G.CAST[id] || G.NEBEN[id], { hat: undefined }) : saat ? Object.assign({}, G.CAST[id], { saat: 1 }) : G.CAST[id] || G.NEBEN[id], { sit })); };
+  const kleide = a => { a.sheet = sheetOf(a.id, a.sit, a.bar, a.def.saat); a.wb = null; a.sil = G.silhouette(a.sheet); };
   // Wer den Hut abgenommen hat, steht auch ohne ihn da: G.BAR nach Lage, { hut: [wer, 0|1] } im Gespräch
   const huete = a => { const b = !!(a.hut !== undefined ? !a.hut : room.d.barhaupt || G.BAR[a.id] && G.BAR[a.id](G.S)); if (b !== !!a.bar && !a.cat) { a.bar = b; kleide(a); } };
   function actor(id, o) {
-    const isCat = id === 'cat', sheet = sheetOf(id, o.sit);
+    const isCat = id === 'cat', sheet = sheetOf(id, o.sit, false, o.saat);
     return { id, def: o, sheet, sil: G.silhouette(sheet), cat: isCat, sit: !!o.sit, tl: !!o.tl, keyOff: o.keyOff || 0, x: o.x, z: o.z, dir: o.dir || 0, fr: 6, anim: 0, idle: Math.random() * 3, wander: o.wander, wi: 0, wait: o.pause === 0 ? 0 : 1 + Math.random() * 3, spd: 1.25 * (o.slow ? .75 : 1), talkN: 0, r: isCat ? .22 : .3, sx: 0, sy: 0 };
   }
   function frame(a) {
     if (a.cat) { const d = a.dir === 3 ? 1 : a.dir === 2 ? 0 : (a.lastSide || 0); a.lastSide = d; a.sx = (a.moving ? a.fr % 4 : 4) * G.FW; a.sy = d * G.FH; }
     else { const f = a.moving && !a.sit ? a.fr : 6 + ((a.idle | 0) % 2); a.sx = f * G.FW; a.sy = a.dir * G.FH; }
   }
+  // Arbeitet hier gerade jemand so? Wer Hollerer ansieht, hält inne
+  G.amWerk = w => room.npcs.some(n => n.def.werk === w && !n.hidden && !(n.gz > 0));
   const player = G.player = actor('player', { x: 0, z: 0 });
 
   /* ---------- Kollision ---------- */

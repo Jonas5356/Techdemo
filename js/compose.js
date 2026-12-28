@@ -54,7 +54,8 @@
     // 2. Schlagschatten: eine Sonne, ein Schattenton, keine Überlagerung
     const ext = !!room.d.ext, k = ext ? -.75 : -.45, q = ext ? -.32 : -.22, SHC = ext ? [.64, .62, .76] : [.7, .66, .78];
     const [tc, tx] = G.cv(8, 8);
-    items.forEach((it, idx) => {
+    const werfer = [...items, ...all.filter(it => it.c && it.dyn && it.wurf && it.show === undefined && !it.tag)]; // auch Dinge, die sich auf der Stelle bewegen, werfen ihren Schatten hier
+    werfer.forEach((it, idx) => {
       if (it.low || it.shadow === false || it.c.height < 24) return;
       const w = it.c.width, h = Math.min(it.c.height, it.castH || 1e9), fx = it.x + w / 2, fy = it.y + it.c.height - 2;
       const x0 = Math.floor(fx - w / 2 - 2), x1 = Math.ceil(fx + w / 2 - k * h + 2), y0 = Math.floor(fy - 3), y1 = Math.ceil(fy - q * h + 3);
@@ -63,9 +64,11 @@
       for (let y = 0; y < tc.height; y++) for (let x = 0; x < tc.width; x++) {
         const a = m[(y * tc.width + x) * 4 + 3]; if (a < 90) continue; const X = x0 + x, Y = y0 + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         const pi = Y * W + X, o = own[pi]; if (o === idx || shd[pi]) continue; if (!ground(o) && (items[o].key <= it.key + .05 || items[o].noShade)) continue;
+        if (!ground(o)) { const hb = items[o].y + items[o].c.height - 2 - Y; if (hb > 9 && G.bayer(X, Y) < (hb - 9) / 15) continue; } // auf stehenden Dingen steigt der Schatten nur ein Stück hoch
         shd[pi] = 1; mul(pi * 4, SHC);
       }
     });
+    for (const it of werfer) if (it.dyn && !it.low) it.shadow = false;
     if (!ext) {
       // Innen: weicher Halbschatten am Rand, im Schachbrett gerastert
       const half = SHC.map(f => (1 + f) / 2);

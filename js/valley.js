@@ -134,7 +134,7 @@
       spr('woodpile', 8.6, 20.9, { w: 2.2, d: .5, say: 'Buchenscheite. Genug für drei Winter.' }), spr('woodpile', 30.8, 20.7, { w: 2.2, d: .5 }), spr('woodpile', 44.5, 10.4, { w: 2.2, d: .5 }),
       spr('oborih', 3.2, 5.6, { v: 1, w: 2.4, d: .8, say: 'Ein Heuschober. Das Dach lässt sich an den Stangen verschieben, je nachdem, wie viel Heu noch da ist.' }), spr('oborih', 7, 4.4, { v: 2, w: 2.4, d: .8 }), spr('oborih', 43.4, 19.2, { v: 4, w: 2.4, d: .8 }),
       spr('cart2', 17.2, 11.9, { x: 17.4, z: 10.6, w: 2.4, d: .5, say: 'Ein Heuwagen. Ein Rad fehlt an der Seite zur Wand.' }),
-      spr('wagon', 39, 15.3, { w: 5.2, d: .85, noGrass: true, if: 'frei', show: 'frei', say: 'Das Fuhrwerk des Guts. Jemand hat dem Pferd Heu hingelegt. Es hat nichts davon angerührt.' }),
+      deko('futter', 39, 16.24, 1, { if: 'frei', show: 'frei', noGrass: true }), spr('wagon', 39, 15.3, { w: 5.2, d: .85, noGrass: true, if: 'frei', show: 'frei', say: 'Das Fuhrwerk des Guts. Jemand hat dem Pferd Heu hingelegt. Es hat nichts davon angerührt.' }),
       ...[[39.4, 21, 1], [41.2, 22.4, 2], [42, 21, 3], [42.2, 24.2, 4], [44.4, 23.4, 6], [40, 24.8, 7], [44, 26, 8], [41.4, 26.4, 5]].map(([x, z, v], k) => spr('sheep', x, z, { v, w: .9, d: .4, ...(k === 1 || k === 0 ? { say: 'Schafe. Sie grasen nicht. Alle sehen in dieselbe Richtung, zum Berg im Osten.' } : {}) })),
       { t: 'fence', x: 38.4, z: 17.2, w: 9, d: .1 }, { t: 'fence', x: 38.4, z: 28, w: 9, d: .1 },
       // Bäume im Dorf und am Bach
@@ -152,7 +152,7 @@
       // Ankunft
       { id: HR, x: 24.6, z: 13.5, dir: 2, if: '!nacht1' }, { id: PA, x: 23.2, z: 14.3, dir: 2, if: '!nacht1' }, { id: OL, x: 23.6, z: 12.4, dir: 2, if: '!nacht1' }, { id: KV, x: 25, z: 12.2, dir: 2, if: '!nacht1' }, { id: MY, x: 22, z: 13, dir: 2, if: '!nacht1' }, { id: VA, x: 33.1, z: 15.4, dir: 3, if: '!nacht1' },
       // ab dem zweiten Tag
-      { id: HR, key: 'hr2', x: 9.5, z: 12.5, dir: 0, if: tag2 }, { id: PA, key: 'pa2', x: 16.2, z: 21.7, dir: 0, if: tag2 }, { id: OL, key: 'ol2', x: 22.6, z: 15.6, dir: 0, if: tag2, wander: [[22.6, 15.6], [19.6, 15.8], [22.6, 15.6]], slow: .5 }, { id: KV, key: 'kv2', x: 30.2, z: 11.9, dir: 0, if: S => tag2(S) && S.time !== 'nachmittag' }, { id: MY, key: 'my2', x: 21.9, z: 7.2, dir: 0, if: tag2, wander: [[21.9, 7.2], [18.6, 7.4], [16.6, 5.6], [18.6, 7.4], [21.9, 7.2]], slow: .45 }, { id: VA, key: 'va2', x: 40.3, z: 14.8, dir: 3, if: tag2 },
+      { id: HR, key: 'hr2', x: 9.5, z: 12.5, dir: 0, if: tag2 }, { id: PA, key: 'pa2', x: 16.2, z: 21.7, dir: 0, if: tag2 }, { id: OL, key: 'ol2', x: 22.6, z: 15.6, dir: 0, if: tag2, wander: [[22.6, 15.6], [19.6, 15.8], [22.6, 15.6]], slow: .5 }, { id: KV, key: 'kv2', x: 30.2, z: 11.9, dir: 0, if: S => tag2(S) && S.time !== 'nachmittag' }, { id: MY, key: 'my2', x: 21.9, z: 7.2, dir: 0, if: tag2, wander: [[21.9, 7.2], [18.6, 7.4], [16.6, 5.6], [18.6, 7.4], [21.9, 7.2]], slow: .45 }, { id: VA, key: 'va2', x: 37.9, z: 15.9, dir: 2, if: tag2 },
       { id: OS, key: 'os2', x: 42.9, z: 12.7, dir: 3, if: day2 },
     ],
   };

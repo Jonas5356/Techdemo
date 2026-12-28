@@ -15,7 +15,14 @@
   };
   const woodBlk = (p, x, y, w, td, fh, base, seed = 1, o = {}) => { const r = R(base, 8); blk(p, x, y, w, td, fh, r, Object.assign({ tf: (i, j) => Math.sin(j * 1.3 + Math.sin(i * .15 + seed) * 2) * .05, ff: (i, j) => Math.sin(i * 1.1 + Math.sin(j * .2 + seed) * 2) * .04 }, o)); };
   const shadow = (p, x, y, w, h, a = 90) => p.ell(x + w / 2, y + h / 2, w / 2, h / 2, [[20, 12, 10], [20, 12, 10]], { v: 0, alpha: a });
-  G.PX = { mk, sprite, blk, woodBlk, shadow, gold, brass };
+  // Feuer: eng stehende Zungen, je Spalte eine Höhe, außen rot, innen gelb; dazu ein paar Funken
+  const flammen = (c, t, x, y, w, h) => {
+    const q = Math.floor(t * 12) / 12; for (const [f, col, br] of [[1, '#c2452a', 1], [.7, '#f08a38', .84], [.4, '#ffdc80', .6]]) { c.fillStyle = col; for (let i = 0; i < w; i++) { const u = (i + .5) / w * 2 - 1; if (Math.abs(u) > br) continue; const e = Math.pow(1 - (u / br) ** 2, .55), z = .6 + .22 * Math.sin(q * 9 + i * .85) + .16 * Math.sin(q * 14.3 - i * 1.6) + .12 * Math.sin(q * 5.1 + i * .3), H = Math.max(1, Math.round(h * f * e * z)); c.fillRect(Math.round(x + i), Math.round(y - H), 1, H); } }
+    for (let k = 0; k < 3; k++) { const n = t * .8 + k / 3, ph = n % 1; if (ph > .7) continue; c.fillStyle = ph < .35 ? '#ffd070' : '#d86a34'; c.fillRect(Math.round(x + w / 2 + Math.sin(k * 5 + Math.floor(n) * 2.4) * w * .3 + Math.sin(ph * 9) * 1.5), Math.round(y - h * (.6 + ph)), 1, 1); }
+  };
+  // Bildfolge: make(k) zeichnet ein Bild, folge nennt die Reihenfolge. wurf: der Schlagschatten kommt aus dem Szenen-Guss
+  const folge = (make, f, idle, o = {}) => { const b = new Map(), B = k => { if (!b.has(k)) b.set(k, make(k)); return b.get(k); }, r = { ...B(f[0]) }; b.set(f[0], r); r.frames = f.map(B); r.idle = idle; r.wurf = true; return Object.assign(r, o); };
+  G.PX = { mk, sprite, blk, woodBlk, shadow, gold, brass, flammen, folge };
 
   P.table = o => {
     const w = o.w * T, d = o.d * T, h = Math.round(.78 * VH);

@@ -25,7 +25,7 @@ button{font:inherit;color:inherit}
 @media(max-width:560px){#place{top:66px!important}}
 #place.show{animation:place 4.5s ease forwards}
 @keyframes place{0%{opacity:0;transform:translateX(-12px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
-#dlg{position:fixed;left:50%;bottom:22px;width:min(860px,calc(100% - 24px));transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.22s;padding:24px 34px 22px;min-height:140px;cursor:pointer}
+#dlg{position:fixed;left:50%;bottom:22px;width:min(860px,calc(100% - 24px));transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;padding:24px 34px 22px;min-height:140px;cursor:pointer}
 #dlg.pt{padding-left:232px}
 #ptw{position:absolute;left:18px;bottom:14px;box-sizing:content-box;width:192px;height:224px;border:2px solid var(--gold2);border-radius:8px;background:#dcc4a4;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--gold2),0 6px 18px rgba(30,10,50,.35);overflow:hidden;display:none}
 #dlg.pt #ptw{display:block}

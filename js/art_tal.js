@@ -16,12 +16,12 @@
     }
     x.putImageData(d, 0, 0); return { ...r, c };
   };
-  for (const a of ARTEN) if (S[a]) for (const n of [1, 2, 3]) S[a + 'V' + n] = v => faerben(S[a](v), n, a, v || 1);
+  for (const a of ARTEN) if (S[a]) for (const n of [1, 2, 3]) S[a + 'V' + n] = v => { const r = S[a](v); if (!r.frames) return faerben(r, n, a, v || 1); const m = new Map(r.frames.map(q => [q, null])); for (const q of m.keys()) m.set(q, faerben({ c: q.c, ox: q.ox, oy: q.oy }, n, a, v || 1)); return { ...r, c: m.get(r.frames[0]).c, frames: r.frames.map(q => m.get(q)) }; };
   // Anteil je Stufe; Kulisse am Horizont bleibt, wie sie ist
   G.verfaerben = (raum, ...teil) => { for (const o of G.ROOMS[raum].obj) if (o.t === 'sprite' && !o.far && ARTEN.includes(o.s)) { let h = hash(Math.round(o.x * 9), Math.round(o.z * 9), 777); for (let n = 0; n < teil.length; n++) { if (h < teil[n]) { o.s += 'V' + (n + 1); break; } h -= teil[n]; } } };
 
   // Ein Schaf, dessen Wolle in Ringen wächst wie Holz
-  S.ringschaf = () => sprite(34, 28, p => { const wl = R('#cfc6b0', 8), fc = R('#4a3e3a', 6); G.PX.shadow(p, 3, 22, 26, 5, 85); for (const x of [8, 12, 19, 23]) p.rect(x, 18, 2, 7, fc[x % 2 ? 2 : 3]); for (let j = 3; j < 22; j++) for (let i = 2; i < 29; i++) { const u = (i - 15) / 12.6, v = (j - 12.6) / 8, r = Math.hypot(u, v) + (hash(i, j, 680) - .5) * .05; if (r > 1) continue; const e = Math.hypot((i - 13) / 12.6, (j - 11.5) / 8) * 4.6, q = e % 1; p.set(i, j, p.rv(wl, .74 - v * .22 - u * .08 - (q < .3 ? .42 : q > .8 ? -.12 : 0), i, j)); } p.pid++; p.ell(27, 7, 3.4, 3.2, fc); p.cap(28, 6, 31.5, 4.5, 2, 1.5, fc); p.ell(24, 5.5, 1.8, 1.1, fc, { v: .7 }); p.set(29, 5, [220, 200, 120]); }, 16);
+  S.ringschaf = () => G.PX.folge(f => sprite(34, 28, p => { const br = f === 1 ? 1 : 0; const wl = R('#cfc6b0', 8), fc = R('#4a3e3a', 6); G.PX.shadow(p, 3, 22, 26, 5, 85); for (const x of [8, 12, 19, 23]) p.rect(x, 18, 2, 7, fc[x % 2 ? 2 : 3]); for (let j = 3; j < 22; j++) for (let i = 2; i < 29; i++) { const u = (i - 15) / 12.6, v = (j - 12.6 + br * .5) / (8 + br * .5), r = Math.hypot(u, v) + (hash(i, j, 680) - .5) * .05; if (r > 1) continue; const e = Math.hypot((i - 13) / 12.6, (j - 11.5) / 8) * 4.6, q = e % 1; p.set(i, j, p.rv(wl, .74 - v * .22 - u * .08 - (q < .3 ? .42 : q > .8 ? -.12 : 0), i, j)); } p.pid++; p.ell(27, 7, 3.4, 3.2, fc); p.cap(28, 6, 31.5, 4.5, 2, 1.5, fc); p.ell(f === 2 ? 23.4 : 24, f === 2 ? 3.6 : 5.5, 1.8, 1.1, fc, { v: .7 }); p.set(29, 5, [220, 200, 120]); }, 16), G.ATMEN, 1.7, { streu: 1 });
 
   /* ---------- Onufrys Ausguck ---------- */
   const MESS = R('#b08a44', 9), NU = R('#54382a', 8);

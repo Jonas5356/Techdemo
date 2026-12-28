@@ -17,7 +17,7 @@
       { t: 'tetrapod', x: 9.7, z: 3.5, w: 2.6, d: .7, say: 'Eine Ikone zum Küssen. Das Gesicht ist fort, so oft ist sie geküsst worden.' },
       { t: 'kantorpult', x: 14.6, z: 3.4, w: 1.2, d: .5, steps: S => andacht(S) ? G.TALK[MY](S) : satz('Ein Buch, von Hand geschrieben. Auf jeder Seite steht dieselbe Zeile.') },
       { t: 'wandbank', x: .3, z: 6.4, w: 3.6, d: .5 }, { t: 'wandbank', x: 18.1, z: 6.4, w: 3.6, d: .5 },
-      spr('kirchenbanner', .6, 4.9, { v: 1, w: .7, d: .3 }), spr('kirchenbanner', 21.4, 4.9, { v: 2, w: .7, d: .3 }),
+      spr('kirchenbanner', .6, 4.9, { v: 1, w: .7, d: .3 }), spr('kirchenbanner', 20.7, 4.9, { v: 2, w: .7, d: .3 }),
       { t: 'taufzuber', x: 3, z: 9.3, w: 2, d: .7, say: 'Ein Taufzuber aus Lärchenholz. Er ist trocken und voller Kerzenstumpen.' }, { t: 'trunk', x: 17.6, z: 9.3, w: 1.6, d: .6 },
       { t: 'schwellkratzer', x: 9.6, z: 9.7, w: 2.9, d: 1.6, low: true, solid: false, shadow: false, noShade: true, keyZ: .02, say: 'Kratzer in den Bohlen. Sie laufen auf die Tür zu.' },
       { t: 'tuerbalken', x: 13, z: 10.5, w: .7, d: .4, show: hell, if: hell, say: 'Ein Balken, so lang wie die Tür breit ist. Er wird von innen vorgelegt.' },

@@ -33,7 +33,7 @@
     { id: 'kind1', key: 'an_k1', x: 23, z: 13.1, dir: 2, if: erst }, { id: 'kind2', key: 'an_k2', x: 22.8, z: 12.1, dir: 2, if: erst });
   // Bei Tag sind nur wenige im Dorf
   dazu('dorf', { id: MK, x: 17.9, z: 12.4, dir: 0, if: tag }, { id: 'dorfm1', x: 8.6, z: 14.4, dir: 2, if: tag, wander: [[8.6, 14.4], [15.6, 14.6], [8.6, 14.4]], slow: .45 }, { id: 'dorfw4', x: 28.6, z: 27.7, dir: 1, if: tag, gaze: 2.4 }, { id: 'dorfm5', x: 43.4, z: 11.3, dir: 1, if: S => tag(S) && S.time !== 'nachmittag', gaze: 2.4 });
-  dazu('oberdorf', { id: NA, x: 32.2, z: 13.9, dir: 0, if: tag }, { id: HA, x: 8.4, z: 23, dir: 2, if: tag }, { id: OX, x: 12.3, z: 23, dir: 3, if: tag }, { id: ST, x: 28.6, z: 22.3, dir: 0, sit: true, keyOff: .25, if: tag }, { id: 'dorfw2', x: 31.6, z: 33.4, dir: 0, if: tag, gaze: 2.4 }, { id: 'dorfm3', x: 9.9, z: 13, dir: 2, if: tag, wander: [[9.9, 13], [18, 13.1], [9.9, 13]], slow: .32 },
+  dazu('oberdorf', { id: NA, x: 32.2, z: 13.9, dir: 0, if: tag }, { id: HA, x: 8.4, z: 23, dir: 2, if: tag }, { id: OX, x: 12.3, z: 23, dir: 3, if: tag }, { id: ST, x: 28.6, z: 22.3, dir: 0, sit: true, werk: 'schnitzen', keyOff: .25, if: tag }, { id: 'dorfw2', x: 31.6, z: 33.4, dir: 0, if: tag, gaze: 2.4 }, { id: 'dorfm3', x: 9.9, z: 13, dir: 2, if: tag, wander: [[9.9, 13], [18, 13.1], [9.9, 13]], slow: .32 },
     { id: NA, key: 'na_a', x: 28.1, z: 25.2, dir: 3, if: andacht }, { id: PE, key: 'pe_a', x: 27.3, z: 25.2, dir: 2, if: andacht });
   dazu('lager', { id: FE, x: 24.6, z: 21.6, dir: 1, if: tag }); dazu('alm', { id: DA, x: 47.6, z: 16.6, dir: 3, if: tag });
   // Felder: bei Tag jeder nur einmal. Abends sind die Dorfleute in der Kirche, die anderen arbeiten weiter

@@ -98,7 +98,7 @@
       const hasW = o.w !== undefined;
       const rects = o.sol || (hasW && o.solid !== false ? [[o.x, o.z, o.w, o.d]] : []); room.solids.push(...rects);
     }
-    const animate = (it, pr) => { const n = pr.frames.length; it.spin = 0; it.fi = 0; room.upd.push((t, dt) => { if (pr.go && it.mv && it.mv.t < it.mv.secs) { it.c = pr.go[Math.floor(Math.hypot(it.x - it.mv.bx, it.y - it.mv.by) / pr.schritt * pr.go.length) % pr.go.length].c; return; } let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); };
+    const animate = (it, pr) => { const n = pr.frames.length; it.spin = 0; it.fi = pr.streu ? Math.abs(it.x * 7 + it.y * 3) % n : 0; it.wurf = pr.wurf; room.upd.push((t, dt) => { if (pr.go && it.mv && it.mv.t < it.mv.secs) { it.c = pr.go[Math.floor(Math.hypot(it.x - it.mv.bx, it.y - it.mv.by) / pr.schritt * pr.go.length) % pr.go.length].c; return; } let v = (pr.idle ?? 1.2) + it.spin * (pr.boost ?? 2); if (pr.settle && v < pr.settle && it.fi > .5) v = pr.settle; it.fi = (it.fi + dt * v) % n; it.spin *= Math.pow(pr.decay ?? .35, dt); it.c = pr.frames[it.fi | 0].c; }); };
     for (const o of d.obj) {
       if (o.t === 'rug') continue;
       const hasW = o.w !== undefined, cx = hasW ? o.x + o.w / 2 : o.x, cz = hasW ? o.z + o.d / 2 : o.z;
@@ -182,17 +182,21 @@
     if (f.beams) for (const sh of room.shafts) { s.globalCompositeOperation = 'lighter'; s.fillStyle = LT.fleck; poly(s, sh.patch); s.fill(); s.globalCompositeOperation = 'source-over'; }
     // Glanzlichter auf dem Bach; zwischen back[0] und back[1] treiben sie gegen die Strömung
     if (room.flow && room.flow.c) { const F = room.flow, n = F.c.length; for (const q of F.pts) { const u0 = q.i / n, rev = u0 > F.back[0] && u0 < F.back[1], a0 = rev ? F.back[0] * n : 0, a1 = rev ? F.back[1] * n : n, L = a1 - a0, k = (((q.i - a0 + (rev ? -1 : 1) * t * q.s * 5) % L) + L) % L + a0, c = F.c[k | 0]; if (!c) continue; const x = Math.round(room.sx(c[0]) + c[2] * q.o), y = Math.round(room.sy(c[1]) + c[3] * q.o * .8); if (!room.wet(( x - room.sx(0)) / T, (y - 6 - room.sy(0)) / T)) continue; s.fillStyle = `rgba(206,232,236,${.25 + .35 * Math.abs(Math.sin(t * 1.3 + q.i))})`; if (Math.abs(c[2]) > .7) s.fillRect(x, y, 1, q.l); else s.fillRect(x, y, q.l, 1); } }
+    // Schimmer auf stehendem Wasser: kurze waagrechte Lichter, die kommen und gehen, dazu dann und wann ein Ring
+    if (room.schimmer) { for (const [x, y, L, ph, v] of room.schimmer) { const q = Math.sin(t * v + ph); if (q < .1) continue; const l = Math.max(1, Math.round(L * q)); s.fillStyle = `rgba(196,222,226,${q * .42})`; s.fillRect(x + Math.round((L - l) / 2 + Math.sin(t * .5 + ph) * 2), y, l, 1); }
+      const n = Math.floor(t / 5.5), q = (t / 5.5) % 1 * 3, P = room.schimmer[(n * 37 + 11) % room.schimmer.length]; if (P && q < 1) for (const d of [0, .34]) { const r = q - d; if (r <= 0) continue; s.fillStyle = `rgba(208,232,234,${.5 * (1 - r)})`; for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283, x = P[0] + Math.cos(a) * r * 15, y = P[1] + Math.sin(a) * r * 6; if (room.wet((x - room.sx(0)) / T, (y - 6 - room.sy(0)) / T)) s.fillRect(Math.round(x), Math.round(y), 1, 1); } } }
     // Tiefensortierte Liste
     const dark = TM === G.TIMES.nacht || TM === G.TIMES.abend, seen = it => !it.c || it.immer || (it.x < VX + VW + 90 && it.x + it.c.width > VX - 90 && it.y < VY + VHT + 60 && it.y + it.c.height > VY - 40); G.dark = dark; G.late = night;
     const list = room.items.filter(it => (it.show === undefined || G.cond(it.show)) && seen(it)).concat(actors.map(a => ({ key: a.z + (a.keyOff || 0), actor: a })));
     list.sort((a, b) => a.key - b.key);
     // Schatten
+    const amWerk = a => a.def && a.def.werk && !(a.gz > 0) && !a.moving && a.dir === (a.def.dir || 0);
     if (f.shadows) {
       s.globalAlpha = room.d.ext ? .3 : .2;
       const k = room.d.ext ? -.75 : -.45, q = room.d.ext ? -.32 : -.22;
       for (const it of list) {
         let sil, fx, fy;
-        if (it.actor) { const a = it.actor; sil = a.sil; fx = room.sx(a.x); fy = room.sy(a.z); s.save(); s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(sil, a.sx, a.sy, G.FW, G.FH, -20, -G.FOOT, G.FW, G.FH); s.restore(); continue; }
+        if (it.actor) { const a = it.actor; sil = a.sil; fx = room.sx(a.x); fy = room.sy(a.z) - (a.def?.hub || 0); if (a.def?.hub) continue; s.save(); if (amWerk(a)) { s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(G.werkBild(a, t).sil, -42, -G.FOOT - 22); s.restore(); continue; } s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(sil, a.sx, a.sy, G.FW, G.FH, -20, -G.FOOT, G.FW, G.FH); s.restore(); continue; }
         if (!it.sil) continue; fx = it.x + it.c.width / 2; fy = it.y + it.c.height - 2;
         s.save(); s.translate(fx, fy); s.transform(1, 0, k, q, 0, 0); s.drawImage(it.sil, -it.c.width / 2, -it.c.height + 2); s.restore();
       }
@@ -200,17 +204,21 @@
     }
     for (const it of list) {
       if (it.actor) { const a = it.actor;
+        if (a.def?.werk === 'klauben') { const kb = G.knollenkorb || (G.knollenkorb = G.palCanvas(G.SPRITES.knollenkorb().c)); s.drawImage(kb, Math.round(room.sx(a.x)) + 17, Math.round(room.sy(a.z)) - kb.height + 5); }
+        if (amWerk(a)) { s.drawImage(G.werkBild(a, t).c, Math.round(room.sx(a.x)) - 42, Math.round(room.sy(a.z)) - (a.def.hub || 0) - G.FOOT - 22); continue; }
         if (a.def && a.def.chop && !(a.gz > 0)) { // Holzhauer
           const fr = a.chopSheet || (a.chopSheet = G.chopSheet(G.CAST[a.id])), L = a.def.dir === 3, X = Math.round(room.sx(a.x)), Y = Math.round(room.sy(a.z)), q = t % G.CHOP; s.drawImage(fr[G.chopPose(t)][L ? 1 : 0], X - 42, Y - G.FOOT - 22);
           if (q < .32) for (let k = 0; k < 6; k++) { s.fillStyle = k % 2 ? '#e8c890' : '#c09860'; s.fillRect(Math.round(X + (L ? -1 : 1) * (22 + (k - 2) * q * 26)), Math.round(Y - 22 - q * (60 + k * 14) + q * q * 330), 2, 1); }
           continue; }
         if (a.def && a.def.chop) { const ax = G.restAxe || (G.restAxe = G.SPRITES.axe().c); s.drawImage(ax, Math.round(room.sx(a.x)) + 9, Math.round(room.sy(a.z)) - ax.height + 2); }
         const lat = G.laternen && G.laternen.includes(a) && G.handlaterne(), lx = Math.round(room.sx(a.x)) + (a.dir === 3 || a.dir === 1 ? -14 : 6), ly = Math.round(room.sy(a.z)) - 27; if (lat && a.dir === 1) s.drawImage(lat, lx, ly);
-        s.drawImage(a.sheet, a.sx, a.sy, G.FW, G.FH, Math.round(room.sx(a.x)) - 20, Math.round(room.sy(a.z)) - G.FOOT, G.FW, G.FH); if (lat && a.dir !== 1) s.drawImage(lat, lx, ly); continue; }
+        s.drawImage(a.sheet, a.sx, a.sy, G.FW, G.FH, Math.round(room.sx(a.x)) - 20, Math.round(room.sy(a.z)) - (a.def?.hub || 0) - G.FOOT, G.FW, G.FH); if (a.def?.saat && a.moving && a.dir < 2 && a.fr > 1 && a.fr < 5) { const m = a.dir ? 1 : -1, X = Math.round(room.sx(a.x)), Y = Math.round(room.sy(a.z)); for (let k = 0; k < 7; k++) { const q = (a.fr - 2) / 3 + (k % 3) * .12; s.fillStyle = k & 1 ? '#e8cc88' : '#c09a50'; s.fillRect(X + m * Math.round(15 + k * 1.6 + q * 12), Y - 32 + Math.round(q * q * 24 + (k * 5 % 7)), 1, 1); } } if (lat && a.dir !== 1) s.drawImage(lat, lx, ly); continue; }
       if (it.under) it.under(s, t); const pl = actors[0], hid = pl && it.c && it.c.height > 60 && it.c.width > 40 && it.key > pl.z && pl === G.player && room.d.ext && covers(it, room.sx(pl.x), room.sy(pl.z) - 26); if (hid) s.globalAlpha = .45; if (it.c) s.drawImage(it.c, it.x, it.y); s.globalAlpha = 1; if (it.over) it.over(s, t);
     }
     // Vordergrund: Seitenwände, Schnittkante vorne
     drawWalls(room);
+    // fallendes Laub: trudelt mit dem Wind und dreht sich dabei
+    for (const q of room.leaves) { const v = 11 + q.s * 9, y = (q.y + t * v) % (room.H + 20) - 10, x = ((q.x + t * 7 + Math.sin(t * (1.1 + q.s) + q.ph) * 12) % (room.W + 20) + room.W + 20) % (room.W + 20) - 10, k = Math.sin(t * (3 + q.s * 2) + q.ph), w = Math.abs(k) > .6 ? 3 : 2; s.fillStyle = q.col; s.fillRect(Math.round(x), Math.round(y), w, k > 0 ? 2 : 1); s.fillStyle = 'rgba(60,30,40,.5)'; s.fillRect(Math.round(x), Math.round(y) + (k > 0 ? 2 : 1), w - 1, 1); }
     // Lichtkarte
     if (f.light) {
       const [ar, ag, ab] = amb; l.globalCompositeOperation = 'source-over'; l.fillStyle = `rgb(${ar},${ag},${ab})`; l.fillRect(0, 0, room.W, room.H);
@@ -234,16 +242,14 @@
       for (const sh of room.shafts) { const [x, y, w, h] = sh.win; s.globalAlpha = LT.hof; s.drawImage(glowOf(LT.ton), x - w * .6, y - h * .3, w * 2.2, h * 1.6); }
       s.globalAlpha = 1;
     }
-    if (f.beams && LT.staub) for (const p of room.dust) { const x = p.x + Math.sin(t * .3 + p.ph) * 4 + (p.pollen ? (t * 4 + p.s * 300) % room.W - p.x * .0 : 0), y = p.y + Math.sin(t * .23 + p.ph * 2) * 5; const tw = .4 + .6 * Math.max(0, Math.sin(t * (1 + p.s) + p.ph)); s.fillStyle = `rgba(255,236,190,${(p.pollen ? .5 : .65) * tw})`; s.fillRect(Math.round(p.pollen ? (p.x + t * 5 * (.5 + p.s)) % room.W : x), Math.round(y), 1, 1); }
-    // Funkeln: vierzackige Sternchen in Lichtstrahlen und über Blumen, Schmetterlinge im Garten
+    if (f.beams && LT.staub && !(room.d.ext && night)) for (const p of room.dust) { const x = p.x + Math.sin(t * .3 + p.ph) * 4 + (p.pollen ? (t * 4 + p.s * 300) % room.W - p.x * .0 : 0), y = p.y + Math.sin(t * .23 + p.ph * 2) * 5; const tw = .4 + .6 * Math.max(0, Math.sin(t * (1 + p.s) + p.ph)); s.fillStyle = `rgba(255,236,190,${(p.pollen ? .5 : .65) * tw})`; s.fillRect(Math.round(p.pollen ? (p.x + t * 5 * (.5 + p.s)) % room.W : x), Math.round(y), 1, 1); }
+    // Funkeln: vierzackige Sternchen in Lichtstrahlen, nur in Räumen
     if (f.sparkle) {
-      if (LT.staub) for (let k = 0; k < room.dust.length; k += 7) { const p = room.dust[k], tw = Math.sin(t * (1.3 + p.s) + p.ph * 3); if (tw < .82) continue; const a = (tw - .82) / .18, x = Math.round(p.x + Math.sin(t * .3 + p.ph) * 4), y = Math.round(p.y + Math.sin(t * .23 + p.ph * 2) * 5); s.fillStyle = `rgba(255,246,210,${a})`; s.fillRect(x, y - 2, 1, 5); s.fillRect(x - 2, y, 5, 1); s.fillStyle = `rgba(255,255,255,${a})`; s.fillRect(x, y, 1, 1); }
+      if (LT.staub && !room.d.ext) for (let k = 0; k < room.dust.length; k += 7) { const p = room.dust[k], tw = Math.sin(t * (1.3 + p.s) + p.ph * 3); if (tw < .82) continue; const a = (tw - .82) / .18, x = Math.round(p.x + Math.sin(t * .3 + p.ph) * 4), y = Math.round(p.y + Math.sin(t * .23 + p.ph * 2) * 5); s.fillStyle = `rgba(255,246,210,${a})`; s.fillRect(x, y - 2, 1, 5); s.fillRect(x - 2, y, 5, 1); s.fillStyle = `rgba(255,255,255,${a})`; s.fillRect(x, y, 1, 1); }
       s.globalCompositeOperation = 'source-over';
       for (const b of room.flies) { const x = b.x + Math.sin(t * .37 + b.ph) * 60 + Math.sin(t * 1.3 + b.ph) * 8, y = b.y + Math.sin(t * .51 + b.ph * 2) * 30 + Math.sin(t * 2.1) * 3, fl = Math.abs(Math.sin(t * 14 + b.ph)) > .5 ? 2 : 1; s.fillStyle = b.col; s.fillRect(Math.round(x) - fl - 1, Math.round(y) - 1, fl, 2); s.fillRect(Math.round(x) + 1, Math.round(y) - 1, fl, 2); s.fillStyle = '#4a3a3a'; s.fillRect(Math.round(x), Math.round(y) - 1, 1, 2); }
     }
     s.globalCompositeOperation = 'source-over';
-    // fallendes Laub: trudelt mit dem Wind und dreht sich dabei
-    for (const q of room.leaves) { const v = 11 + q.s * 9, y = (q.y + t * v) % (room.H + 20) - 10, x = ((q.x + t * 7 + Math.sin(t * (1.1 + q.s) + q.ph) * 12) % (room.W + 20) + room.W + 20) % (room.W + 20) - 10, k = Math.sin(t * (3 + q.s * 2) + q.ph), w = Math.abs(k) > .6 ? 3 : 2; s.fillStyle = q.col; s.fillRect(Math.round(x), Math.round(y), w, k > 0 ? 2 : 1); s.fillStyle = 'rgba(60,30,40,.5)'; s.fillRect(Math.round(x), Math.round(y) + (k > 0 ? 2 : 1), w - 1, 1); }
     s.restore(); l.restore();
     // Ausschnitt in die Ansicht
     vctx.fillStyle = BG; vctx.fillRect(0, 0, VW, VHT);

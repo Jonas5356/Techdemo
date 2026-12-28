@@ -10,7 +10,7 @@
   G.ROOMS.s_halle = innen({
     name: 'Eingangshalle', W: 18, D: 11.5, H: 6.8, floor: 'marmor', paper: 'halle', cap: '#6e5a48', doorWood: '#54321f',
     win: [{ wall: 'n', at: 9, s: 'bogen', y: 4.72, say: null }],
-    deco: [{ s: 'geweih', v: 1, at: 1.5, y: 5 }, { s: 'geweih', v: 3, at: 1.5, y: 3 }, { s: 'geweih', v: 4, at: 16.5, y: 5 }, { s: 'geweih', v: 5, at: 16.5, y: 3, iz: 0, say: 'Die Geweihe hängen der Größe nach. Das letzte hat keine Enden.' }],
+    deco: [{ s: 'geweih', v: 1, at: 1.96, y: 5 }, { s: 'geweih', v: 3, at: 1.96, y: 3 }, { s: 'geweih', v: 4, at: 16.5, y: 5 }, { s: 'geweih', v: 5, at: 16.5, y: 3, iz: 0, say: 'Die Geweihe hängen der Größe nach. Das letzte hat keine Enden.' }],
     doors: [{ wall: 's', at: 9, stein: true, to: 'schloss', spawn: [28, 10.9, 0], if: tag, no: ZU }, { wall: 'w', at: 6.7, to: 's_salon', spawn: [17, 5.4, 3] }, { wall: 'e', at: 6.7, to: 's_speise', spawn: [1, 5.8, 2] },
       { rect: [4.4, .5, .9, .42], to: 's_gesinde', spawn: [8.6, 6.9, 1] }, { rect: [12.75, .5, .9, .42], to: 's_kueche', spawn: [2.6, 7.4, 1] }, { rect: [7.2, .1, 3.6, .7], to: 'o_galerie', spawn: [16.75, 6.4, 1] }],
     obj: [
@@ -26,7 +26,7 @@
 
   G.ROOMS.s_salon = innen({
     name: 'Salon', W: 18, D: 9.5, H: 5.2, floor: 'salonboden', paper: 'seide', cap: '#7a6a58', doorWood: '#6e4a30',
-    win: [2, 4.6, 13.9, 16.4].map(at => ({ wall: 'n', at, s: 'saal', v: '#7c8a8e', y: 2.6, steps: wald })),
+    win: [3.3, 5.35, 13.9, 16.4].map(at => ({ wall: 'n', at, s: 'saal', v: '#7c8a8e', y: 2.6, steps: wald })),
     deco: [{ s: 'verhaengt', at: 11.5, y: 3.2, say: 'Ein Bild unter einem Tuch.' }],
     doors: [{ wall: 'e', at: 5.4, to: 's_halle', spawn: [1, 6.7, 2] }, { wall: 'w', at: 5.4, to: 's_biblio', spawn: [15, 5.4, 3] }],
     obj: [

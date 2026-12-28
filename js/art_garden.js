@@ -101,13 +101,13 @@
     foliage(p, 43, 42, 38, 32, '', 130, seed + 3, { blob: 3.4, tone: .04 });
     for (let k = 0; k < 22; k++) { const a = g() * 6.28, d = Math.sqrt(g()) * .9, x = 43 + Math.cos(a) * d * 34, y = 44 + Math.sin(a) * d * 28; p.ell(x, y, 1.6, 1.6, R(g() < .7 ? '#d0483e' : '#f0b83e', 5), { spec: 1.2 }); }
   }, 43);
-  S.willow = () => sprite(120, 140, p => {
+  S.willow = () => G.PX.folge(f => sprite(120, 140, p => {
     const g = rng(4), bark = R('#6a5848', 7), lf = GR;
     p.ell(60, 135, 34, 6, SH, { v: 0, alpha: 60 });
     p.cap(60, 136, 58, 70, 5, 3, bark); p.cap(58, 80, 40, 52, 2, 1.5, bark); p.cap(58, 76, 80, 50, 2, 1.5, bark);
     foliage(p, 60, 50, 46, 30, '', 110, 9, { tone: .08 });
-    for (let k = 0; k < 70; k++) { const x = 14 + g() * 92, y0 = 30 + g() * 30, len = 50 + g() * 50 - Math.abs(x - 60) * .3; for (let i = 0; i < len; i++) { const y = y0 + i; if (y > 132) break; p.set(x + Math.sin(i * .08 + k) * 1.5, y, p.rv(lf, .65 - i / len * .35 + (k % 3) * .05, x | 0, y | 0)); } }
-  }, 60);
+    for (let k = 0; k < 70; k++) { const x = 14 + g() * 92, y0 = 30 + g() * 30, len = 50 + g() * 50 - Math.abs(x - 60) * .3; for (let i = 0; i < len; i++) { const y = y0 + i; if (y > 132) break; p.set(x + Math.sin(i * .08 + k) * 1.5 + Math.sin(f * 1.05 + k * .22) * 2.4 * (i / len) ** 1.6, y, p.rv(lf, .65 - i / len * .35 + (k % 3) * .05, x | 0, y | 0)); } }
+  }, 60), [0, 1, 2, 3, 4, 5], 1.5, { streu: 1 });
   S.reeds = (seed = 1) => sprite(26, 34, p => {
     const g = rng(seed), r = GR;
     for (let k = 0; k < 14; k++) { const x = 4 + g() * 18, h = 14 + g() * 16, lean = (g() - .5) * 6; p.line(x, 32, x + lean, 32 - h, r[2 + (k % 4)]); if (k % 4 === 0) p.cap(x + lean, 32 - h + 2, x + lean, 32 - h + 7, 1.4, 1.4, R('#7a4a2a', 5)); }

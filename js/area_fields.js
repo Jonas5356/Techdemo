@@ -50,7 +50,7 @@
       ...Array.from({ length: 9 }, (_, k) => deko('shrub', 44 + k * 1.8, 11.3 + k * .16 + (k % 3) * .2, 2 + k)),
       // Kartoffelacker
       { t: 'potFire', x: 9.6, z: 22.6, w: 2, d: .7, noGrass: true, shadow: false, say: 'Ein Kartoffelfeuer. In der Asche liegen Erdäpfel, mehr als die Leute hier essen können.' },
-      ...[[2.4, 21.8, 1], [4.9, 22.2, 2], [7.2, 21.6, 1], [12.4, 21, 2], [2.6, 24.3, 2]].map(([x, z, v]) => spr('potHeap', x, z, { v, w: .9, d: .3, x: x - .45, noGrass: true })), spr('basket', 4.3, 19.7, { solid: false }), spr('basket', 8.8, 18.9, { solid: false }),
+      ...[[2.4, 21.8, 1], [4.9, 22.2, 2], [7.2, 21.6, 1], [12.4, 21, 2], [2.6, 24.3, 2]].map(([x, z, v]) => spr('potHeap', x, z, { v, w: .9, d: .3, x: x - .45, noGrass: true })),
       // Vermessung
       spr('trig', 48.4, 12.6, { x: 47, w: 2.8, d: .5, noShade: true, castH: 40, say: 'Ein Vermessungssignal aus Latten, wie man sie überall in der Monarchie sieht. Das Lot in der Mitte hängt nicht senkrecht. Es zeigt auf den Acker.' }),
       spr('kkStone', 17.4, 14.9, { w: .5, d: .3, x: 17.2, say: 'Ein Grenzstein des Katasters, KK 51. Drei Schritte weiter steckt derselbe Stein noch einmal, mit derselben Zahl.', note: G.posten('aecker') }), spr('kkStone', 18.9, 15.1, { w: .5, d: .3, x: 18.7, say: 'Ein Grenzstein des Katasters, KK 51. Drei Schritte daneben steht er noch einmal.', note: G.posten('aecker') }), spr('kkStone', 50.9, 37.4, { w: .5, d: .3, x: 50.7 }),
@@ -68,9 +68,9 @@
     seats: [{ id: 'bank_feld', x: 43.1, z: 20.9, dir: 0, keyOff: .25, stand: [43.1, 21.5], standDir: 0, onSit: warten('In einer Stunde hat niemand auf dem Acker getrunken, niemand gerastet, niemand geredet.', 'Es wird Abend. Niemand auf dem Feld macht Feierabend.', 'Es ist dunkel. Sie haben niemanden heimgehen sehen.', 'Der Morgen ist grau. Die Vogelscheuchen stehen, wo sie gestern standen. An den Stangen klebt frische Erde.') }],
     lights: [],
     npc: [
-      { id: 'bauer', x: 34.7, z: 30.6, dir: 2, if: tag, gaze: 3.4 }, { id: 'aufseher', x: 16.6, z: 17.4, dir: 2, if: tag, gaze: 5 },
-      ...graeber.map(([x, z], k) => ({ id: k % 2 ? 'baeuerin2' : 'baeuerin', key: 'grab' + k, x, z, dir: 0, if: tag, gaze: 3 })),
-      ...saemann.map((x, k) => ({ id: k === 1 ? 'bauer' : 'bauer2', key: 'saat' + k, x, z: 19.6, dir: 0, if: tag, wander: [[x, 34], [x, 19.6]], pause: 3, slow: .4, gaze: 2.6, grp: 'saat' })),
+      { id: 'bauer', x: 33.8, z: 30.1, dir: 2, werk: 'pfluegen', if: tag, gaze: 3.4 }, { id: 'aufseher', x: 16.6, z: 17.4, dir: 2, if: tag, gaze: 5 },
+      ...graeber.map(([x, z], k) => ({ id: k % 2 ? 'baeuerin2' : 'baeuerin', key: 'grab' + k, x, z, dir: 0, werk: 'klauben', if: tag, gaze: 3 })),
+      ...saemann.map((x, k) => ({ id: k === 1 ? 'bauer' : 'bauer2', key: 'saat' + k, x, z: 19.6, dir: 0, if: tag, wander: [[x, 34], [x, 19.6]], pause: 3, slow: .4, saat: 1, gaze: 2.6, grp: 'saat' })),
       { id: 'baeuerin2', key: 'garbe', x: 18, z: 6.4, dir: 3, if: tag, wander: [[18, 6.4], [18, 9.6]], slow: .4, gaze: 3 }, { id: 'baeuerin', key: 'tenne', x: 10.2, z: 34.4, dir: 1, if: tag, gaze: 2.6 }],
   };
 })();

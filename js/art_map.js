@@ -62,7 +62,7 @@
     return K;
   };
   // Ufer: oben eine Erdkante mit überhängendem Gras, unten ein heller Saum; große Kiesel im Wasser
-  const banks = (p, K, W, H) => {
+  const banks = (p, K, W, H, ruhig) => {
     const w = 119, er = R('#6a4e38', 7), gr = MAT.g.r, st = R('#9a948c', 7);
     for (let y = 8; y < H - 3; y++) for (let x = 2; x < W - 2; x++) {
       const i = y * W + x; if (K[i] !== w) continue;
@@ -70,7 +70,7 @@
       if (up < 5) { p.set(x, y, up < 1 ? gr[2] : p.rv(er, .6 - up * .1 + (hash(x, y, 5) - .5) * .3, x, y)); if (up === 4) p.set(x, y, [26, 36, 56]); }
       else if (K[i - 2] !== w || K[i + 2] !== w) p.set(x, y, [36, 58, 74], 170);
       else if (K[i + W] !== w) p.set(x, y, [176, 206, 208], 150);
-      if (up >= 6 && hash(x, y, 77) < (K[i - 7] !== w || K[i + 7] !== w ? .006 : .0007)) { p.ell(x, y, 2.4 + hash(x, y, 7) * 2, 1.7, st, { amb: .3 }); p.rect(x - 2, y + 2, 5, 1, [190, 214, 216], 150); }
+      if (up >= 6 && !ruhig && hash(x, y, 77) < (K[i - 7] !== w || K[i + 7] !== w ? .006 : .0007)) { p.ell(x, y, 2.4 + hash(x, y, 7) * 2, 1.7, st, { amb: .3 }); p.rect(x - 2, y + 2, 5, 1, [190, 214, 216], 150); }
     }
   };
   // Punkte im Wasser, auf denen später Glanzlichter treiben (dir: Fließrichtung je Abschnitt)
@@ -80,7 +80,7 @@
     const d = room.d, { W, H } = room, ox = room.sx(0), fy = room.sy(0), M = d.map, rows = M.length, cols = M[0].length, pad = d.mapPad || {};
     const at = (ix, iz) => { if (iz < 0 && pad.n) return pad.n; if (iz >= rows && pad.s) return pad.s; if (ix < 0 && pad.w) return pad.w; if (ix >= cols && pad.e) return pad.e; return M[Math.max(0, Math.min(rows - 1, iz))][Math.max(0, Math.min(cols - 1, ix))]; };
     const horiz = (ix, iz) => at(ix - 1, iz) === at(ix, iz) || at(ix + 1, iz) === at(ix, iz);
-    const p = new G.Pix(W, H), kind = d.strokes ? strokeMap(room, at) : null;
+    const p = new G.Pix(W, H), kind = d.strokes ? strokeMap(room, at) : null, ruhig = (d.strokes || []).find(s => s.ch === 'w' && s.still), FASS = R('#8c9486', 8, .7, .7), DACH = R('#5a5a66', 7, .8, .8);
     p.rect(0, 0, W, H, (x, y) => {
       const X = (x - ox) / T, Z = (y - fy) / T, ix = Math.floor(X), iz = Math.floor(Z);
       let ch = kind ? String.fromCharCode(kind[y * W + x]) : at(ix, iz);
@@ -135,13 +135,18 @@
         case 'ballast': return p.rv(m.r, .32 + h1 * .42 + (n - .5) * .2 - (hash(x - 1, y - 1, 9) > .8 ? .12 : 0), x, y, .2);
         case 'gravel': { let v = .55 + (n - .5) * .3; if (h1 < .14) v += .2; else if (h1 > .86) v -= .2; return p.rv(m.r, v, x, y, .5); }
         case 'cobble': { const cx = mod(x - ox + (Math.floor(lz / 5) % 2) * 3, 6), cz = lz % 5, e = Math.max(Math.abs(cx - 2.5) / 3, Math.abs(cz - 2) / 2.5); return p.rv(m.r, .68 - Math.max(0, e - .5) * .8 + (cx < 2 && cz < 2 ? .08 : 0) + (hash(Math.floor((x - ox + (Math.floor(lz / 5) % 2) * 3) / 6), Math.floor((y - fy) / 5), 2) - .5) * .14 + (n - .5) * .15, x, y, .3); }
-        case 'water': { const st = fbm(x / 4 + Math.sin(y * .06) * 2, y / 26, 33), bed = fbm(x / 8, y / 8, 47); return p.rv(m.r, .36 + (n - .5) * .2 + Math.max(0, st - .56) * .7 - Math.max(0, .42 - st) * .5 + (bed > .64 ? .1 : 0) + (hash(x, y >> 2, 3) < .012 ? .4 : 0), x, y, .5); }
+        case 'water': if (ruhig) { // stehendes Wasser: waagrechte Bänder, darin das Schloss auf dem Kopf, ohne Turm
+          const [cx, top] = ruhig.spiegel, q = Z - top, wob = Math.sin(y * .55) * 1.6 + Math.sin(y * .21 + 1) * 1.2, u = (X - cx) * T + wob, band = Math.sin(y * 1.25 + fbm(x / 24, y / 5, 402) * 6), v = .34 + (n - .5) * .12 + (band > .82 ? .12 : 0) + Math.max(0, .9 - q) * -.1;
+          if (Math.abs(u) < 62 && q > .5 && hash(x >> 2, y, 71) > .12 && band < .9) { const yy = q * T - 12, g = Math.abs(u) < 13, dach = g ? 46 : 40; if (yy < dach) { const f = Math.abs(((u + 200) % 13) - 6.5) < 2.4 && (yy > 6 && yy < 15 || yy > 22 && yy < 32); return p.rv(FASS, f ? .14 : .47 + (g ? .08 : 0) + (n - .5) * .16 - (Math.abs(yy - 18.5) < 1 ? .14 : 0), x, y, .5); } const h = yy - dach; if (h < 17 - Math.max(0, Math.abs(u) - 48) * 1.2) return p.rv(DACH, .44 + (n - .5) * .2 - h * .008, x, y, .5); }
+          return p.rv(m.r, v, x, y, .5);
+        }
+        { const st = fbm(x / 4 + Math.sin(y * .06) * 2, y / 26, 33), bed = fbm(x / 8, y / 8, 47); return p.rv(m.r, .36 + (n - .5) * .2 + Math.max(0, st - .56) * .7 - Math.max(0, .42 - st) * .5 + (bed > .64 ? .1 : 0) + (hash(x, y >> 2, 3) < .012 ? .4 : 0), x, y, .5); }
         case 'field': { const fur = Math.sin((y - fy) * 1.4 + Math.sin(x * .02) * 2); return p.rv(m.r, .45 + fur * .14 + (n - .5) * .25 + (h1 < .05 ? .2 : 0), x, y, .4); }
         case 'stubble': { const row = mod(y - fy + Math.sin(x * .013) * 6 | 0, 7), st = hash(x >> 1, Math.floor((y - fy + Math.sin(x * .013) * 6) / 7), 14); if (row < 3 && st < .55) return p.rv(m.r, [.95, .72, .5][row] - (x & 1) * .16, x, y, .3); if (row === 3) return p.rv(R('#7a5a3e', 8), .3 + h1 * .16, x, y, .4); return p.rv(R('#94703f', 8), .46 + (n - .5) * .4 + (h1 < .12 ? .26 : h1 > .93 ? -.2 : 0), x, y, .5); }
       }
       return [255, 0, 255];
     });
-    if (kind) banks(p, kind, W, H);
+    if (kind) banks(p, kind, W, H, ruhig);
     // Karrenspuren entlang einer Linie
     for (const tr of d.tracks || []) { const er = MAT.e.r; for (const [x, z, nx, nz] of curve(tr, 1.5 / T)) for (const s of [-1, 1]) { const px = room.sx(x) + nx * s * 8, py = room.sy(z) + nz * s * 7, w = fbm(px / 13, py / 13, 23); if (w < .36) continue; for (let i = -2; i <= 2; i++) { const X = Math.round(px + nx * i), Y = Math.round(py + nz * i), q = kind ? String.fromCharCode(kind[Y * W + X] || 0) : ''; if (q === 'w') continue; p.set(X, Y, er[Math.abs(i) < 2 ? 2 + (hash(X, Y, 4) < .4 ? 1 : 0) : i < 0 ? 3 : 7], Math.abs(i) < 2 ? 170 : 90); } } }
     // Gleise: Schwellen und zwei Schienen
@@ -154,7 +159,8 @@
     // Laub, vom Wald herübergeweht: dicht an den Gleisen, spärlich zur Straße hin
     if (d.leaves) { const g = G.rng(9137), lc = [R('#c8702c', 7), R('#d8a040', 7), R('#a84c2a', 7), R('#8a7a34', 7)]; for (let k = 0; k < W * H / 60; k++) { const x = g() * W | 0, y = g() * H | 0, Z = (y - fy) / T; if (fbm(x / 21, y / 13, 71) - Math.max(0, Z) * .018 < .5 + g() * .1) continue; const c = lc[g() * 4 | 0], v = 2 + (g() * 4 | 0); p.set(x, y, c[v]); p.set(x + 1, y, c[v]); if (g() < .5) p.set(x + (g() * 2 | 0), y - 1, c[Math.min(6, v + 1)]); p.set(x + 1, y + 1, [54, 36, 44], 120); } }
     const kAt = (x, z) => kind ? String.fromCharCode(kind[Math.max(0, Math.min(H - 1, Math.round(room.sy(z)))) * W + Math.max(0, Math.min(W - 1, Math.round(room.sx(x))))]) : at(Math.floor(x), Math.floor(z));
-    if (kind) { room.wet = (x, z) => kAt(x, z) === 'w' && !(d.dry || []).some(([a, b, w, h]) => x >= a && x <= a + w && z >= b && z <= b + h); room.flow = flowPts(room, kind); }
+    if (kind) { room.wet = (x, z) => kAt(x, z) === 'w' && !(d.dry || []).some(([a, b, w, h]) => x >= a && x <= a + w && z >= b && z <= b + h); room.flow = flowPts(room, kind);
+      if (ruhig) { const g = G.rng(43), P = []; for (let k = 0; k < 9000 && P.length < 90; k++) { const x = g() * W | 0, y = g() * H | 0, L = 3 + g() * 8 | 0, w = 119; if (kind[y * W + x] !== w || kind[y * W + x + L] !== w || kind[Math.max(0, y - 7) * W + x] !== w || kind[Math.max(0, y - 7) * W + x + L] !== w) continue; P.push([x, y, L, g() * 6.28, .5 + g() * .9]); } room.schimmer = P; } }
     return { c: p.canvas(), surfAt: (x, z) => (d.dry || []).some(([a, b, w, h]) => x >= a && x <= a + w && z >= b && z <= b + h) ? 'boards' : MAT[kAt(x, z)].surf };
   };
 

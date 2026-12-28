@@ -41,6 +41,6 @@
     ],
     seats: [{ id: 'bank_alm', x: 21.4, z: 28.35, dir: 0, keyOff: .3, stand: [21.4, 29.1], standDir: 0, onSit: warten('Die Wolken ziehen unter Ihnen durch.', 'Unten im Dorf gehen die Lichter an, eines nach dem anderen.', 'Unten ist alles dunkel, bis auf die runde Platte in der Mitte der Felder.', 'Die Schafe stehen wieder in ihren Reihen.') }],
     triggers: [],
-    npc: [{ id: 'watah', key: 'w1', x: 19.6, z: 13.6, dir: 2, if: tag, gaze: 4 }, { id: 'juhas', key: 'j1', x: 46.6, z: 24.4, dir: 2, if: arbeit, gaze: 3.4 }, { id: 'juhas', key: 'j2', x: 23.6, z: 13.9, dir: 3, if: abend, gaze: 3.4 }],
+    npc: [{ id: 'watah', key: 'w1', x: 22.52, z: 12.45, dir: 3, werk: 'ruehren', if: tag, gaze: 4 }, { id: 'juhas', key: 'j1', x: 46.6, z: 24.4, dir: 2, if: arbeit, gaze: 3.4 }, { id: 'juhas', key: 'j2', x: 23.6, z: 13.9, dir: 3, if: abend, gaze: 3.4 }],
   };
 })();
