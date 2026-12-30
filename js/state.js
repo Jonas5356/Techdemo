@@ -34,7 +34,8 @@
   const HOURS = [[300, 'morgen'], [510, 'vormittag'], [690, 'mittag'], [840, 'nachmittag'], [1050, 'abend'], [1200, 'nacht']], START = { morgen: 420, vormittag: 570, mittag: 720, nachmittag: 930, abend: 1080, nacht: 1290 };
   G.timeAt = c => { let l = 'nacht'; for (const [m, n] of HOURS) if (c >= m) l = n; return l; };
   G.setTime = l => { G.S.time = l; G.S.clock = START[l]; G.S.lantern = l === 'nacht'; };
-  G.advance = m => { const a = G.S.clock, b = G.S.stich ? Math.min(Math.max(a, 1040), a + m) : a + m; // Am Morgen danach wird es nicht mehr Abend
+  G.uhrNach = m => { const a = G.S.clock; return G.S.stich ? Math.min(Math.max(a, 1040), a + m) : a + m; }; // Am Morgen danach wird es nicht mehr Abend
+  G.advance = m => { const a = G.S.clock, b = G.uhrNach(m);
     if ((a < 300 && b >= 300) || b >= 1740) G.S.day++; G.S.clock = b % 1440; G.S.time = G.timeAt(G.S.clock); G.S.lantern = G.S.time === 'nacht'; };
   G.sleep = () => { if (G.S.clock >= 300) G.S.day++; G.S.clock = 450; G.S.time = 'morgen'; G.S.lantern = false; };
   G.duration = m => { const q = Math.round(m / 5) * 5, h = Math.floor(q / 60), r = q % 60; return (h ? h + (h === 1 ? ' Stunde' : ' Stunden') : '') + (h && r ? ' ' : '') + (r ? r + ' Minuten' : ''); };

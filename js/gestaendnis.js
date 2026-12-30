@@ -24,6 +24,7 @@
 
   /* ---------- Bei den Schächten ---------- */
   const M = RO.minen; M.npc.push({ id: OS, key: 'os_m', x: 37.6, z: 16.6, dir: 0, tl: true, starr: true, if: S => dort(S) });
+  M.triggers = [...(M.triggers || []), { id: 'os_wartet', taeglich: true, if: S => dort(S), idle: .7, steps: [[I, 'Beim Bohrturm steht Ostrowski und wartet. Er hat den Mantel bis oben zugeknöpft.']] }];
   for (const [raum, n] of Object.entries(RO).flatMap(([r, d]) => (d.npc || []).map(q => [r, q]))) if (raum === 'dorf' && n.id === OS && n.key === 'os2') { const c = n.if; n.if = S => c(S) && !treffen(S); }
   G.osSchaechte = S => S.room === 'minen' && dort(S); G.BAR.ostrowski = G.osSchaechte;
   const FRAGEN = { id: 'gestaendnis', ask: [

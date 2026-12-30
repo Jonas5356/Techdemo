@@ -7,7 +7,7 @@
     schloss: P('Gebäude', 'Herrenhaus Hlyboke', 62000, 'Zwei Geschosse und Dachboden, über dem Portal die Jahreszahl 1667. Etliche Fenster nur aufgemalt, Putz schadhaft. 62.000 Kronen.'),
     hof: P('Gebäude', 'Stallungen mit Kutsche', 5400, 'Platz für zwanzig Pferde, belegt ist eine Box. Dazu eine Reisekutsche, Polster verdorben. 5.400 Kronen.'),
     turm: P('Gebäude', 'Turm im Herrenhaus', null, 'Steht zur Hälfte im Speisesaal. Keine Tür gefunden, keine Fuge im Stein. Nicht schätzbar.'),
-    muehle: P('Gebäude', 'Mühle an der Tycha', 4800, 'Einstöckiger Blockbau mit unterschlächtigem Rad, ein Mahlgang. Gehört zum Gut. Rad in Ordnung, seit Längerem nicht gemahlen. 4.800 Kronen.'),
+    muehle: P('Gebäude', 'Mühle an der Tycha', 4800, 'Einstöckiger Blockbau mit unterschlächtigem Rad, ein Mahlgang. Rad in Ordnung, seit Längerem nicht gemahlen. 4.800 Kronen.'),
     tenne: P('Gebäude', 'Tenne des Guts', 1900, 'Gefüllt bis unter das Dach. Kerbhölzer für dreiundzwanzig Höfe. 1.900 Kronen.'),
     aecker: P('Grund und Boden', 'Äcker', 37800, 'Grenzstein KK 51 steht zweimal, drei Schritte auseinander. Fläche daher vorerst nach der Mappe: 210 Joch zu 180 Kronen.'),
     wald: P('Grund und Boden', 'Fichtenwald', null, 'Dreitausend Joch, nach Angabe des Herrn Grafen. Jahresringe gezählt: 112, an jedem Stumpf. Bestand noch nicht schätzbar.'),

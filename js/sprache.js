@@ -14,6 +14,7 @@
   s('Там, у Глибокому, люди не пропадають. Їх просто більше не видно.', 'Dort in Hlyboke gehen die Leute nicht verloren. Man sieht sie nur nicht mehr.');
   s('НЕ БУДІТЬ.', 'Nicht wecken.', { von: 'Kundmachung am Bahnhof', dazu: [[IO, 'Das habe ich geschrieben. Im Juli. Es war weit zu gehen.']] });
   // Dorf
+  s('Пан надовго до нас?', 'Bleibt der Herr lange bei uns?');
   s('Вітаємо вас, вельможний пане. Хліб-сіль.', 'Seien Sie gegrüßt, gnädiger Herr. Brot und Salz.', { stimmt: 1 });
   s('Як спалося, пане? Ви нічого не чули?', 'Wie haben Sie geschlafen, Herr? Haben Sie nichts gehört?');
   s('Дев’ятий пан. Дай Боже, останній.', 'Der neunte Herr. Gebe Gott, der letzte.');

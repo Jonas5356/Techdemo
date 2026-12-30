@@ -42,12 +42,13 @@
     room.npcs = [];
     for (const n of room.d.npc || []) {
       if (!cond(n.if) || n.id === G.S.companion || G.fehltHeute(G.S, n)) continue;
-      const ck = n.key || n.id, a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); if (n.wo && !a.scripted) [a.x, a.z] = n.wo(G.S); if (place) a.hut = undefined; huete(a); frame(a); room.npcs.push(a);
+      const ck = n.key || n.id; if (place && room.cache[ck] && room.cache[ck].warMit) delete room.cache[ck]; // wer mitgegangen ist, steht beim nächsten Mal wieder an seinem Platz
+      const a = room.cache[ck] || (room.cache[ck] = actor(n.id, n)); if (n.wo && !a.scripted) [a.x, a.z] = n.wo(G.S); if (place) a.hut = undefined; huete(a); frame(a); room.npcs.push(a);
     }
     if (G.S.companion) {
       let fresh = false;
       if (!comp || comp.id !== G.S.companion) { comp = before.find(n => n.id === G.S.companion) || null; if (!comp) { comp = actor(G.S.companion, { x: player.x, z: player.z }); fresh = true; } }
-      comp.sit = false; kleide(comp); comp.keyOff = 0; comp.tl = true; comp.wander = null; comp.talking = false; comp.def = Object.assign({}, comp.def, { reach: 0 });
+      comp.warMit = true; comp.sit = false; kleide(comp); comp.keyOff = 0; comp.tl = true; comp.wander = null; comp.talking = false; comp.def = Object.assign({}, comp.def, { reach: 0 });
       if (place || fresh) {
         comp.hidden = false; comp.path = null; comp.scripted = false;
         const [fx, fz] = DIRV[player.dir]; comp.x = player.x - fx * .9; comp.z = player.z - fz * .9;
@@ -358,7 +359,7 @@
     const pl = G.PLACES[M.sel], here = M.sel === room.d.valley, r = here ? null : G.route(room.d.valley, M.sel), S = G.S; let sub, btn = '', can = false;
     if (here) sub = `Hier sind Sie. Tag ${S.day}, ${G.TIMES[S.time].label}.`;
     else if (!cond(pl.open)) sub = 'Es wird dunkel. Ostrowski geht zum Schloss.';
-    else { sub = `${G.duration(r.min)} zu Fuß. Ankunft: ${G.TIMES[G.timeAt((S.clock + r.min) % 1440)].label}.`; btn = 'Hingehen'; can = true; }
+    else { sub = `${G.duration(r.min)} zu Fuß. Ankunft: ${G.TIMES[G.timeAt(G.uhrNach(r.min) % 1440)].label}.`; btn = 'Hingehen'; can = true; }
     $('mname').textContent = pl.name; $('msub').textContent = sub; $('mgo').textContent = btn; $('mgo').hidden = !can;
   }
   function mapPick(id) { if (M.go || !id) return; if (M.sel !== id) G.au.blip(); M.sel = id; mapInfo(); }
@@ -477,9 +478,15 @@
   $('dbgWipe').addEventListener('click', () => { G.wipe(); location.reload(); });
 
   /* ---------- Start ---------- */
+  // Steht Hollerer laut Spielstand in einer Wand oder im Wasser, kommt er auf die nächste freie Stelle
+  function befreien() {
+    if (player.seat || !hit(player.x, player.z, player.r, player)) return; const x0 = Math.min(room.d.W, Math.max(0, player.x)), z0 = Math.min(room.d.D, Math.max(0, player.z));
+    for (let r = .25; r < 60; r += .25) for (let k = 0; k < 32; k++) { const x = x0 + Math.cos(k * Math.PI / 16) * r, z = z0 + Math.sin(k * Math.PI / 16) * r; if (!hit(x, z, player.r, player)) { player.x = x; player.z = z; spur = [[x, z]]; syncNpcs(true); camFollow(true); savePos(); return; } }
+  }
+  const hud = $('hud');
   function startGame(cont) {
     if (mode !== 'title') return; G.au.init(); $('title').classList.add('gone');
-    if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; G.nachtragen(G.S); enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); if (G.flag('nacht1') && !G.flag('rundgang') && room.d.ext) toast('Im Schloss wartet man mit dem Frühstück auf Sie.'); return; }
+    if (cont && G.load() && G.S.room && G.ROOMS[G.S.room]) { mode = 'play'; G.nachtragen(G.S); enter(G.S.room, G.S.pos || G.ROOMS[G.S.room].start || [2, 2, 0]); befreien(); if (G.flag('nacht1') && !G.flag('rundgang') && room.d.ext) toast('Im Schloss wartet man mit dem Frühstück auf Sie.'); return; }
     G.newGame(); mode = 'play'; const s = G.START;
     if (G.freeRoam) { G.S.day = 2; G.S.flags.rundgang_tag = 2; G.setTime('vormittag'); for (const f of ['frei', 'im_dorf', 'nacht1', 'rundgang', 'ostrowski', 'vname', 'trig:morgen_schloss', ...Object.keys(G.ROOMS).map(r => 'entered:' + r)]) G.set(f); enter('dorf', G.ROOMS.dorf.arrive.schloss); setTimeout(openMap, 500); return; }
     G.setTime(s.time); showCard(s.card, () => { enter(s.room, s.at); mode = 'play'; });
@@ -565,6 +572,8 @@
       if (time % G.CHOP < dt && mode !== 'title') { let v = 0; for (const n of room.npcs) if (n.def.chop && !n.hidden && !(n.gz > 0)) v = Math.max(v, 1 - Math.hypot(player.x - n.x, player.z - n.z) / 34); if (v) G.au.chop(v * v); }
     }
     typeTick(dt); portraitTick(); mapTick(dt);
+    // Steht jemand unter den Knöpfen, werden sie durchsichtig
+    if (room) { const h = hud.getBoundingClientRect(); hud.classList.toggle('weg', mode === 'play' && [player, ...room.npcs].some(n => { if (n.hidden) return false; const q = G.screenOf(room, n.x, n.z, 0), hoch = q.y - G.screenOf(room, n.x, n.z, 70).y; return q.x > h.left - 24 && q.x < h.right + 24 && q.y > h.top && q.y - hoch < h.bottom; })); }
     cand = mode === 'play' && room ? findCand() : null;
     if (cand) {
       let p; if (cand.seat) p = G.screenOf(room, cand.seat.x, cand.seat.z, 30); else if (cand.npc) p = G.screenOf(room, cand.npc.x, cand.npc.z, cand.npc.cat ? 30 : cand.npc.sit ? 58 : 70); else { const [a, b, w, h] = cand.rect; p = G.screenOf(room, a + w / 2, b + h / 2, cand.act === 'lamp' ? 50 : 40); }

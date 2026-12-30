@@ -44,7 +44,7 @@ button{font:inherit;color:inherit}
 .opt:focus-visible{outline:2px solid var(--gold)}
 #bubble{position:fixed;left:0;top:0;margin:-34px 0 0 -14px;width:28px;height:28px;display:grid;place-items:center;font:700 17px/1 Alegreya,serif;color:#2a1a0a;background:#f6e2b0;border:2px solid #6a4a1a;border-radius:50%;opacity:0;transition:opacity .15s;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 #bubble.on{opacity:1;animation:bob 1s ease-in-out infinite}
-#hud{position:fixed;right:16px;top:14px;display:flex;gap:8px}
+#hud{position:fixed;right:16px;top:14px;display:flex;gap:8px;transition:opacity .25s}#hud.weg{opacity:.25}#hud.weg:hover{opacity:1}
 #hud button{background:rgba(253,246,228,.92);color:var(--ink2);border:1px solid var(--gold2);border-radius:4px;padding:8px 14px;font-size:15px;cursor:pointer;min-height:40px}
 #hud button:hover{border-color:var(--gold)}
 #keys{position:fixed;left:20px;bottom:16px;font-size:14px;color:rgba(243,234,214,.75);text-shadow:0 1px 3px #000;pointer-events:none}
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit}
 #bookBody{overflow:auto;padding-right:6px}
 #bookBody h2{margin:6px 0 0;font:700 24px/1.2 "Cormorant SC",serif;color:#3a2620}#bookBody .sub{margin:2px 0 10px;font-style:italic;color:#7a6050;font-size:15px}
 #bookBody h3{margin:16px 0 4px;font:700 17px "Cormorant SC",serif;color:#7a1a26;border-bottom:1px solid rgba(168,122,58,.4)}
-#bookBody .row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .row p{margin:2px 0 0;font-size:15px;color:#6a5444}#bookBody .row>span{white-space:nowrap;font-variant-numeric:tabular-nums}#bookBody .row.nv>span{color:#a08878}
+#bookBody .row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .row p{margin:2px 0 0;font-size:15px;color:#6a5444}#bookBody .row>div{flex:1;min-width:0}#bookBody .row>span{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}#bookBody .row.nv>span{color:#a08878}
 #book .tab[hidden]{display:none}#bookBody .satz{padding:8px 0 9px;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .satz>div{font-size:18px;line-height:1.55;color:#3a2620}#bookBody .satz p{margin:3px 0 0 16px;font-size:16px;color:#5e4434}#bookBody .satz p b{font:700 14px "Cormorant SC",serif;color:#7a1a26;margin-right:3px}#bookBody .row>span.weg{color:#7a4a30;font-style:italic}#bookBody .skizze{display:block;margin:4px auto 14px;image-rendering:pixelated;box-shadow:0 2px 8px rgba(50,30,20,.35)}
 #zahl{position:fixed;left:50%;top:64px;transform:translateX(-50%);min-width:64px;padding:2px 14px;text-align:center;background:rgba(253,246,228,.95);color:var(--ink2);border:1px solid var(--gold2);border-radius:6px;font:700 26px "Cormorant SC",serif;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6}#zahl.on{opacity:1}
 #bookBody .punkt{display:flex;gap:16px;align-items:flex-start;padding:10px 0;border-bottom:1px dotted rgba(168,122,58,.35)}#bookBody .punkt img{width:72px;height:48px;image-rendering:pixelated;flex:none}#bookBody .punkt>div{flex:1}#bookBody .punkt p{margin:1px 0 0;font-size:15px;color:#8a7868}#bookBody .punkt p.da{color:#3a2620;text-decoration:line-through;text-decoration-color:#7a1a26}#bookBody .punkt>span{white-space:nowrap;color:#6a5444}#bookBody .punkt.fertig b{color:#7a1a26}

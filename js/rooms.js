@@ -366,7 +366,10 @@
     stationmaster: S => { const k = S.flags.smt = ((S.flags.smt ?? -1) + 1) % 2; return [k
       ? [SM, 'Pociąg wraca jutro o szóstej rano. Jeżeli pan zmieni zdanie.', pl('Er sagt, morgen fährt kein Zug.', OS)]
       : [SM, 'Dzień dobry. Pan do Hłybokiego? Pan Ostrowski czeka na pana od rana. Niech pan na siebie uważa.', pl('Er sagt, der Zug war heute ausnahmsweise pünktlich.', OS)]]; },
-    baeuerin: S => [
+    baeuerin: S => S.room !== 'bahnhof' ? [ // dieselbe Tracht, aber im Tal
+      [BA, 'Слава Ісусу Христу.', uk('Sie grüßt Sie.', OS)], [BA, 'Пан надовго до нас?', uk('Sie fragt, ob Sie Tabak haben.', OS)],
+      [I, 'Sie wartet die Antwort nicht ab und wischt sich die Hände an der Schürze ab.'],
+    ] : [
       [BA, 'Слава Ісусу Христу.', uk('Sie grüßt Sie.', OS)],
       { keep: true, ask: [
         ['„Слава навіки“ antworten', [[ME, 'Слава навіки.', { lang: 'uk' }], [I, 'Die Frau sieht Sie überrascht an. Für einen Augenblick lächelt sie.'],
