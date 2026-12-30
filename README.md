@@ -105,7 +105,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/ioann.js` | Fund des Wörterbuchs, Nachschlagen, Vater Ioann, Ostrowski einen Satz vorhalten |
 | `js/art_ende.js` | Bilder und Dinge für den Schluss: Figuren, Hefte, die drei Finger, der letzte Stein, das Gutachten, der erste Vogel |
 | `js/art_epilog.js` | Zeitung, Brief und Einberufung in den Epilogen, die zugemauerte Wand |
-| `js/frist.js` | Vor dem Stichtag: die fünf Figuren, Ioanns Bericht, die letzten Hefte, der Durchbruch |
+| `js/frist.js` | Vor dem Stichtag: die fünf Figuren, die Absage, Ioanns Bericht, die letzten Hefte, der Durchbruch |
 | `js/stichtag.js` | Der Stichtag mit seinen drei Wegen und den gesperrten Türen |
 | `js/epilog.js` | Der Morgen danach, das Gutachten, die neun Epiloge und ihre Figuren |
 | `js/abend.js` | Ostrowskis Fragen am Abend, abhängig vom Tag |

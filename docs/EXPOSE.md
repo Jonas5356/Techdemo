@@ -295,6 +295,8 @@ Ostrowski kann man mitnehmen oder stehen lassen. Mit ihm bekommt man Übersetzun
 - **Ostrowskis Geständnis** (gebaut): Ein Beweis genügt, die Wegskizze oder die Quittung. Am Abend liegt er neben Ostrowskis eigenem Zettel, am nächsten Tag redet dieser bei den Schächten. In den Stollen geht er nicht. Er weiß nichts vom Pakt; man kann ihm davon erzählen und entscheidet, ob der Graf von den 400 Gulden erfährt. Danach übersetzt Ostrowski, was gesagt wird.
 - **Die Depesche vom Käufer** (gebaut): Am Morgen danach meldet der Graf eine Ölgesellschaft aus Triest. Sie setzt keine Frist.
 - **Die fünf** (gebaut): Bei Hryts stehen abends fünf Figuren auf dem Tisch. Hollerer kann eine austauschen, eine wegnehmen oder alle stehen lassen.
+- **Die Absage** (gebaut): Er kann auch alle fünf in die Schachtel zurücklegen. Hryts fragt dann, wer antwortet. Meldet sich Hollerer selbst, gilt er eher als Herr, auch wenn er das vorher bestritten hat. Am nächsten Tag steht auf dem Tuch eine einzige neue Figur mit Hut und Mappe; beim guten Ende bekommt er sie geschenkt. Ist Ostrowski dabei, sagt er Hryts, der Herr überlege noch. Die Absage löst nichts, sie führt zu Vater Ioann und lässt sich zurücknehmen. Wer danach abreist, findet trotzdem fünf Paar Schuhe.
+- **Der Hinweis auf die Mulde** (gebaut): Fehlt Hollerer unten die Stimme des Herrn, schickt Ioann ihn in der Nacht und mit der bloßen Hand unter das Haus.
 - **Ioanns Bericht** (gebaut): An der Klause erzählt er, was 1851 an der Öffnung geschah.
 - **Die letzten Hefte** (gebaut): Eines liegt unter dem Haus, das andere hat Ostrowski. Darin steht, dass der Herr am Stichtag Nein sagen darf und dass eine Mauer nur von innen hält.
 - **Der Durchbruch von 1891** (gebaut): das Loch in der Mauer von 1655, am Ende des Stollens.
