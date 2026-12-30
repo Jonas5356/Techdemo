@@ -363,7 +363,7 @@ Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an sei
    5. Der Stichtag und das Ende in zwei Teilen, mit neun Epilogen (fertig).
    6. Gesamttest: vom Prolog bis zu allen drei Enden aus einem echten Spielstand, jeder Raum abgegangen, Bildrate gemessen (fertig). Dabei berichtigt: Wer den Hut abnimmt, steht auch ohne ihn da, und am ersten Abend führt der Weg nur ins Schloss.
 7. **Eigenes Programm für Windows** mit Installer, ohne Browser und ohne Internet (fertig). Das Spiel selbst bleibt dasselbe wie im Browser.
-8. **Fernziel:** etwas, das auf einer alten Konsole läuft.
+8. **Fernziel:** etwas, das auf einer alten Konsole läuft. Eine Probe für das SNES gibt es: Titel, Kanzlei und das Gespräch mit dem Grafen als ROM, gebaut aus dem normalen Spiel (`snes/`).
 
 ## Offene Punkte
 

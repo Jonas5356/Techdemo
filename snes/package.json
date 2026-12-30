@@ -1,0 +1,7 @@
+{
+  "name": "das-tal-der-tycha-snes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Umrechner für die SNES-Fassung",
+  "devDependencies": { "acorn": "8.14.0" }
+}

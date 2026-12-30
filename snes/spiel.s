@@ -1,0 +1,2812 @@
+; Das Tal der Tycha, SNES-Fassung. Probe: Titel, Kanzlei, Gespräch mit dem Grafen.
+; Unterprogramme beginnen und enden mit 16-Bit-Akku und 16-Bit-Indizes, Datenbank $80, Direktseite 0.
+; Ein Bild lang warten heißt "jsr bild". Das erledigt auch alles, was nebenher läuft.
+.p816
+.smart +
+.include "bau/daten.inc"
+
+; ---------- Bildspeicher (Wortadressen) ----------
+V_KACHELN = $0000            ; Ebene 1 und 2, vier Bit
+V_KARTE1  = $4000
+V_KARTE2  = $4400
+V_KARTE3  = $4800
+V_TEXT    = $5000            ; Ebene 3, zwei Bit
+V_OBJ     = $6000
+K_LEINWAND = 32              ; Kachelnummern in Ebene 3
+K_SCHILD   = 340
+K_HINWEIS  = 368
+K_TITEL    = 340
+; ---------- Arbeitsspeicher in Bank $7E ----------
+LEINWAND = $2000             ; 28 Spalten zu 11 Kacheln
+LEIN2    = $3400             ; Hinweis: 28 Spalten zu 5 Kacheln
+KARTE    = $3E00             ; Abbild der Textebene
+L_LEINWAND = 28 * 176
+L_LEIN2    = 28 * 80
+; ---------- Tasten ----------
+T_B = $8000
+T_START = $1000
+T_OBEN = $0800
+T_UNTEN = $0400
+T_LINKS = $0200
+T_RECHTS = $0100
+T_A = $0080
+T_RICHTUNG = $0F00
+
+.zeropage
+t0: .res 2
+t1: .res 2
+t2: .res 2
+t3: .res 2
+t4: .res 2
+t5: .res 2
+bereit: .res 2               ; 1: Bild ist fertig vorbereitet, der Bildwechsel darf übertragen
+takt: .res 2
+pad: .res 2
+taste: .res 2                ; neu gedrückt
+hell: .res 2                 ; 0–15, $80 dunkel geschaltet
+dunkel: .res 2               ; Abzug für den Titel
+ebenen: .res 2
+p_src: .res 2
+p_bank: .res 2
+p_len: .res 2
+p_ziel: .res 2
+p_art: .res 2                ; 0 Bildspeicher, 2 Farben
+q_kopf: .res 2
+q_ende: .res 2
+; Text zeichnen
+tx: .res 2
+ty: .res 2
+tptr: .res 2
+schnitt: .res 2
+g0: .res 1
+g1: .res 1
+g2: .res 1
+gs: .res 1
+gptr: .res 2
+gziel: .res 2
+gzeile: .res 2
+lb: .res 2                   ; Leinwand: Adresse und Byte je Spalte
+lc: .res 2
+smin: .res 2                 ; veränderte Spalten
+smax: .res 2
+; Figur
+px: .res 2
+pz: .res 2
+dir: .res 2
+sitzt: .res 2
+lauft: .res 2
+anim: .res 2
+ruhe: .res 2
+fignr: .res 2
+figalt: .res 2
+fig_neu: .res 2
+glb_neu: .res 2
+sperre: .res 2
+dx_: .res 2
+dz_: .res 2
+; Objekte
+t_dma: .res 2
+on: .res 2
+ox_: .res 2
+oy_: .res 2
+oa: .res 2
+; Befehle
+pc: .res 2
+tiefe: .res 2
+
+.bss
+oam: .res 512
+oamh: .res 32
+oamg: .res 130                ; eins mehr, weil 16 Bit breit gelöscht wird
+q_s: .res 64
+q_b: .res 64
+q_l: .res 64
+q_z: .res 64
+q_a: .res 64
+merker: .res 64
+reihe: .res 32
+stapel: .res 32
+spielt: .res 2
+fund: .res 2                 ; gefundenes Ding (Versatz in "dinge"), $FFFF keins
+fundwert: .res 2
+band: .res 2
+lampe: .res 2
+pendel: .res 2
+gl_bild: .res 2              ; Globus: Bild und Schwung in 1/256
+gl_v: .res 2
+gl_alt: .res 2
+box_an: .res 2
+box_h: .res 2
+box_o: .res 2
+box_pal: .res 2
+wer: .res 2
+pt_akt: .res 2
+pt_zeig: .res 2
+pt_bild: .res 2
+schild: .res 2
+spricht: .res 2
+mehr: .res 2
+titel: .res 2
+tafel: .res 2
+hin_h: .res 2
+hin_t: .res 2
+schnell: .res 2
+schluss: .res 2
+opt_n: .res 2
+opt_w: .res 2
+opt_text: .res 16
+opt_ziel: .res 16
+opt_seen: .res 16
+kartneu: .res 2
+wartet: .res 2               ; worauf: 1 weiterlesen, 2 Antwort, 3 Nahansicht, 4 Tafel. Damit kann pruefen.py mitspielen
+zuletzt: .res 2              ; Nummer des zuletzt gezeigten Textes
+
+.code
+; =====================================================================
+;  Start
+; =====================================================================
+start:
+  sei
+  clc
+  xce
+  jml f:$800000 + .loword(start2)
+start2:
+  rep #$38
+  ldx #$1FFF
+  txs
+  lda #0
+  tcd
+  sep #$20
+  lda #$80
+  pha
+  plb
+  lda #$8F
+  sta $2100
+  stz $4200
+  lda #1
+  sta $420D                  ; schneller Zugriff auf die ROM
+  ldx #$2101                 ; alle Bildregister auf null
+@r: stz a:0,x
+  stz a:0,x
+  inx
+  cpx #$2134
+  bne @r
+  rep #$20
+  lda #0
+  ldx #0
+@z: sta f:$7E0000,x
+  inx
+  inx
+  cpx #$1F00
+  bne @z
+  ldx #$2000
+@w: sta f:$7E0000,x
+  inx
+  inx
+  bne @w
+  sep #$20
+  lda #$80                   ; Bildspeicher wortweise
+  sta $2115
+  rep #$20
+  stz $2116                  ; Bildspeicher leeren
+  ldx #0
+@v: stz $2118
+  dex
+  bne @v
+  sep #$20
+  lda #$09                   ; Modus 1, Textebene ganz vorn
+  sta $2105
+  lda #(V_KARTE1 >> 8)
+  sta $2107
+  lda #(V_KARTE2 >> 8)
+  sta $2108
+  lda #(V_KARTE3 >> 8)
+  sta $2109
+  lda #0
+  sta $210B
+  lda #(V_TEXT >> 12)
+  sta $210C
+  lda #$63                   ; Figuren aus 16er- und 32er-Teilen
+  sta $2101
+  lda #$FF                   ; Ebenen um eine Zeile nach unten, dann stimmt die oberste Bildzeile
+  sta $210E
+  sta $210E
+  sta $2110
+  sta $2110
+  sta $2112
+  sta $2112
+  lda #$B3                   ; Abziehen von Raum und Figuren, nicht vom Text
+  sta $2131
+  rep #$20
+  jsr grundlagen
+  lda #$FFFF
+  sta fund
+  sta figalt
+  sta gl_alt
+  jsr raum_laden
+  sep #$20
+  lda $4210
+  lda #$81
+  sta $4200
+  rep #$20
+  jmp titelbild
+
+; Was immer im Bildspeicher bleibt: Rahmen, Kleinteile, Farben
+.macro DMAV quelle, laenge, ziel
+  lda #.loword(quelle)
+  sta p_src
+  lda #^quelle
+  sta p_bank
+  lda #laenge
+  sta p_len
+  lda #ziel
+  sta p_ziel
+.endmacro
+.macro SOFORT quelle, laenge, ziel
+  DMAV quelle, laenge, ziel
+  jsr dma_vram
+.endmacro
+.macro REIHE_AN quelle, laenge, ziel
+  DMAV quelle, laenge, ziel
+  stz p_art
+  jsr q_dazu
+.endmacro
+
+grundlagen:
+  SOFORT RAHMEN, L_RAHMEN, V_TEXT
+  ldx #0                     ; Kleinteile: sechs Zeilen zu vier Kacheln
+@k: phx
+  txa
+  xba
+  lsr                        ; ×128
+  clc
+  adc #.loword(KLEINTEILE)
+  sta p_src
+  lda #^KLEINTEILE
+  sta p_bank
+  lda #128
+  sta p_len
+  txa
+  xba
+  clc
+  adc #V_OBJ + 12 * 16
+  sta p_ziel
+  jsr dma_vram
+  plx
+  inx
+  cpx #6
+  bne @k
+  SOFORT AUGE, 64, V_OBJ + (30 * 16 + 14) * 16
+  SOFORT AUGE + 64, 64, V_OBJ + (31 * 16 + 14) * 16
+  ldx #0                     ; der Graf: zwei Bilder zu sechs Zeilen
+@g: phx
+  txa
+  xba
+  lsr
+  clc
+  adc #.loword(GRAF)
+  sta p_src
+  lda #^GRAF
+  sta p_bank
+  lda #128
+  sta p_len
+  txa
+  xba
+  clc
+  adc #V_OBJ + 4 * 16
+  sta p_ziel
+  jsr dma_vram
+  lda p_src
+  clc
+  adc #768
+  sta p_src
+  lda p_ziel
+  clc
+  adc #64
+  sta p_ziel
+  jsr dma_vram
+  plx
+  inx
+  cpx #6
+  bne @g
+  rts
+
+; Raum in den Bildspeicher, nur bei dunklem Bild
+raum_laden:
+  SOFORT RAUM_KACHELN, L_RAUM_KACHELN, V_KACHELN
+  DMAV RAUM_PALETTE, L_RAUM_PALETTE, 16
+  jsr dma_farben
+  DMAV TEXT_PALETTE, 32, 0
+  jsr dma_farben
+  DMAV OBJ_PALETTE, L_OBJ_PALETTE, 176
+  jsr dma_farben
+  jsr karte1_quelle
+  jsr dma_vram
+  jsr band_finden
+  sta band
+  jsr karte2_quelle
+  jsr dma_vram
+  lda #$FFFF
+  sta pendel
+  lda #$17
+  sta ebenen
+  rts
+
+karte1_quelle:
+  DMAV RAUM_KARTE1, 2048, V_KARTE1
+  lda lampe
+  beq :+
+  lda p_src
+  clc
+  adc #2048
+  sta p_src
+: rts
+
+karte2_quelle:                ; Tiefenstufe in band
+  DMAV RAUM_KARTE2, 2048, V_KARTE2
+  lda lampe
+  beq :+
+  lda #BAENDER
+: clc
+  adc band
+  asl
+  asl
+  asl
+  xba                        ; ×2048
+  clc
+  adc p_src
+  sta p_src
+  rts
+
+band_finden:                  ; Anzahl der Werte <= pz
+  ldx #0
+: lda band_z,x
+  cmp pz
+  beq :+
+  bcs :++
+: inx
+  inx
+  bra :--
+: txa
+  lsr
+  rts
+
+dma_vram:
+  lda p_ziel
+  sta $2116
+  lda #$1801
+  bra dma_los
+dma_farben:
+  sep #$20
+  lda p_ziel
+  sta $2121
+  rep #$20
+  lda #$2200
+dma_los:
+  sta $4300
+  lda p_src
+  sta $4302
+  lda p_len
+  sta $4305
+  sep #$20
+  lda p_bank
+  sta $4304
+  lda #1
+  sta $420B
+  rep #$20
+  rts
+
+; ---------- Warteschlange für den Bildwechsel ----------
+; teilt in Stücke zu 2 KB. Reihenfolge bleibt erhalten
+q_dazu:
+@voll:
+  lda q_ende
+  inc
+  inc
+  and #$3F
+  cmp q_kopf
+  bne @platz
+  jsr warte
+  bra @voll
+@platz:
+  tay
+  ldx q_ende
+  lda p_src
+  sta q_s,x
+  lda p_bank
+  sta q_b,x
+  lda p_ziel
+  sta q_z,x
+  lda p_art
+  sta q_a,x
+  lda p_len
+  cmp #2049
+  bcs @teil
+  sta q_l,x
+  sty q_ende
+  rts
+@teil:
+  lda #2048
+  sta q_l,x
+  sty q_ende
+  lda p_len
+  sec
+  sbc #2048
+  sta p_len
+  lda p_src
+  clc
+  adc #2048
+  sta p_src
+  lda p_ziel
+  clc
+  adc #1024
+  sta p_ziel
+  bra @voll
+
+q_leer:                       ; warten, bis alles übertragen ist
+  jsr bild
+  lda q_kopf
+  cmp q_ende
+  bne q_leer
+  rts
+
+; =====================================================================
+;  Bildwechsel
+; =====================================================================
+nmi:
+  jml f:$800000 + .loword(nmi2)
+nmi2:
+  rep #$38
+  pha
+  phx
+  phy
+  phb
+  phd
+  lda #0
+  tcd
+  sep #$20
+  lda #$80
+  pha
+  plb
+  lda $4210
+  rep #$20
+  lda bereit
+  bne :+
+  jmp nmi_aus
+: stz $2102                  ; Figurentabelle
+  lda #$0400
+  sta $4300
+  lda #.loword(oam)
+  sta $4302
+  lda #544
+  sta $4305
+  sep #$20
+  lda #0
+  sta $4304
+  lda #1
+  sta $420B
+  rep #$20
+  lda #$1801
+  sta $4300
+  lda fig_neu
+  beq @glb
+  stz fig_neu
+  lda fignr                  ; ×768
+  asl
+  adc fignr
+  xba
+  clc
+  adc #.loword(HOLLERER)
+  sta $4302
+  ldy #^HOLLERER
+  ldx #V_OBJ
+@fz:
+  stx $2116
+  lda #128
+  sta $4305
+  sep #$20
+  tya
+  sta $4304
+  lda #1
+  sta $420B
+  rep #$20
+  txa
+  clc
+  adc #$100
+  tax
+  cpx #V_OBJ + $600
+  bne @fz
+  lda #768
+  sta t_dma
+@glb:
+  lda glb_neu
+  beq @queue
+  stz glb_neu
+  lda gl_alt                 ; Bild ×256
+  xba
+  clc
+  adc #.loword(GLOBUS)
+  sta $4302
+  ldx #V_OBJ + 12 * 16
+@gz:
+  stx $2116
+  lda #64
+  sta $4305
+  sep #$20
+  lda #^GLOBUS
+  sta $4304
+  lda #1
+  sta $420B
+  rep #$20
+  txa
+  clc
+  adc #$100
+  tax
+  cpx #V_OBJ + 12 * 16 + $400
+  bne @gz
+  lda t_dma
+  clc
+  adc #256
+  sta t_dma
+@queue:
+  ldy t_dma                  ; schon übertragene Byte
+  stz t_dma
+@q: ldx q_kopf
+  cpx q_ende
+  beq @reg
+  tya
+  clc
+  adc q_l,x
+  cmp #4300
+  bcs @reg
+  tay
+  lda q_a,x
+  bne @farbe
+  lda q_z,x
+  sta $2116
+  lda #$1801
+  bra @los
+@farbe:
+  sep #$20
+  lda q_z,x
+  sta $2121
+  rep #$20
+  lda #$2200
+@los:
+  sta $4300
+  lda q_s,x
+  sta $4302
+  lda q_l,x
+  sta $4305
+  sep #$20
+  lda q_b,x
+  sta $4304
+  lda #1
+  sta $420B
+  rep #$20
+  txa
+  inc
+  inc
+  and #$3F
+  sta q_kopf
+  bra @q
+@reg:
+  sep #$20
+  lda hell
+  sta $2100
+  lda ebenen
+  sta $212C
+  lda dunkel
+  ora #$E0
+  sta $2132
+@joy:
+  lda $4212
+  lsr
+  bcs @joy
+  rep #$20
+  lda $4218
+  tax
+  eor pad
+  and $4218
+  sta taste
+  stx pad
+  inc takt
+  stz bereit
+nmi_aus:
+  rep #$30
+  pld
+  plb
+  ply
+  plx
+  pla
+irq:
+  rti
+
+warte:                        ; nur den Bildwechsel abwarten
+  inc bereit
+: wai
+  lda bereit
+  bne :-
+  rts
+
+bild:
+  jsr nebenher
+  jsr objekte
+  lda kartneu
+  beq :+
+  stz kartneu
+  jsr karte_bauen
+: jmp warte
+
+bilder:                       ; X Bilder warten
+: phx
+  jsr bild
+  plx
+  dex
+  bne :-
+  rts
+
+; ---------- Was nebenher läuft ----------
+nebenher:
+  lda spielt                 ; Hinweis abräumen
+  lda hin_t
+  beq @idle
+  dec
+  sta hin_t
+  bne @idle
+  stz hin_h
+  inc kartneu
+@idle:
+  inc ruhe
+  lda ruhe
+  cmp #100
+  bcc :+
+  stz ruhe
+: lda titel                  ; Tafel oder Nahansicht: kein Raum zu sehen
+  bmi @fertig
+  lda takt                   ; Pendel: alle 15 Bilder
+  sta $4204
+  sep #$20
+  lda #15
+  sta $4206
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  rep #$20
+  lda $4214
+  and #7
+  cmp pendel
+  beq @globus
+  sta pendel
+  jsr pendel_an
+@globus:
+  lda gl_v                   ; Schwung nimmt ab
+  lsr
+  lsr
+  lsr
+  lsr
+  lsr
+  lsr
+  sta t0
+  lda gl_v
+  sec
+  sbc t0
+  sta gl_v
+  clc
+  adc #5
+  adc gl_bild
+  cmp #GLOBUS_BILDER * 256
+  bcc :+
+  sbc #GLOBUS_BILDER * 256
+: sta gl_bild
+  xba
+  and #$FF
+  cmp gl_alt
+  beq @fertig
+  sta gl_alt
+  inc glb_neu
+@fertig:
+  rts
+
+pendel_an:                    ; zwei Zeilen der Karte
+  lda pendel_ort + 4
+  sta p_len
+  lda pendel_ort + 2
+  sta t1
+  sep #$20                   ; Phase × Zeilen × Länge
+  lda pendel_ort + 2
+  sta $4202
+  lda pendel_ort + 4
+  sta $4203
+  nop
+  nop
+  nop
+  lda $4216
+  sta $4202
+  lda pendel
+  sta $4203
+  nop
+  nop
+  nop
+  rep #$20
+  lda $4216
+  clc
+  adc #.loword(PENDEL)
+  sta p_src
+  lda #^PENDEL
+  sta p_bank
+  stz p_art
+  lda #V_KARTE1
+  clc
+  adc pendel_ort
+  sta p_ziel
+@z: jsr q_dazu
+  lda p_src
+  clc
+  adc p_len
+  sta p_src
+  lda p_ziel
+  clc
+  adc #32
+  sta p_ziel
+  dec t1
+  bne @z
+  rts
+
+; =====================================================================
+;  Figuren
+; =====================================================================
+; ein Teil: ox_, oy_, oa (Nummer und Merkmale), A = 0 klein, 2 groß
+teil:
+  ldx on
+  cpx #128
+  bcs @voll
+  sep #$20
+  sta oamg,x
+  lda ox_ + 1
+  and #1
+  ora oamg,x
+  sta oamg,x
+  rep #$20
+  txa
+  asl
+  asl
+  tax
+  lda oa
+  sta oam + 2,x
+  sep #$20
+  lda ox_
+  sta oam,x
+  lda oy_
+  dec
+  sta oam + 1,x
+  rep #$20
+  inc on
+@voll:
+  rts
+
+; 32×48: ox_, oy_, oa
+figur:
+  lda #2
+  jsr teil
+  lda oy_
+  clc
+  adc #32
+  sta oy_
+  lda oa
+  clc
+  adc #$40
+  sta oa
+  lda #0
+  jsr teil
+  lda ox_
+  clc
+  adc #16
+  sta ox_
+  inc oa
+  inc oa
+  lda #0
+  jmp teil
+
+objekte:
+  stz on
+  lda titel
+  bpl :+
+  jmp @rest
+: ; Blase über dem, was in Reichweite ist
+  lda spielt
+  beq @portraet
+  ldx fund
+  bmi @portraet
+  lda dinge + 18,x
+  sta ox_
+  lda takt
+  and #$20
+  beq :+
+  lda #1
+: clc
+  adc dinge + 20,x
+  sta oy_
+  lda dinge + 16,x
+  tax
+  lda blasen_nr,x
+  and #$FF
+  sta oa
+  lda blasen_hoch,x
+  and #1
+  xba
+  ora oa
+  ora #$3C00                 ; vorn, Palette 6
+  sta oa
+  lda #0
+  jsr teil
+@portraet:
+  lda pt_zeig
+  beq @leute
+  jsr portraet
+@leute:
+  ; der Reihe nach von vorn nach hinten: Globus, Hollerer, Graf
+  stz t5                     ; Hollerer schon gezeichnet?
+  lda globus_ort + 4
+  cmp pz
+  beq @v1
+  bcs @gl
+@v1:
+  jsr hollerer
+@gl:
+  lda globus_ort
+  sta ox_
+  lda globus_ort + 2
+  sta oy_
+  lda #$3E0C
+  sta oa
+  lda #0
+  jsr teil
+  lda oy_
+  clc
+  adc #16
+  sta oy_
+  lda #$3E2C
+  sta oa
+  lda #0
+  jsr teil
+  lda graf_ort + 4
+  cmp pz
+  beq @v2
+  bcs @gr
+@v2:
+  jsr hollerer
+@gr:
+  lda graf_ort
+  sta ox_
+  lda graf_ort + 2
+  sta oy_
+  lda #$3A04
+  sta oa
+  lda ruhe
+  cmp #50
+  bcc :+
+  lda #$3A08
+  sta oa
+: jsr figur
+  jsr hollerer
+  ; Schatten unter Hollerers Füßen
+  lda sitzt
+  bne @rest
+  lda px
+  lsr
+  lsr
+  lsr
+  lsr
+  clc
+  adc #OBEN_X - 16
+  sta ox_
+  lda pz
+  lsr
+  lsr
+  lsr
+  lsr
+  clc
+  adc #OBEN_Y - 9
+  sta oy_
+  lda #$2C0E
+  sta oa
+  lda #0
+  jsr teil
+  lda ox_
+  clc
+  adc #16
+  sta ox_
+  lda #$6C0E
+  sta oa
+  lda #0
+  jsr teil
+@rest:                        ; übrige Einträge aus dem Bild schieben
+  lda on
+  tax
+  asl
+  asl
+  tay
+@w: cpx #128
+  bcs @hoch
+  lda #$F000
+  sta oam,y
+  iny
+  iny
+  iny
+  iny
+  stz oamg,x
+  inx
+  bra @w
+@hoch:                        ; je vier Einträge in ein Byte
+  sep #$20
+  ldx #0
+  ldy #0
+@h: lda oamg + 3,x
+  asl
+  asl
+  ora oamg + 2,x
+  asl
+  asl
+  ora oamg + 1,x
+  asl
+  asl
+  ora oamg,x
+  sta oamh,y
+  inx
+  inx
+  inx
+  inx
+  iny
+  cpy #32
+  bne @h
+  rep #$20
+  rts
+
+hollerer:
+  lda t5
+  bne @aus
+  inc t5
+  ; Bild bestimmen
+  lda sitzt
+  beq @steht
+  lda ruhe
+  cmp #50
+  lda dir
+  rol                        ; 2 × Richtung + Atem
+  clc
+  adc #32
+  bra @nr
+@steht:
+  lda lauft
+  beq @atem
+  lda anim
+  xba
+  and #7
+  bra @f
+@atem:
+  lda ruhe
+  cmp #50
+  lda #3
+  rol
+@f: sta t0
+  lda dir
+  asl
+  asl
+  asl
+  clc
+  adc t0
+@nr:
+  cmp figalt
+  beq :+
+  sta figalt
+  sta fignr
+  inc fig_neu
+: lda px
+  lsr
+  lsr
+  lsr
+  lsr
+  clc
+  adc #OBEN_X - 16
+  sta ox_
+  lda pz
+  lsr
+  lsr
+  lsr
+  lsr
+  clc
+  adc #OBEN_Y - 45
+  sta oy_
+  lda #$2800
+  sta oa
+  jsr figur
+@aus:
+  rts
+
+; 25 Teile zu 16×16, Bild 0 ruhig, 1 spricht, 2 blinzelt
+portraet:
+  lda takt
+  sta $4204
+  sep #$20
+  lda #204
+  sta $4206
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  rep #$20
+  lda $4216
+  cmp #8
+  bcs :+
+  ldy #100
+  bra @da
+: ldy #0
+  lda spricht
+  beq @da
+  lda takt
+  and #8
+  beq @da
+  ldy #50
+@da:
+  lda pt_akt
+  dec
+  beq :+
+  tya
+  clc
+  adc #tafel_graf - tafel_player
+  tay
+: lda box_o
+  sec
+  sbc #10
+  asl
+  asl
+  asl
+  sta oy_
+  lda #5
+  sta t0
+@z: lda #16
+  sta ox_
+@s: lda tafel_player,y
+  sta oa
+  phy
+  lda #0
+  jsr teil
+  ply
+  iny
+  iny
+  lda ox_
+  clc
+  adc #16
+  sta ox_
+  cmp #96
+  bne @s
+  lda oy_
+  clc
+  adc #16
+  sta oy_
+  dec t0
+  bne @z
+  rts
+
+; =====================================================================
+;  Textebene
+; =====================================================================
+leinwand:                     ; große Leinwand wählen
+  lda #LEINWAND
+  sta lb
+  lda #176
+  sta lc
+  rts
+leeren:                       ; A: $00FF Papier, 0 durchsichtig
+  pha
+  jsr leinwand
+  pla
+  stz tx
+  stz ty
+  ldx #L_LEINWAND - 2
+: sta f:$7E0000 + LEINWAND,x
+  dex
+  dex
+  bpl :-
+  lda #$FFFF
+  sta smin
+  stz smax
+  DMAV $7E0000 + LEINWAND, L_LEINWAND, V_TEXT + K_LEINWAND * 8
+  stz p_art
+  jmp q_dazu
+
+spalten_an:                   ; veränderte Spalten übertragen
+  lda smin
+  bmi @nichts
+  ldx #176
+  jsr mal
+  pha
+  clc
+  adc #LEINWAND
+  sta p_src
+  lda #$7E
+  sta p_bank
+  pla
+  lsr
+  clc
+  adc #V_TEXT + K_LEINWAND * 8
+  sta p_ziel
+  lda smax
+  sec
+  sbc smin
+  inc
+  ldx #176
+  jsr mal
+  sta p_len
+  stz p_art
+  lda #$FFFF
+  sta smin
+  stz smax
+  jmp q_dazu
+@nichts:
+  rts
+
+mal:                          ; A × X, je acht Bit
+  sep #$20
+  sta $4202
+  txa
+  sta $4203
+  nop
+  nop
+  nop
+  nop
+  rep #$20
+  lda $4216
+  rts
+
+; ein Zeichen, A = Nummer im Schriftsatz (ab 8), an tx, ty
+zeichen:
+  sec
+  sbc #8
+  clc
+  adc schnitt
+zeichen_roh:
+  pha
+  asl
+  asl
+  asl
+  asl
+  asl
+  sta gptr
+  lda tx
+  and #7
+  sep #$20
+  sta gs
+  rep #$20
+  lda tx
+  lsr
+  lsr
+  lsr
+  pha
+  cmp smin
+  bcs :+
+  sta smin
+: inc
+  inc
+  cmp #28
+  bcc :+
+  lda #27
+: cmp smax
+  bcc :+
+  sta smax
+: pla
+  ldx lc
+  jsr mal
+  clc
+  adc lb
+  adc ty
+  adc ty
+  sta gziel
+  lda #16
+  sta gzeile
+@zeile:
+  ldx gptr
+  lda f:GLYPHEN,x
+  beq @weiter
+  sep #$20
+  sta g1
+  xba
+  sta g0
+  stz g2
+  ldy #0
+  lda gs
+  beq @fertig
+@schieb:
+  lsr g0
+  ror g1
+  ror g2
+  dec
+  bne @schieb
+@fertig:
+  ldx gziel
+  lda g0
+  eor #$FF
+  and f:$7E0000,x
+  sta f:$7E0000,x
+  lda g0
+  ora f:$7E0001,x
+  sta f:$7E0001,x
+  rep #$20
+  txa
+  clc
+  adc lc
+  tax
+  sep #$20
+  lda g1
+  beq @dritte
+  eor #$FF
+  and f:$7E0000,x
+  sta f:$7E0000,x
+  lda g1
+  ora f:$7E0001,x
+  sta f:$7E0001,x
+@dritte:
+  lda g2
+  beq @ende
+  rep #$20
+  txa
+  clc
+  adc lc
+  tax
+  sep #$20
+  lda g2
+  eor #$FF
+  and f:$7E0000,x
+  sta f:$7E0000,x
+  lda g2
+  ora f:$7E0001,x
+  sta f:$7E0001,x
+@ende:
+  rep #$20
+@weiter:
+  inc gptr
+  inc gptr
+  inc gziel
+  inc gziel
+  dec gzeile
+  beq :+
+  jmp @zeile
+:
+  plx
+  lda f:BREITEN,x
+  and #$FF
+  clc
+  adc tx
+  sta tx
+  rts
+
+text_anfang:                  ; A = Textnummer
+  asl
+  tax
+  lda f:TEXTORT,x
+  sta tptr
+  stz tx
+  rts
+
+; nächstes Zeichen. A = 0 Ende, 2 Seitenende, sonst weiter
+text_schritt:
+  ldx tptr
+  lda f:TEXTE,x
+  and #$FF
+  beq @aus
+  inc tptr
+  cmp #8
+  bcs @glyph
+  cmp #2
+  beq @aus
+  cmp #3
+  beq @rein
+  stz tx
+  lda ty
+  clc
+  adc #12
+  sta ty
+  lda #1
+  rts
+@rein:
+  lda f:TEXTE + 1,x
+  and #$FF
+  sta tx
+  inc tptr
+  rts
+@glyph:
+  jsr zeichen
+  lda #1
+@aus:
+  rts
+
+text_ganz:                    ; ohne Warten
+  jsr text_anfang
+: jsr text_schritt
+  cmp #0
+  bne :-
+  rts
+
+; ---------- Hinweis am oberen Rand, A = Textnummer ----------
+hinweis:
+  pha
+  lda #LEIN2
+  sta lb
+  lda #80
+  sta lc
+  stz ty
+  stz schnitt
+  ldx #L_LEIN2 - 2
+  lda #$00FF
+: sta f:$7E0000 + LEIN2,x
+  dex
+  dex
+  bpl :-
+  lda 1,s
+  jsr text_ganz
+  lda #$FFFF
+  sta smin
+  stz smax
+  REIHE_AN $7E0000 + LEIN2, L_LEIN2, V_TEXT + K_HINWEIS * 8
+  pla
+  tax
+  lda text_zeilen,x
+  and #$FF
+  tax
+  lda #0
+: clc
+  adc #60                    ; längere Hinweise bleiben länger stehen
+  dex
+  bne :-
+  clc
+  adc #110
+  sta hin_t
+  lda ty
+  clc
+  adc #16 + 7
+  lsr
+  lsr
+  lsr
+  sta hin_h
+  inc kartneu
+  jmp leinwand
+
+; ---------- die ganze Textebene aus dem Zustand aufbauen ----------
+.macro SETZE                  ; A = Eintrag, X = Versatz
+  sta f:$7E0000 + KARTE,x
+.endmacro
+karte_bauen:
+  ldx #2046
+  lda #0
+: SETZE
+  dex
+  dex
+  bpl :-
+  lda box_an
+  bne :+
+  jmp @keinebox
+: ; Kasten
+  lda box_o
+  sta t0
+  lda box_h
+  sta t1
+  jsr kasten
+  lda box_h                  ; Inhalt
+  sta t1
+  lda box_o
+  inc
+  sta t0
+  lda box_pal
+  xba
+  asl
+  asl
+  ora #$2000 + K_LEINWAND
+  sta t2
+  lda #11
+  sta t3
+  jsr feld
+  lda mehr
+  beq :+
+  lda box_o
+  sec
+  adc box_h
+  jsr zeile_x
+  lda #$2405
+  sta f:$7E0000 + KARTE + 58,x
+: lda pt_zeig
+  beq :+
+  jsr rahmen
+: lda schild
+  beq @keinebox
+  jsr namensschild
+@keinebox:
+  lda titel
+  and #$FF
+  beq :++
+  cmp #1
+  bne :+
+  jsr titel_feld
+  bra :++
+: lda #11                    ; Tafel: Schrift auf dunklem Grund. titel = Zeile × 256 | 2
+  sta t3
+  lda titel
+  and #$7F00
+  xba
+  sta t0
+  lda #7
+  sta t1
+  lda #$2C00 + K_LEINWAND
+  sta t2
+  jsr feld
+: lda hin_h
+  beq :+
+  sta t1
+  lda #1
+  sta t0
+  jsr kasten
+  lda hin_h
+  sta t1
+  lda #2
+  sta t0
+  lda #5
+  sta t3
+  lda #$2000 + K_HINWEIS
+  sta t2
+  jsr feld
+: REIHE_AN $7E0000 + KARTE, 2048, V_KARTE3
+  rts
+
+zeile_x:                      ; A = Zeile → X = Versatz
+  xba
+  lsr
+  lsr
+  tax
+  rts
+
+; Rahmen über die ganze Breite: Zeile t0, innen t1 Zeilen hoch
+kasten:
+  lda t0
+  jsr zeile_x
+  lda #$2402
+  sta f:$7E0000 + KARTE + 2,x
+  lda #$6402
+  sta f:$7E0000 + KARTE + 60,x
+  lda #$2403
+  jsr @quer
+  ldy t1
+@z: txa
+  clc
+  adc #64
+  tax
+  lda #$2404
+  sta f:$7E0000 + KARTE + 2,x
+  lda #$6404
+  sta f:$7E0000 + KARTE + 60,x
+  dey
+  bne @z
+  txa
+  clc
+  adc #64
+  tax
+  lda #$A402
+  sta f:$7E0000 + KARTE + 2,x
+  lda #$E402
+  sta f:$7E0000 + KARTE + 60,x
+  lda #$A403
+@quer:
+  phx
+  ldy #28
+: sta f:$7E0000 + KARTE + 4,x
+  inx
+  inx
+  dey
+  bne :-
+  plx
+  rts
+
+; 28 Spalten Leinwand: Zeile t0, t1 Zeilen, erster Eintrag t2, Kacheln je Spalte t3
+feld:
+  lda t0
+  jsr zeile_x
+@z: phx
+  lda t2
+  ldy #28
+: sta f:$7E0000 + KARTE + 4,x
+  clc
+  adc t3
+  inx
+  inx
+  dey
+  bne :-
+  plx
+  txa
+  clc
+  adc #64
+  tax
+  inc t2
+  dec t1
+  bne @z
+  rts
+
+; Rand um das Porträt: innen Spalten 2–10, zehn Zeilen über dem Kasten
+rahmen:
+  lda box_o
+  sec
+  sbc #11
+  jsr zeile_x
+  lda #$2406
+  sta f:$7E0000 + KARTE + 2,x
+  lda #$6406
+  sta f:$7E0000 + KARTE + 22,x
+  phx
+  ldy #9
+  lda #$2407
+: sta f:$7E0000 + KARTE + 4,x
+  inx
+  inx
+  dey
+  bne :-
+  plx
+  ldy #10
+: txa
+  clc
+  adc #64
+  tax
+  lda #$2408
+  sta f:$7E0000 + KARTE + 2,x
+  lda #$6408
+  sta f:$7E0000 + KARTE + 22,x
+  dey
+  bne :-
+  rts
+
+namensschild:
+  lda box_o
+  dec
+  jsr zeile_x
+  lda pt_zeig
+  beq :+
+  txa
+  clc
+  adc #20
+  tax
+: lda #$2800 + K_SCHILD
+  sta t0
+  ldy wer
+  lda schild_breite,y
+  and #$FF
+  sta t1
+  lda #2
+  sta t2
+@r: phx
+  ldy t1
+  lda t0
+: sta f:$7E0000 + KARTE + 4,x
+  inc
+  inx
+  inx
+  dey
+  bne :-
+  plx
+  txa
+  clc
+  adc #64
+  tax
+  lda t0
+  clc
+  adc #14
+  sta t0
+  dec t2
+  bne @r
+  rts
+
+titel_feld:                   ; Schriftzug 30×5, darunter die Leinwand
+  ldx #5 * 64 + 2
+  lda #$2C00 + K_TITEL
+  ldy #5
+@z: phx
+  phy
+  ldy #30
+: sta f:$7E0000 + KARTE,x
+  inc
+  inx
+  inx
+  dey
+  bne :-
+  ply
+  plx
+  pha
+  txa
+  clc
+  adc #64
+  tax
+  pla
+  dey
+  bne @z
+  lda #10
+  sta t0
+  lda #10
+  sta t1
+  lda #11
+  sta t3
+  lda #$2C00 + K_LEINWAND
+  sta t2
+  jmp feld
+
+; =====================================================================
+;  Blenden, Tafeln, Titel
+; =====================================================================
+blende_aus:
+: jsr bild
+  lda hell
+  beq :+
+  dec
+  sta hell
+  bra :-
+: jsr q_leer
+  rts
+blende_ein:
+: lda hell
+  cmp #15
+  beq :+
+  inc
+  sta hell
+  jsr bild
+  bra :-
+: rts
+schwarz:                      ; Bild abschalten, um viel auf einmal zu laden
+  lda #$80
+  sta hell
+  jmp warte
+
+tafel_leer:                   ; Leinwand ohne Papier
+  lda #0
+  jsr leeren
+  jmp leinwand
+
+; Texttafel auf Schwarz, A = Text
+karte_zeigen:
+  pha
+  jsr tafel_leer
+  lda #2 * GLYPHEN_JE
+  sta schnitt
+  pla
+  jsr text_ganz
+  jsr spalten_an
+  lda #$8A02
+  sta titel
+  lda #$04
+  sta ebenen
+  stz box_an
+  stz pt_zeig
+  inc kartneu
+  jsr q_leer
+  jsr blende_ein
+  lda #4
+  sta wartet
+  ldy #260
+@w: phy
+  jsr bild
+  ply
+  lda taste
+  and #T_A | T_B | T_START
+  bne @weg
+  dey
+  bne @w
+@weg:
+  stz wartet
+  jsr blende_aus
+  stz titel
+  inc kartneu
+  jsr q_leer
+  lda #$17
+  sta ebenen
+  rts
+
+titelbild:
+  lda start_ort
+  sta px
+  lda start_ort + 2
+  sta pz
+  lda start_ort + 4
+  sta dir
+  stz sitzt
+  lda #1
+  sta titel
+  lda #11
+  sta dunkel
+  REIHE_AN TITEL, L_TITEL, V_TEXT + K_TITEL * 8
+  jsr tafel_leer
+  lda #GLYPHEN_JE
+  sta schnitt
+  lda #TEXT_UNTER
+  jsr text_ganz
+  lda #2 * GLYPHEN_JE
+  sta schnitt
+  lda #52
+  sta ty
+  lda #TEXT_NEU
+  jsr text_ganz
+  lda #67                    ; Pfeil vor „Neues Spiel“
+  sta tx
+  lda #3 * GLYPHEN_JE
+  jsr zeichen_roh
+  jsr spalten_an
+  inc kartneu
+  jsr q_leer
+  jsr blende_ein
+: jsr bild
+  lda taste
+  and #T_A | T_START
+  beq :-
+  jsr blende_aus
+  stz titel
+  stz dunkel
+  lda #TEXT_START
+  jsr karte_zeigen
+  lda band
+  jsr karte2_neu
+  inc spielt
+  lda #$FFFF
+  sta fund
+  stz spielt
+  inc kartneu
+  jsr q_leer
+  jsr blende_ein
+  lda #TEXT_NAME
+  jsr hinweis
+  ldx #60
+  jsr bilder
+  lda #EIN_BETRETEN
+  jsr lauf
+
+; =====================================================================
+;  Spielschleife
+; =====================================================================
+spiel:
+  lda #1
+  sta spielt
+  jsr suchen
+  jsr bild
+  lda taste
+  and #T_A
+  beq @gehen
+  ldx fund
+  bmi @gehen
+  jsr nimm
+  bra @danach
+@gehen:
+  jsr bewegen
+  jsr tuer
+@danach:
+  jsr band_finden
+  cmp band
+  beq :+
+  jsr karte2_neu
+: lda schluss
+  beq spiel
+  jsr blende_aus             ; Ende der Probe
+  lda #TEXT_ENDE
+  jsr karte_zeigen
+  sep #$20
+  stz $4200
+  sei
+  rep #$20
+  jmp start2
+
+karte2_neu:
+  sta band
+  jsr karte2_quelle
+  stz p_art
+  jmp q_dazu
+
+nimm:                         ; X = Versatz in dinge
+  lda dinge + 14,x
+  pha
+  lda dinge,x
+  cmp #1
+  bne @los
+  lda sitz_ort               ; hinsetzen
+  sta px
+  lda sitz_ort + 2
+  sta pz
+  lda sitz_ort + 4
+  sta dir
+  inc sitzt
+  stz lauft
+  jsr band_finden
+  jsr karte2_neu
+@los:
+  pla
+  jmp lauf
+
+tuer:
+  lda lauft
+  beq @nein
+  lda px
+  cmp ausgang
+  bcc @nein
+  cmp ausgang + 2
+  bcs @nein
+  lda pz
+  cmp ausgang + 4
+  bcc @nein
+  cmp ausgang + 6
+  bcs @nein
+  stz lauft
+  lda pz                     ; einen Schritt zurück
+  sec
+  sbc #90
+  sta pz
+  lda #EIN_TUER
+  jmp lauf
+@nein:
+  rts
+
+; ---------- Laufen ----------
+bewegen:
+  lda pad
+  and #T_RICHTUNG
+  bne :+
+  stz sperre
+  stz lauft
+  stz anim
+  rts
+: ldx sperre
+  bne @steh
+  ldx sitzt
+  beq @lauf
+  lda sitz_ort + 6           ; aufstehen, Taste erst wieder loslassen
+  sta px
+  lda sitz_ort + 8
+  sta pz
+  lda sitz_ort + 10
+  sta dir
+  stz sitzt
+  inc sperre
+@steh:
+  stz lauft
+  rts
+@lauf:
+  ldy #0                     ; Tempo: gehen, eilen; schräg langsamer
+  lda pad
+  and #T_B
+  beq :+
+  ldy #4
+: lda pad
+  and #T_LINKS | T_RECHTS
+  beq :+
+  lda pad
+  and #T_OBEN | T_UNTEN
+  beq :+
+  iny
+  iny
+: lda tempo,y
+  cpy #0
+  bne :+
+  pha
+  lda takt
+  lsr
+  pla
+  adc #0
+: sta t0
+  stz dx_
+  stz dz_
+  lda pad
+  bit #T_RECHTS
+  beq :+
+  ldx t0
+  stx dx_
+  ldx #2
+  stx dir
+: bit #T_LINKS
+  beq :+
+  lda #0
+  sec
+  sbc t0
+  sta dx_
+  ldx #3
+  stx dir
+  lda pad
+: bit #T_UNTEN
+  beq :+
+  ldx t0
+  stx dz_
+  stz dir
+: bit #T_OBEN
+  beq :+
+  lda #0
+  sec
+  sbc t0
+  sta dz_
+  ldx #1
+  stx dir
+: lda #1
+  sta lauft
+  lda anim
+  clc
+  adc schritt,y
+  cmp #6 * 256
+  bcc :+
+  sbc #6 * 256
+: sta anim
+  ; erst quer, dann in die Tiefe
+  lda px
+  clc
+  adc dx_
+  sta t1
+  lda pz
+  sta t2
+  jsr frei
+  bcs :+
+  lda t1
+  sta px
+: lda px
+  sta t1
+  lda pz
+  clc
+  adc dz_
+  sta t2
+  jsr frei
+  bcs :+
+  lda t2
+  sta pz
+: rts
+tempo:   .word 11, 8, 19, 13
+schritt: .word 38, 38, 55, 55
+
+frei:                         ; Ort t1, t2: Übertrag gesetzt, wenn etwas im Weg ist
+  lda t1
+  cmp raum_grenzen
+  bcc @zu
+  cmp raum_grenzen + 2
+  beq :+
+  bcs @zu
+: lda t2
+  cmp raum_grenzen + 4
+  bcc @zu
+  cmp raum_grenzen + 6
+  beq :+
+  bcs @zu
+: ldx #0
+@h: lda hindernisse,x
+  cmp #$7FFF
+  beq @frei
+  sec                        ; links < x < rechts, mit Vorzeichen
+  sbc t1
+  bpl @w
+  lda t1
+  sec
+  sbc hindernisse + 2,x
+  bpl @w
+  lda hindernisse + 4,x
+  sec
+  sbc t2
+  bpl @w
+  lda t2
+  sec
+  sbc hindernisse + 6,x
+  bpl @w
+@zu:
+  sec
+  rts
+@w: txa
+  clc
+  adc #8
+  tax
+  bra @h
+@frei:
+  clc
+  rts
+
+; ---------- Was ist in Reichweite? Wie findCand in js/game.js ----------
+suchen:
+  lda #$FFFF
+  sta fund
+  lda #$2000                 ; nicht höher, sonst läuft der Vergleich mit Vorzeichen über
+  sta fundwert
+  ldx #0
+@ding:
+  lda dinge,x
+  cmp #1
+  bne :+
+  lda sitzt
+  beq :+
+  jmp @naechst
+: lda dinge + 6,x             ; Abstand zum nächsten Punkt des Rechtecks, in 1/32
+  sec
+  sbc px
+  bpl @x
+  lda dinge + 10,x
+  sec
+  sbc px
+  bmi @x
+  lda #0
+@x: jsr achtel
+  sta dx_
+  lda dinge + 8,x
+  sec
+  sbc pz
+  bpl @z
+  lda dinge + 12,x
+  sec
+  sbc pz
+  bmi @z
+  lda #0
+@z: jsr achtel
+  sta dz_
+  lda dx_
+  bpl :+
+  eor #$FFFF
+  inc
+: sta t0
+  lda dz_
+  bpl :+
+  eor #$FFFF
+  inc
+: cmp t0
+  bcs :+
+  tay
+  lda t0
+  sty t0
+: ; A größer, t0 kleiner: A − A/8 + t0/2, mindestens A
+  cmp #128
+  bcc :+
+  jmp @naechst
+: sta t1
+  lsr
+  lsr
+  lsr
+  sta t2
+  lda t0
+  lsr
+  clc
+  adc t1
+  sec
+  sbc t2
+  cmp t1
+  bcs :+
+  lda t1
+: sta t1                     ; t1 Abstand
+  sta t2                     ; t2 bis zum Rand der Figur
+  lda dinge,x
+  cmp #2
+  bne :+
+  lda t2
+  sec
+  sbc #10
+  bpl *+5
+  lda #0
+  sta t2
+: lda dinge + 2,x
+  ldy sitzt
+  beq :+
+  clc
+  adc #19
+: cmp t2
+  bcs :+
+  jmp @naechst
+: ; Anteil in Blickrichtung
+  lda dir
+  cmp #2
+  bcc @tief
+  lsr                        ; 2 rechts, 3 links
+  lda dx_
+  bra @vz
+@tief:
+  lsr                        ; 0 vorn, 1 hinten
+  lda dz_
+@vz:
+  bcc :+
+  eor #$FFFF
+  inc
+: sta t3
+  lda t2
+  cmp #2
+  bcs :+
+  lda #26
+  bra @wert
+: lda t3
+  bmi @naechst
+  beq @naechst
+  asl                        ; ×10 gegen Abstand ×3
+  asl
+  adc t3
+  asl
+  sta t4
+  lda t1
+  asl
+  adc t1
+  cmp t4
+  beq :+
+  bcs @naechst
+: sep #$20                   ; 26 × Anteil / Abstand
+  lda #26
+  sta $4202
+  lda t3
+  sta $4203
+  nop
+  nop
+  nop
+  nop
+  rep #$20
+  lda $4216
+  sta $4204
+  sep #$20
+  lda t1
+  sta $4206
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  nop
+  rep #$20
+  lda $4214
+@wert:
+  sta t4
+  lda t2
+  asl
+  asl
+  sec
+  sbc dinge + 4,x
+  sec
+  sbc t4
+  sta t4
+  sec
+  sbc fundwert
+  bpl @naechst
+  lda t4
+  sta fundwert
+  stx fund
+@naechst:
+  txa
+  clc
+  adc #24
+  tax
+  cpx #DINGE * 24
+  bcs :+
+  jmp @ding
+: rts
+
+achtel:                       ; mit Vorzeichen durch acht, gerundet
+  clc
+  adc #4
+  cmp #$8000
+  ror
+  cmp #$8000
+  ror
+  cmp #$8000
+  ror
+  rts
+
+; =====================================================================
+;  Handlung
+; =====================================================================
+merk_ort:                     ; A = Nummer → X = Byte, A = Bit
+  pha
+  and #7
+  tay
+  pla
+  lsr
+  lsr
+  lsr
+  tax
+  lda bits,y
+  and #$FF
+  rts
+bits: .byte 1, 2, 4, 8, 16, 32, 64, 128
+merke:
+  jsr merk_ort
+  sep #$20
+  ora merker,x
+  sta merker,x
+  rep #$20
+  rts
+gemerkt:                      ; Nullflag gelöscht, wenn gesetzt
+  jsr merk_ort
+  sep #$20
+  and merker,x
+  rep #$20
+  and #$FF
+  rts
+
+hol2:
+  ldx pc
+  inc pc
+  inc pc
+  lda f:HANDLUNG,x
+  rts
+hol1:
+  ldx pc
+  inc pc
+  lda f:HANDLUNG,x
+  and #$FF
+  rts
+
+lauf:                         ; A = Anfang
+  sta pc
+  stz tiefe
+  stz spielt
+  stz lauft
+  stz taste
+befehl:
+  jsr hol1
+  asl
+  tax
+  jmp (befehle,x)
+befehle:
+  .word b_ende, b_sag, b_frag, b_merke, b_falsch, b_wahr, b_geh, b_ruf, b_hinweis
+  .word b_ansicht, b_notiz, b_reihum, b_steht, b_lampe, b_schluss, b_globus, b_sitzt
+
+b_ende:
+  ldx tiefe
+  beq @aus
+  dex
+  dex
+  stx tiefe
+  lda stapel,x
+  sta pc
+  bra befehl
+@aus:
+  stz box_an
+  stz pt_zeig
+  stz schild
+  stz mehr
+  inc kartneu
+  stz taste
+  rts
+b_merke:
+  jsr hol2
+  jsr merke
+  bra befehl
+b_falsch:                     ; springen, wenn nicht gemerkt
+  jsr hol2
+  jsr gemerkt
+  php
+  jsr hol2
+  plp
+  bne befehl
+  sta pc
+  bra befehl
+b_wahr:
+  jsr hol2
+  jsr gemerkt
+  php
+  jsr hol2
+  plp
+  beq befehl
+  sta pc
+  bra befehl
+b_geh:
+  jsr hol2
+  sta pc
+  bra befehl
+b_ruf:
+  jsr hol2
+  ldx tiefe
+  ldy pc
+  sta pc
+  tya
+  sta stapel,x
+  inx
+  inx
+  stx tiefe
+  jmp befehl
+b_steht:                      ; springen, wenn er steht
+  jsr hol2
+  ldx sitzt
+  bne :+
+  sta pc
+: jmp befehl
+b_sitzt:
+  jsr hol2
+  ldx sitzt
+  beq :+
+  sta pc
+: jmp befehl
+b_hinweis:
+  jsr hol2
+  jsr hinweis
+  jmp befehl
+b_notiz:
+  jsr hol2
+  pha
+  jsr gemerkt
+  php
+  jsr hol2
+  plp
+  bne @schon
+  sta t5
+  pla
+  pei (t5)
+  jsr merke
+  pla
+  jsr hinweis
+  jmp befehl
+@schon:
+  pla
+  jmp befehl
+b_reihum:                     ; Zähler + 1, dann der so vielte Sprung
+  jsr hol1
+  asl
+  tay
+  jsr hol1
+  sta t0
+  lda reihe,y
+  inc
+  cmp t0
+  bcc :+
+  lda #0
+: sta reihe,y
+  asl
+  clc
+  adc pc
+  sta pc
+  jsr hol2
+  sta pc
+  jmp befehl
+b_lampe:
+  lda lampe
+  eor #1
+  sta lampe
+  jsr karte1_quelle
+  stz p_art
+  jsr q_dazu
+  lda #$FFFF
+  sta pendel
+  lda band
+  jsr karte2_neu
+  jmp befehl
+b_globus:
+  lda #1536
+  sta gl_v
+  jmp befehl
+b_schluss:
+  inc schluss
+  jmp befehl
+
+; ---------- Sprechen ----------
+; Person in A: Porträt und Namensschild bereitstellen
+person:
+  cmp wer
+  beq @alt
+  sta wer
+  tax
+  bne @neu
+@alt:
+  jmp @gleich
+@neu:
+  cpx #1
+  bne :+
+  DMAV SCHILD_1, 448, V_TEXT + K_SCHILD * 8
+  bra @sch
+: DMAV SCHILD_2, 448, V_TEXT + K_SCHILD * 8
+@sch:
+  stz p_art
+  jsr q_dazu
+@gleich:
+  lda wer
+  sta schild
+  cmp pt_akt
+  bne :+
+  jmp @da
+: tay
+  bne :+
+  jmp @da
+: ;                   ; Erzähler: kein Porträt, geladenes bleibt liegen
+  stz pt_zeig
+  sty t5
+  pei (t5)
+  jsr bild                   ; das alte erst verschwinden lassen
+  pla
+  sta pt_akt
+  cmp #1
+  bne :+
+  DMAV PORTRAETPAL_PLAYER, 96, 128
+  bra @pal
+: DMAV PORTRAETPAL_GRAF, 96, 128
+@pal:
+  lda #2
+  sta p_art
+  jsr q_dazu
+  lda pt_akt
+  cmp #1
+  bne :+
+  DMAV PORTRAET_PLAYER, L_PORTRAET_PLAYER, V_OBJ + $600
+  bra @bild
+: DMAV PORTRAET_GRAF, L_PORTRAET_GRAF, V_OBJ + $600
+@bild:
+  stz p_art
+  jsr q_dazu
+  jsr q_leer
+@da:
+  lda wer
+  beq :+
+  lda #1
+: sta pt_zeig
+  rts
+
+b_sag:
+  jsr hol1
+  pha
+  lda #$00FF
+  jsr leeren
+  lda #7
+  sta box_h
+  lda #18
+  sta box_o
+  stz mehr
+  pla
+  pha
+  jsr person
+  pla
+  cmp #2                     ; Erzähler und Hollerer schräg und braun
+  bcs :+
+  lda #GLYPHEN_JE
+  sta schnitt
+  lda #1
+  sta box_pal
+  bra @an
+: stz schnitt
+  stz box_pal
+@an:
+  lda #1
+  sta box_an
+  sta kartneu
+  jsr hol2
+  sta zuletzt
+  jsr text_anfang
+  stz ty
+  jsr q_leer
+@seite:
+  stz schnell
+  inc spricht
+@tipp:
+  ldy #1
+  lda schnell
+  beq :+
+  ldy #8
+: phy
+  jsr text_schritt
+  ply
+  cmp #0
+  beq @halt
+  cmp #2
+  beq @halt
+  dey
+  bne :-
+  pha
+  jsr spalten_an
+  jsr bild
+  pla
+  lda taste
+  and #T_A | T_B
+  beq @tipp
+  inc schnell
+  bra @tipp
+@halt:
+  pha
+  jsr spalten_an
+  stz spricht
+  jsr bild
+  lda #1
+  sta mehr
+  sta kartneu
+  sta wartet
+@warten:
+  jsr bild
+  lda takt
+  and #$1F
+  bne :+
+  lda mehr
+  eor #1
+  sta mehr
+  inc kartneu
+: lda taste
+  and #T_A | T_B
+  beq @warten
+  stz mehr
+  stz wartet
+  pla
+  beq @fertig
+  lda tptr
+  pha
+  lda #$00FF
+  jsr leeren
+  pla
+  sta tptr
+  inc kartneu
+  jmp @seite
+@fertig:
+  inc kartneu
+  jmp befehl
+
+; ---------- Fragen ----------
+b_frag:
+  jsr hol1
+  sta t5                     ; Anzahl insgesamt
+  stz opt_n
+@o: jsr hol2                  ; schon gestellt?
+  sta t0
+  jsr hol2                   ; Bedingung
+  sta t1
+  jsr hol2
+  sta t2
+  jsr hol2
+  sta t3
+  lda t0
+  cmp #$FFFF
+  beq :+
+  jsr gemerkt
+  bne @weg
+: lda t1
+  cmp #$FFFF
+  beq @nehmen
+  and #$7FFF
+  jsr gemerkt
+  beq @nicht
+  bit t1
+  bmi @weg
+  bra @nehmen
+@nicht:
+  bit t1
+  bpl @weg
+@nehmen:
+  lda opt_n
+  asl
+  tax
+  lda t0
+  sta opt_seen,x
+  lda t2
+  sta opt_text,x
+  lda t3
+  sta opt_ziel,x
+  inc opt_n
+@weg:
+  dec t5
+  bne @o
+  jsr hol2                   ; wohin, wenn nichts übrig ist
+  ldx opt_n
+  bne :+
+  sta pc
+  jmp befehl
+: lda #$00FF
+  jsr leeren
+  lda opt_n                  ; Höhe nach Anzahl
+  asl
+  adc opt_n
+  asl
+  asl
+  adc #4 + 7
+  lsr
+  lsr
+  lsr
+  sta box_h
+  lda #25
+  sec
+  sbc box_h
+  sta box_o
+  lda #1
+  jsr person
+  stz box_pal
+  stz schnitt
+  lda #1
+  sta box_an
+  sta kartneu
+  stz opt_w
+@t: lda opt_w                 ; Antworten schreiben, je Bild eine
+  asl
+  tax
+  asl
+  sta t0
+  asl
+  adc t0
+  sta ty
+  lda opt_text,x
+  jsr text_anfang
+  lda #12
+  sta tx
+: jsr text_schritt
+  cmp #0
+  bne :-
+  jsr spalten_an
+  jsr bild
+  inc opt_w
+  lda opt_w
+  cmp opt_n
+  bne @t
+  stz opt_w
+  jsr farbe_um
+  jsr pfeil
+  stz taste
+  lda #2
+  sta wartet
+@wahl:
+  jsr spalten_an
+  jsr bild
+  lda taste
+  bit #T_A
+  bne @ja
+  bit #T_UNTEN
+  bne @runter
+  bit #T_OBEN
+  beq @wahl
+  jsr farbe_um
+  lda opt_w
+  bne :+
+  lda opt_n
+: dec
+  bra @neu
+@runter:
+  jsr farbe_um
+  lda opt_w
+  inc
+  cmp opt_n
+  bcc @neu
+  lda #0
+@neu:
+  sta opt_w
+  jsr farbe_um
+  jsr pfeil
+  bra @wahl
+@ja:
+  stz wartet
+  lda opt_w
+  asl
+  tax
+  lda opt_ziel,x
+  sta pc
+  lda opt_seen,x
+  cmp #$FFFF
+  beq :+
+  jsr merke
+: jmp befehl
+
+zeile12:                      ; opt_w × 12
+  lda opt_w
+  asl
+  adc opt_w
+  asl
+  asl
+  rts
+
+farbe_um:                     ; Zeile opt_w zwischen Tinte und Rot wechseln
+  jsr zeile12
+  clc
+  adc #3
+  asl
+  clc
+  adc #LEINWAND
+  sta t0
+  ldy #28
+@s: ldx t0
+  lda #12
+  sta t1
+  sep #$20
+: lda f:$7E0001,x
+  eor f:$7E0000,x
+  sta f:$7E0000,x
+  inx
+  inx
+  dec t1
+  bne :-
+  rep #$20
+  lda t0
+  clc
+  adc #176
+  sta t0
+  dey
+  bne @s
+  stz smin
+  lda #27
+  sta smax
+  rts
+
+pfeil:                        ; erste Spalte leeren, Pfeil vor die gewählte Zeile
+  ldx #174
+  lda #$00FF
+: sta f:$7E0000 + LEINWAND,x
+  dex
+  dex
+  bpl :-
+  jsr leinwand
+  jsr zeile12
+  sta ty
+  stz tx
+  lda #3 * GLYPHEN_JE
+  jsr zeichen_roh
+  stz smin
+  lda #27
+  sta smax
+  rts
+
+; ---------- Nahansicht ----------
+b_ansicht:
+  jsr hol1
+  pha
+  stz hin_h                  ; ein Hinweis würde das Bild verdecken
+  stz hin_t
+  stz box_an
+  stz pt_zeig
+  stz schild
+  inc kartneu
+  jsr blende_aus
+  jsr tafel_leer
+  lda #GLYPHEN_JE
+  sta schnitt
+  lda 1,s
+  asl
+  tax
+  lda ansicht_text,x
+  jsr text_ganz
+  jsr spalten_an
+  lda #$9802                 ; ab Zeile 24
+  sta titel
+  inc kartneu
+  jsr q_leer
+  jsr schwarz
+  pla
+  bne :+
+  SOFORT ANSICHT_ONUFRY, L_ANSICHT_ONUFRY, V_KACHELN
+  SOFORT ANSICHTKARTE_ONUFRY, 2048, V_KARTE1
+  DMAV ANSICHTPAL_ONUFRY, 224, 16
+  bra @f
+: SOFORT ANSICHT_KATASTER, L_ANSICHT_KATASTER, V_KACHELN
+  SOFORT ANSICHTKARTE_KATASTER, 2048, V_KARTE1
+  DMAV ANSICHTPAL_KATASTER, 224, 16
+@f: jsr dma_farben
+  lda #$05
+  sta ebenen
+  stz hell
+  jsr blende_ein
+  lda #3
+  sta wartet
+: jsr bild
+  lda taste
+  and #T_A | T_B
+  beq :-
+  stz wartet
+  jsr blende_aus
+  jsr schwarz
+  jsr raum_laden
+  stz titel
+  inc kartneu
+  stz hell
+  jsr q_leer
+  jsr blende_ein
+  jmp befehl
+
+; =====================================================================
+.include "bau/tabellen.inc"
+
+.segment "KOPF"
+  .byte "00", "TYCH"         ; Hersteller, Spiel
+  .res 10, 0
+  .byte "DAS TAL DER TYCHA    "
+  .byte $31                  ; HiROM, schnell
+  .byte $00                  ; nur ROM
+  .byte $08                  ; 256 KB
+  .byte $00
+  .byte $01                  ; NTSC
+  .byte $33
+  .byte $00
+  .word $FFFF, $0000         ; Prüfsumme, trägt bauen.py ein
+
+.segment "VEKTOR"
+  .word 0, 0, irq, irq, irq, nmi, 0, irq
+  .word 0, 0, irq, 0, irq, irq, start, irq
+
+.include "bau/baenke.inc"
