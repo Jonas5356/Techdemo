@@ -41,6 +41,7 @@
     ['Aufstehen', [[ME, 'Dann fange ich mit dem Haus an.'], [OS, 'Soll ich Sie begleiten?'], { ask: [
       ['Mitkommen lassen', [[ME, 'Kommen Sie mit. Sie kennen die Räume.'], [OS, 'Gewiss.'], { stand: true }, { companion: OS }], true],
       ['Allein gehen', [[ME, 'Danke. Ich sehe mich allein um.'], [OS, 'Dann finden Sie mich im Dorf. Vor der Dunkelheit wird abgesperrt.'], { stand: true }, { walk: [OS, [[17.2, 5.6]]], speed: 1.8 }, { sync: true }], true]] }], true]] };
+  G.FRUEHSTUECK_FRAGEN = FRAGEN.ask;
   const FRUEHSTUECK = [
     { face: [SM, 2] }, [SM, 'Пане, не сідайте там, де він сидів.', uk('Sie wünscht Ihnen einen guten Appetit.')], [ME, 'Sagen Sie ihr danke.'], [OS, 'Досить. Іди до кухні.', uk()],
     { walk: [SM, [[12.2, 3], [15.4, 3], [17.2, 5.6]]], speed: 1.9 }, { set: 'magd_fort' }, { sync: true },

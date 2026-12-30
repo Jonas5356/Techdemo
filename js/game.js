@@ -372,7 +372,7 @@
     G.drawMap($('mc').getContext('2d'), time, room.d.valley, M.sel, g ? { r: g.r, u: Math.min(1, g.t / g.secs) } : null);
     if (!g || g.t < g.secs) return; const pl = G.PLACES[g.to]; M.go = null;
     G.advance(g.r.min); $('tmap').classList.remove('open');
-    if (g.to === 'schloss' && !G.flag('nacht1')) { G.sleep(); G.S.companion = null; G.set('nacht1'); travel('o_gast', [7.3, 4.6, 0], { quiet: true, card: 'Am nächsten Morgen.\nTag ' + G.S.day }); return; }
+    if (g.to === 'schloss' && !G.flag('nacht1')) { G.S.companion = null; G.set('e_ankunft'); travel('schloss', G.ERSTE_ANKUNFT, { quiet: true, time: 'abend' }); return; } // der erste Abend: js/ersternacht.js
     travel(pl.room, G.ROOMS[pl.room].arrive[g.from] || G.ROOMS[pl.room].arrive.any, { quiet: true });
   }
   function mapDir(dx, dy) { const a = G.PLACES[M.sel]; let b = null, bd = 1e9; for (const [id, q] of Object.entries(G.PLACES)) { const x = q.x - a.x, y = q.y - a.y, al = x * dx + y * dy; if (id === M.sel || al <= 4) continue; const s = Math.hypot(x, y) + Math.abs(x * dy - y * dx) * 1.2; if (s < bd) { bd = s; b = id; } } mapPick(b); }
