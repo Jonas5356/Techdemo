@@ -1,8 +1,9 @@
-"""Schritt 3 von 3: rechnet die Bilder auf SNES-Kacheln und Farbpaletten um und packt alles in ROM-Bänke.
+"""Letzter Schritt: rechnet die Bilder auf SNES-Kacheln und Farbpaletten um und packt alles in ROM-Bänke.
 Maßstab 2:3, eine Raumkachel ist 16 Bildpunkte breit. Hintergrund 7 Paletten zu 15 Farben, Figuren je eine, Porträts drei."""
 import glob, json, os
 import numpy as np
 from PIL import Image
+import raum_rechnen
 H = os.path.dirname(os.path.abspath(__file__)); Z = H + '/zwischen/'; R = json.load(open(Z + 'raum.json')); S = json.load(open(Z + 'handlung.json')); F = json.load(open(Z + 'schrift.json'))
 rng = np.random.default_rng(7); X0, Y0, E = 30, 16, 256  # Lage des Raums auf dem Bildschirm; E: Einheiten je Raumkachel im Spiel
 lade = lambda n, m='RGBA': np.asarray(Image.open(Z + n + '.png').convert(m), np.float32)
@@ -58,65 +59,19 @@ daten, tab = {}, []  # große Blöcke für die ROM-Bänke; kleine Tabellen als A
 def wort(name, *w): tab.append(f'{name}: .word ' + ', '.join(str(int(v) & 0xffff) for v in w) if w else f'{name}:')
 def byte(name, *w): tab.append(f'{name}: .byte ' + ', '.join(str(int(v) & 0xff) for v in w))
 
-# ---------- der Raum ----------
-grund = lade('raum_aus_0')[0, 0, :3] * 0 + np.array(hexf('1d1630'), np.float32)
+# ---------- die Räume, siehe raum_rechnen.py ----------
+A, RD = raum_rechnen.alle(); KR = RD['kanzlei']; NR = {r['raum']: i for i, r in enumerate(A['raeume'])}
+grund = np.array(raum_rechnen.GRUND, np.float32); e = lambda v: round(v * E); bytes16 = lambda a: np.asarray(a, np.uint16).astype('<u2').tobytes()
+OX, OY = X0 + R['ox'] * 2 / 3, Y0 + R['oy'] * 2 / 3; schirm = lambda x, z: (round(OX + x * 16), round(OY + z * 16))
 def buehne(a, fill): # in 2:3 verkleinern und auf den Bildschirm setzen
     im = Image.fromarray(a.astype(np.uint8)); w, h = round(im.width * 2 / 3), round(im.height * 2 / 3); im = im.resize((w, h), Image.LANCZOS); o = Image.new(im.mode, (256, 224), fill); o.paste(im, (X0, Y0)); return np.asarray(o, np.float32)
-RAUM = {('aus', k): buehne(lade(f'raum_aus_{k}', 'RGB'), tuple(int(v) for v in grund)) for k in range(8)}; RAUM['an', 0] = buehne(lade('raum_an_0', 'RGB'), tuple(int(v) for v in grund))
-kk = {q: kach(v) for q, v in RAUM.items()}; a0, an = kk['aus', 0], kk['an', 0]
-blk = [t.reshape(64, 3) for t in a0.reshape(-1, 8, 8, 3)] + [an[i, j].reshape(64, 3) for i, j in np.argwhere(np.abs(an - a0).max((2, 3, 4)) > 6)]
-PAL = paletten(blk, 7); cg = cgram(PAL)
-def farben(T): # Kachelbild → Palettennummer und Farbnummern (1–15)
-    X = T.reshape(-1, 64, 3); e = np.stack([((X[:, :, None] - p[None, None]) ** 2).sum(3).min(2).sum(1) for p in PAL], 1).argmin(1); n = np.stack([((X[i][:, None] - PAL[e[i]][None]) ** 2).sum(2).argmin(1) + 1 for i in range(len(X))]).astype(np.uint8)
-    return e.reshape(T.shape[:2]), n.reshape(*T.shape[:2], 8, 8)
-FA = {q: farben(v) for q, v in kk.items()}
-# Kacheln, die sich nur unmerklich ändern, sollen gleich bleiben
-for q, v in FA.items():
-    if q == ('aus', 0): continue
-    gleich = np.abs(kk[q] - a0).max((2, 3, 4)) <= 6; v[0][gleich] = FA['aus', 0][0][gleich]; v[1][gleich] = FA['aus', 0][1][gleich]
-V = Vorrat(); eintr = lambda p, n, vor=0: V.nr(n) | (int(p) + 1) << 10 | vor << 13
-karte = lambda q: np.array([[eintr(FA[q][0][i, j], FA[q][1][i, j]) for j in range(32)] for i in range(28)])
-bytes16 = lambda a: np.asarray(a, np.uint16).astype('<u2').tobytes()
-K1 = {z: karte((z, 0)) for z in ('aus', 'an')}
-# Pendeluhr: die Kacheln, die sich in den acht Augenblicken ändern
-phasen = [karte(('aus', k)) for k in range(8)]; anders = np.argwhere(np.any([p != phasen[0] for p in phasen], 0)); (i0, j0), (i1, j1) = anders.min(0), anders.max(0) + 1; assert (i1 - i0) * (j1 - j0) <= 12, (i0, j0, i1, j1)
-daten['PENDEL'] = b''.join(bytes16(p[i0:i1, j0:j1]) for p in phasen); wort('pendel_ort', i0 * 32 + j0, i1 - i0, (j1 - j0) * 2)
-
-# ---------- Wer steht wovor? ----------
-r = .3; solids = [s for s in R['solids']]; W, D = R['breite'], R['tiefe']
-frei = lambda x, z: r <= x <= W - r and r <= z <= D - r and not any(a - r < x < a + w + r and b - r < z < b + h + r for a, b, w, h in solids)
-gn = 16; ok = np.array([[frei(i / gn, j / gn) for i in range(int(W * gn) + 1)] for j in range(int(D * gn) + 1)]); sx, sz = round(R['start']['at'][0] * gn), round(R['start']['at'][1] * gn); err = np.zeros_like(ok); st = [(sz, sx)]; err[sz, sx] = True
-while st:
-    j, i = st.pop()
-    for a, b in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
-        if 0 <= a < ok.shape[0] and 0 <= b < ok.shape[1] and ok[a, b] and not err[a, b]: err[a, b] = True; st.append((a, b))
-OX, OY = X0 + R['ox'] * 2 / 3, Y0 + R['oy'] * 2 / 3; schirm = lambda x, z: (round(OX + x * 16), round(OY + z * 16))
 maske = {}
 def ding(i, q):
     a = np.zeros((R['H'], R['W']), np.float32); al = lade(f'ding_{i}')[..., 3]; x, y = q['x'], q['y']; ya, xa = max(0, -y), max(0, -x); yb, xb = min(al.shape[0], R['H'] - y), min(al.shape[1], R['W'] - x); a[y + ya:y + yb, x + xa:x + xb] = al[ya:yb, xa:xb]; return buehne(a, 0) >= 128
 bew = {q['i'] for q in R['beweglich']}
 for i, q in enumerate(R['items']):
     if q['w'] and i not in bew: maske[i] = (q['key'], ding(i, q))
-mauer = buehne(lade('mauer')[..., 3], 0) >= 128
-keys = sorted({k for k, _ in maske.values() if k < D}); baender = [0] + keys; K2 = {z: [] for z in ('aus', 'an')}
 FIGB, FIGH, FUSSX, FUSSY = 32, 48, 16, 45
-for bi, von in enumerate(baender): # Hollerers z liegt zwischen diesem und dem nächsten Wert
-    bis = baender[bi + 1] if bi + 1 < len(baender) else D; m = mauer.copy(); erreichbar = np.zeros((224, 256), bool)
-    for k, q in maske.values():
-        if k > von: m |= q
-    js = [j for j in range(ok.shape[0]) if von <= j / gn < bis or (j / gn - 1 / gn < von <= j / gn)]
-    sitz = [(s['x'], s['z']) for s in R['sitze'] if von <= s['z'] < bis]
-    for x, z in [(i / gn, j / gn) for j in js for i in np.flatnonzero(err[j])] + sitz: a, b = schirm(x, z); erreichbar[max(0, b - FUSSY - 1):b + 4, max(0, a - FUSSX - 1):a + 17] = True
-    mk, ek = kach(m), kach(erreichbar)
-    for z in K2:
-        e, n = FA[z, 0]; k2 = np.zeros((28, 32), int)
-        for i in range(28):
-            for j in range(32):
-                if ek[i, j].any() and mk[i, j].any(): k2[i, j] = eintr(e[i, j], np.where(mk[i, j], n[i, j], 0).astype(np.uint8), 1)
-        K2[z].append(k2)
-assert len(V.t) <= 1024, len(V.t)
-daten['RAUM_KACHELN'] = V.daten(); daten['RAUM_PALETTE'] = cg; daten['RAUM_KARTE1'] = b''.join(bytes16(K1[z]).ljust(2048, b'\0') for z in ('aus', 'an')); daten['RAUM_KARTE2'] = b''.join(bytes16(k).ljust(2048, b'\0') for z in ('aus', 'an') for k in K2[z])
-tab.append(f'BAENDER = {len(baender)}'); wort('band_z', *[round(k * E) for k in keys], 0x7fff)
 
 # ---------- Figuren ----------
 WEG = {'player': (0, 0), 'graf': (1, 1)}  # welche von je drei Spalten und Zeilen wegfällt; so gewählt, dass Augen, Brille und Hutband bleiben
@@ -128,7 +83,12 @@ def farb1(bilder, K=15):
 objk = lambda n: b''.join(ebenen(t) for t in kach(n).reshape(-1, 8, 8))  # zeilenweise
 OP = {}
 def bogen(id, sit): a = lade(f'figur_{id}_{"sitzt" if sit else "geht"}'); return lambda f, d: zelle(a[d * 68:d * 68 + 68, f * 40:f * 40 + 40], *WEG[id])
-g, s = bogen('player', 0), bogen('player', 1); pb = [g(f, d) for d in range(4) for f in range(8)] + [s(f, d) for d in range(4) for f in (6, 7)]; OP['player'], pn = farb1(pb); daten['HOLLERER'] = b''.join(objk(n) for n in pn)
+# Hollerer: 40 Bilder mit Hut, dann 40 ohne. In jedem Licht dieselben Farbnummern, nur die Farbtabelle wechselt
+hb = []
+for l in range(A['lichter']):
+    q = {(b, s): lade(f'raeume/hollerer_{l}_{b}{s}') for b in (0, 1) for s in (0, 1)}; hb.append(np.stack([zelle(q[b, s][d * 68:d * 68 + 68, f * 40:f * 40 + 40], *WEG['player']) for b in (0, 1) for s, d, f in [(0, d, f) for d in range(4) for f in range(8)] + [(1, d, f) for d in range(4) for f in (6, 7)]]))
+hb = np.stack(hb, 3); da = hb[..., 0, 3] >= 128; HX = hb[..., :3][da].reshape(-1, 3 * A['lichter']); hp = raum_rechnen.km(rng, probe(HX, 9000), 15, it=16); hn = np.zeros(da.shape, np.uint8); hn[da] = np.concatenate([raum_rechnen.abst(HX[i:i + 9000], hp).argmin(1) for i in range(0, len(HX), 9000)]) + 1
+daten['HOLLERER'] = b''.join(objk(n) for n in hn); assert len(daten['HOLLERER']) <= 65536; daten['HOLLERERFARBEN'] = b''.join(cgram([rund(hp[:, l * 3:l * 3 + 3])]) for l in range(A['lichter'])); OP['player'] = np.zeros((15, 3))
 stat = []; q = R['leute'][0]; assert len(R['leute']) == 1 and q['sit']; gx, gy = schirm(q['x'], q['z']); vorn = np.zeros((224, 256), bool)
 for k, m in maske.values():
     if k > q['z'] + q['keyOff']: vorn |= m
@@ -187,6 +147,9 @@ for id in namen:
 daten['OBJ_PALETTE'] = bytes(32) + cgram([OP['player'], OP['graf'], OP['zeichen'], OP['globus']])  # OBJ-Paletten 3 (frei), 4, 5, 6, 7
 
 # ---------- Nahansichten ----------
+def farben(T): # Kachelbild → Palettennummer und Farbnummern (1–15)
+    X = T.reshape(-1, 64, 3); e = np.stack([((X[:, :, None] - p[None, None]) ** 2).sum(3).min(2).sum(1) for p in PAL], 1).argmin(1); n = np.stack([((X[i][:, None] - PAL[e[i]][None]) ** 2).sum(2).argmin(1) + 1 for i in range(len(X))]).astype(np.uint8)
+    return e.reshape(T.shape[:2]), n.reshape(*T.shape[:2], 8, 8)
 for v in R['ansichten']:
     a = lade('ansicht_' + v, 'RGB'); o = np.zeros((224, 256, 3), np.float32) + np.array(hexf('0c0810')); h, w = a.shape[:2]; y, x = max(8, (184 - h) // 2), (256 - w) // 2; o[y:y + h, x:x + w] = a; T = kach(o); P2 = paletten([t.reshape(64, 3) for t in T.reshape(-1, 8, 8, 3) if t.std() > 0] , 7); PAL = P2; e, n = farben(T); V2 = Vorrat(); km2 = np.array([[V2.nr(n[i, j]) | (int(e[i, j]) + 1) << 10 for j in range(32)] for i in range(28)]); assert len(V2.t) <= 1024
     N = v.upper(); daten['ANSICHT_' + N] = V2.daten(); daten['ANSICHTKARTE_' + N] = bytes16(km2).ljust(2048, b'\0'); daten['ANSICHTPAL_' + N] = cgram(P2)
@@ -229,37 +192,58 @@ assert len(tx) < 0xffff; daten['TEXTE'] = bytes(tx); daten['TEXTORT'] = b''.join
 for k, v in S['OP'].items(): tab.append(f'OP_{k} = {v}')
 fe = S['fest']; tab += [f'TEXT_{k.upper()} = {v}' for k, v in fe.items() if isinstance(v, int)]; wort('ansicht_text', *fe['ansichten']); tab += [f'EIN_BETRETEN = {S["ein"]["betreten"]}', f'EIN_TUER = {S["ein"]["tuer"]}', f'MERKER_ZAHL = {len(S["merker"])}']
 
-# ---------- Hindernisse und Dinge zum Untersuchen, in 1/256 Raumkacheln ----------
+# ---------- Dinge zum Untersuchen, in 1/256 Raumkacheln ----------
 e = lambda v: round(v * E)
-wort('hindernisse', *[v for a, b, w, h in solids for v in (e(a - r), e(a + w + r), e(b - r), e(b + h + r))], 0x7fff); wort('raum_grenzen', e(r), e(W - r), e(r), e(D - r)); [ex] = R['exits']; a, b, w, h = ex['rect']; wort('ausgang', e(a), e(a + w), e(b), e(b + h))
-st = R['start']['at']; wort('start_ort', e(st[0]), e(st[1]), st[2]); [q] = R['sitze']; wort('sitz_ort', e(q['x']), e(q['z']), q['dir'], e(q['stand'][0]), e(q['stand'][1]), q['standDir'])
+st = R['start']['at']; wort('start_ort', e(st[0]), e(st[1]), st[2]); solids = R['solids']; W, D = R['breite'], R['tiefe']
 Q = []  # Art, Reichweite in 1/32, Vorzug in 1/128, Rechteck, Befehl, Zeichen, Bildpunkt der Blase
-def dazu(art, rect, reach, prio, ein, zei, bx, bz, hoch): x, y = OX + bx * 16, OY + bz * 16 - hoch * 2 / 3; a, b, w, h = rect; Q.append([art, round((.85 + reach) * 32), round(prio * 128), e(a), e(b), e(a + w), e(b + h), ein, zei, round(x) - 7, round(y) - 14, 0])
+def dazu(art, rect, reach, prio, ein, zei, bx, bz, hoch, sitz=0): x, y = OX + bx * 16, OY + bz * 16 - hoch * 2 / 3; a, b, w, h = rect; Q.append([art, round((.85 + reach) * 32), round(prio * 128), e(a), e(b), e(a + w), e(b + h), ein, zei, round(x) - 7, round(y) - 14, sitz])
 for i, q in enumerate(R['inter']): a, b, w, h = q['rect']; dazu(0, q['rect'], 0, q['prio'], S['ein']['dinge'][i], 3 if q['nah'] else 1, a + w / 2, b + h / 2, 50 if q['act'] == 'lamp' else 40)
-for i, q in enumerate(R['sitze']): dazu(1, [q['x'], q['z'], 0, 0], 0, -.05, S['ein']['sitze'][i], 2, q['x'], q['z'], 30)
+SITZE = []; sitz_dazu = lambda q: (SITZE.append([e(q['x']), e(q['z']), q['dir'], e(q['stand'][0]), e(q['stand'][1]), q['dir'] if q['standDir'] is None else q['standDir'], e(q['keyOff']), 0]), (len(SITZE) - 1) * 16)[1]
+for i, q in enumerate(R['sitze']): dazu(1, [q['x'], q['z'], 0, 0], 0, -.05, S['ein']['sitze'][i], 2, q['x'], q['z'], 30, sitz_dazu(q))
 for i, q in enumerate(R['leute']): dazu(2, [q['x'], q['z'], 0, 0], q['reach'], .1, S['ein']['leute'][i], 0, q['x'], q['z'], 58)
-tab.append(f'DINGE = {len(Q)}'); wort('dinge', *[v for q in Q for v in q]); tab.append(f'OBEN_X = {round(OX)}\nOBEN_Y = {round(OY)}')
-json.dump({'dinge': Q, 'merker': S['merker'], 'texte': [t['t'] for t in S['texte']], 'baender': len(baender), 'raum': [W, D], 'solids': solids}, open(Z + 'probe.json', 'w'))
+ENDE_KANZLEI = len(Q); DVON = {'kanzlei': (0, len(Q))}; AUS, AVON = [], {}
+for r in A['raeume']: # Sitzplätze und Türen. Türen führen in einen Raum, ins Leere (die Karte kommt noch) oder in die Handlung
+    n = r['raum']; OX, OY = RD[n]['OX'], RD[n]['OY']
+    if n != 'kanzlei':
+        v = len(Q); [dazu(1, [q['x'], q['z'], 0, 0], q['reach'], -.05, S['ein']['nichts'], 2, q['x'], q['z'], 30, sitz_dazu(q)) for q in r['sitze']]; DVON[n] = (v, len(Q))
+    AVON[n] = len(AUS)
+    for q in r['aus']:
+        a, b, w, h = q['rect']; assert not q['nachts'], n; ziel = 0xfffe if n == 'kanzlei' else 0xffff if q['karte'] else NR[q['to']]; x, z, d = q['spawn'] if ziel < 0xfffe else (0, 0, 0); AUS.append([e(a), e(a + w), e(b), e(b + h), ziel, e(x), e(z), d])
+    AUS.append([0xffff] * 8)
+wort('dinge', *[v for q in Q for v in q]); wort('sitze', *[v for q in SITZE for v in q]); wort('ausgaenge', *[v for q in AUS for v in q]); x, z, d = A['start']; tab.append(f'RAUM_DORF = {NR["dorf"]}'); wort('dorf_ort', e(x), e(z), d); wort('zeit_text', *fe['zeiten'])
+json.dump({'dinge': Q[:ENDE_KANZLEI], 'merker': S['merker'], 'texte': [t['t'] for t in S['texte']], 'raum': [W, D], 'solids': solids, 'raeume': [dict(name=r['raum'], OX=RD[r['raum']]['OX'], OY=RD[r['raum']]['OY'], w=RD[r['raum']]['w'], h=RD[r['raum']]['h'], sitze=DVON[r['raum']], aus=AUS[AVON[r['raum']]:AVON[r['raum']] + len(r['aus'])]) for r in A['raeume']]}, open(Z + 'probe.json', 'w'))
 
 # ---------- Bänke zu 64 KB ab $C1 ----------
-baenke = []
-for n, d in sorted(daten.items(), key=lambda q: -len(q[1])):
+# Zuerst die Kacheln aller Räume am Stück, auch über Bankgrenzen. Alles andere liegt jeweils ganz in einer Bank
+am_stueck = bytearray(); ORT = {}
+for n in NR: ORT[n, 'kacheln'] = 0xc10000 + len(am_stueck); am_stueck += RD[n]['kacheln']
+baenke = [am_stueck[i:i + 65536] for i in range(0, len(am_stueck), 65536)]; stuecke = [(n, d) for n, d in daten.items()]; gleich = {}
+for n in NR:
+    for k in ('bloecke', 'mbloecke', 'listen', 'masken'): stuecke.append(((n, k), RD[n][k]))
+    for k in ('karten', 'mkarten', 'farben', 'zu', 'durch'): stuecke += [((n, k, s), d) for s, d in enumerate(RD[n][k])]
+for n, d in sorted(stuecke, key=lambda q: -len(q[1])):
+    if not d: ORT[n] = 0; continue
+    if d in gleich and not isinstance(n, str): ORT[n] = gleich[d]; continue
     assert len(d) <= 65536, n
     for k, b in enumerate(baenke):
         if len(b) + len(d) <= 65536: break
     else: baenke.append(bytearray()); k = len(baenke) - 1
-    tab.append(f'{n} = ${0xc1 + k:02x}{len(baenke[k]):04x}\nL_{n} = {len(d)}'); baenke[k] += d
+    ORT[n] = gleich[d] = 0xc10000 + (k << 16) + len(baenke[k]); baenke[k] += d
+    if isinstance(n, str): tab.append(f'{n} = ${ORT[n]:06x}\nL_{n} = {len(d)}')
+lang = lambda k: (ORT[k] & 0xffff, ORT[k] >> 16)
+for i, r in enumerate(A['raeume']):
+    n = r['raum']; d = RD[n]; w = [d['BW'] * 2, d['BW'] * 4, d['BH'] * 4, d['OX'], d['OY'], d['w'] - 256, d['h'] - 224, *lang((n, 'kacheln')), *lang((n, 'bloecke')), *lang((n, 'mbloecke')), *lang((n, 'listen')), *lang((n, 'masken')), int(np.ceil(r['W'])), 40 if r['barhaupt'] else 0, fe['raeume'][n], DVON[n][0] * 24, DVON[n][1] * 24, AVON[n] * 16]
+    for s in range(6): s = min(s, len(d['licht']) - 1); w += [v for k in ('karten', 'mkarten', 'farben', 'zu', 'durch') for v in lang((n, k, s))] + [d['licht'][s] * 32]
+    wort(f'raum_{i}', *w)
+wort('raumliste', *[]); tab[-1] = 'raumliste: .word ' + ', '.join(f'raum_{i}' for i in range(len(NR)))
+# Pendeluhr in der Kanzlei: je Augenblick und Kachel Ort der Bilddaten, Platz im Bildspeicher, Platz in der Karte, Eintrag
+bw = KR['bewegt']; wort('pendel_tab', *[v for bild in bw['bild'] for (x, y), (nr, at) in zip(bw['ort'], bild) for v in (*[(ORT['kanzlei', 'kacheln'] + nr * 32) >> s & 0xffff for s in (0, 16)], (y * 34 + x) * 16, 0x4000 + y * 32 + x, at << 8 | y * 34 + x)]); tab.append(f'PENDEL_JE = {len(bw["ort"])}'); tab += [f'LAMPE_VON = {KR["lampe"][0]}', f'LAMPE_BIS = {KR["lampe"][1]}']
 os.makedirs(H + '/bau', exist_ok=True)
 for f in glob.glob(H + '/bau/bank*.bin'): os.remove(f)
 for k, b in enumerate(baenke): open(H + f'/bau/bank{k}.bin', 'wb').write(bytes(b).ljust(65536, b'\xff'))
 open(H + '/bau/daten.inc', 'w').write('\n'.join(l for l in '\n'.join(tab).split('\n') if ' = ' in l) + '\n'); open(H + '/bau/tabellen.inc', 'w').write('\n'.join(l for l in '\n'.join(tab).split('\n') if ' = ' not in l) + '\n'); open(H + '/bau/baenke.inc', 'w').write('\n'.join(f'.segment "BANK{k + 1}"\n.incbin "bank{k}.bin"' for k in range(len(baenke))) + '\n')
-print(f'Raum: {len(V.t)} Kacheln, {len(baender)} Tiefenstufen; Porträts {PB}; Daten {sum(map(len, daten.values())) / 1024:.0f} KB in {len(baenke)} Bänken')
-# Vorschau, ohne Emulator
-def zeige(k, pal, kach_):
-    o = np.zeros((224, 256, 3), np.uint8)
-    for i in range(28):
-        for j in range(32):
-            v = int(k[i, j]); t = kach_[v & 1023]; t = t[::-1] if v >> 15 & 1 else t; t = t[:, ::-1] if v >> 14 & 1 else t; p = np.vstack([[255, 0, 255], pal[max(0, (v >> 10 & 7) - 1)]]); o[i * 8:i * 8 + 8, j * 8:j * 8 + 8] = p[t]
-    return o
-PR = [np.frombuffer(cg, '<u2')[i * 16 + 1:i * 16 + 16] for i in range(7)]; PR = [np.stack([(p & 31), (p >> 5 & 31), (p >> 10 & 31)], 1) * 255 // 31 for p in PR]
-Image.fromarray(np.hstack([zeige(K1['aus'], PR, V.t), zeige(K1['an'], PR, V.t), zeige(K2['aus'][0], PR, V.t)])).save(Z + 'vorschau.png')
+cfg = open(H + '/rom.cfg').read(); n = 1
+while n < len(baenke) + 1: n *= 2
+cfg = cfg.replace('# BAENKE_ORT\n', ''.join(f'  B{k}: start = $0000, size = $10000, type = ro, fill = yes, fillval = $FF;\n' for k in range(1, n))).replace('# BAENKE_TEIL\n', ''.join(f'  BANK{k}: load = B{k}, type = ro, optional = yes;\n' for k in range(1, n)))
+open(H + '/bau/rom.cfg', 'w').write(cfg)
+print(f'Räume: {len(NR)} mit {sum(len(RD[n]["kacheln"]) for n in NR) // 32} Kacheln; Porträts {PB}; Daten {sum(map(len, baenke)) / 1024:.0f} KB, ROM {n * 64} KB')

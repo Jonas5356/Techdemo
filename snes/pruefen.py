@@ -116,24 +116,25 @@ def reichweite(kern, von, schritt):
     s = json.load(open(H + '/zwischen/raum.json'))['sitze'][0]; e.setz('px', round(s['x'] * 256)); e.setz('pz', round(s['z'] * 256)); e.setz('dir', s['dir']); e.setz('sitzt', 1); e.lauf(2); f = e.w('fund'); sitz = V['sitz'] == (-1 if f == 0xffff else f // 24)
     print(f'Reichweite: {n} Blicke, {ab} anders, vom Stuhl aus', 'gleich' if sitz else f'anders: {V["sitz"]} {f}', bei[:3]); return ab > n * .02 or not sitz
 def laufen(kern, saat):
-    """Irrt umher und prüft jeden Schritt: nie in einem Hindernis, nie ohne Grund stehen geblieben, Tempo wie im Original."""
+    """Irrt umher und prüft jeden Schritt: nie in einem Hindernis (das Raster der ROM ist auf eine sechzehntel Raumkachel genau), nie ohne Grund stehen geblieben, Tempo wie im Original."""
     rng = np.random.default_rng(saat); e = Emu(H + '/bau/tycha.sfc', kern); neues_spiel(e); e.neu = True; weiterlesen(e, []); W, D = P['raum']; r = .3
-    hit = lambda x, z, g: x < r - g or z < r - g or x > W - r + g or z > D - r + g or any(a - r + g < x < a + w + r - g and b - r + g < z < b + h + r - g for a, b, w, h in P['solids']); fehl = 0; orte = set(); takt, bilder = e.w('takt'), e.n
+    hit = lambda x, z, g: x < r - g or z < r - g or x > W - r + g or z > D - r + g or any(a - r + g < x < a + w + r - g and b - r + g < z < b + h + r - g for a, b, w, h in P['solids']); fehl = 0; orte = set(); lahm = gesamt = 0
     for _ in range(130):
         t = [q for q in (['links', 'rechts'][rng.integers(2)] if rng.random() < .7 else None, ['oben', 'unten'][rng.integers(2)] if rng.random() < .7 else None) if q]; b = ['b'] if rng.random() < .5 else []; v = (4.4 if b else 2.7) / 60 * 256 * (.707 if len(t) == 2 else 1)
         e.lauf(2, *t, *b)
         for _ in range(int(rng.integers(5, 45))):
             if not frei_(e): e.neu = True; weiterlesen(e, []); break
-            x0, z0 = e.w('px'), e.w('pz'); e.lauf(1, *t, *b); x, z = e.w('px'), e.w('pz')
+            x0, z0, t0 = e.w('px'), e.w('pz'), e.w('takt'); e.lauf(1, *t, *b); x, z = e.w('px'), e.w('pz')
             if not frei_(e): continue
+            gesamt += 1; lahm += e.w('takt') == t0
             orte.add((x >> 5, z >> 5)); dx, dz = x - x0, z - z0; sx = ('rechts' in t) - ('links' in t); sz = ('unten' in t) - ('oben' in t)
-            if hit(x / 256, z / 256, .008): fehl += 1; print('im Hindernis', x / 256, z / 256)
-            if sx and dx == 0 and not hit((x + sx * (v + 1.5)) / 256, z0 / 256, -.004): fehl += 1; print('grundlos gestoppt (quer)', x / 256, z / 256, t)
-            if sz and dz == 0 and not hit(x / 256, (z + sz * (v + 1.5)) / 256, -.004): fehl += 1; print('grundlos gestoppt (Tiefe)', x / 256, z / 256, t)
+            if hit(x / 256, z / 256, .07): fehl += 1; print('im Hindernis', x / 256, z / 256)
+            if sx and dx == 0 and not hit((x + sx * (v + 1.5)) / 256, z0 / 256, -.07): fehl += 1; print('grundlos gestoppt (quer)', x / 256, z / 256, t)
+            if sz and dz == 0 and not hit(x / 256, (z + sz * (v + 1.5)) / 256, -.07): fehl += 1; print('grundlos gestoppt (Tiefe)', x / 256, z / 256, t)
             if dx and abs(abs(dx) - v) > 1.1 or dz and abs(abs(dz) - v) > 1.1: fehl += 1; print('Tempo', dx, dz, v)
             if fehl > 5: return fehl
-    lahm = e.n - bilder - (e.w('takt') - takt & 0xffff); fehl += lahm > 5  # Bilder, in denen das Programm nicht fertig wurde
-    print(f'Laufen: {len(orte)} Stellen besucht, {fehl} Fehler, {lahm} von {e.n - bilder} Bildern zu spät'); return fehl
+    fehl += lahm > gesamt * .002  # Bilder, in denen das Programm beim Laufen nicht fertig wurde
+    print(f'Laufen: {len(orte)} Stellen besucht, {fehl} Fehler, {lahm} von {gesamt} Bildern zu spät'); return fehl
 if __name__ == '__main__':
     was, kern, a = sys.argv[1], sys.argv[2], [int(v) for v in sys.argv[3:]]
     f = {'nachspielen': nachspielen, 'reichweite': reichweite, 'laufen': laufen}[was](kern, *a); sys.stdout.flush(); os._exit(1 if f else 0)

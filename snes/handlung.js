@@ -1,9 +1,9 @@
 'use strict';
-/* Schritt 2 von 3: übersetzt Gespräche und Bedingungen aus dem Spiel in Befehle für das SNES.
+/* Übersetzt Gespräche und Bedingungen aus dem Spiel in Befehle für das SNES.
    Der Quelltext wird gelesen, nicht ausgeführt: Was feststeht, wird ausgerechnet, was vom Spielstand abhängt, wird zu einer Bedingung.
    Unbekanntes bricht mit einer Meldung ab, damit nichts still verloren geht. */
 const fs = require('fs'), path = require('path'), acorn = require('acorn'), Z = path.join(__dirname, 'zwischen'), JS = path.join(__dirname, '..', 'js');
-const quelle = fs.readFileSync(path.join(JS, 'rooms.js'), 'utf8'), baum = acorn.parse(quelle, { ecmaVersion: 2022, locations: true }), raum = JSON.parse(fs.readFileSync(path.join(Z, 'raum.json'))), SCHRIFT = JSON.parse(fs.readFileSync(path.join(Z, 'schrift.json')));
+const quelle = fs.readFileSync(path.join(JS, 'rooms.js'), 'utf8'), baum = acorn.parse(quelle, { ecmaVersion: 2022, locations: true }), raum = JSON.parse(fs.readFileSync(path.join(Z, 'raum.json'))), RAEUME = JSON.parse(fs.readFileSync(path.join(Z, 'raeume.json'))), SCHRIFT = JSON.parse(fs.readFileSync(path.join(Z, 'schrift.json')));
 const halt = (n, was) => { throw new Error(`rooms.js:${n && n.loc ? n.loc.start.line : '?'} ${was}${n && n.type ? ' (' + n.type + ')' : ''}`); };
 
 /* ---------- Rechnen mit dem Quelltext ---------- */
@@ -105,6 +105,7 @@ const eintrag = v => { const m = neu(); setz(m); if (typeof v === 'function') v(
 
 /* ---------- der Raum ---------- */
 const SIGNAL = { clock: () => { }, globe: () => b1(OP.GLOBUS) }, ein = {};
+ein.nichts = eintrag([]);
 ein.betreten = eintrag(ev(glied(RAUM, 'onEnter'), U));
 ein.dinge = raum.inter.map(q => eintrag(() => {
   if (q.act === 'lamp') { b1(OP.LAMPE); return; } const o = glied(glied(RAUM, q.quelle[0]), q.quelle[1]), hat = k => o.properties.some(p => p.key && p.key.name === k); if (q.act) { if (!SIGNAL[q.act]) throw new Error('Signal ' + q.act); SIGNAL[q.act](); }
@@ -115,6 +116,6 @@ ein.sitze = raum.sitze.map(q => eintrag(() => { const aus = neu(); if (q.onIf) w
 for (const q of unter.values()) { if (q.fertig) continue; q.fertig = 1; setz(q.m); schritte(q.v); b1(OP.ENDE); }
 for (const [i, m] of offenM) { if (!marken.has(m)) throw new Error('Sprung ins Leere'); const z = marken.get(m); code[i] = z & 255; code[i + 1] = z >> 8; }
 const stelle = m => marken.get(m), fest = { name: text(ev(glied(RAUM, 'name'), U), 'r', { max: 1 }), start: text(raum.start.card, 'b', { mitte: true, max: 4 }),
-  ende: text('Hier endet die Probe.\nIm Spiel geht es jetzt weiter\nmit der Lokalbahn nach Turzany.', 'b', { mitte: true, max: 4 }), neu: text('Neues Spiel', 'b', { mitte: true, max: 1 }), unter: text('Galizien, Herbst 1900', 'i', { mitte: true, max: 1 }), ansichten: ANSICHT.map(v => text(raum.ansichten[v], 'i', { mitte: true, max: 2 })), namen: WER.map(w => text(w ? NAMEN[w] : '', 'b', { max: 1, W: 110 })) };
-fs.writeFileSync(path.join(Z, 'handlung.json'), JSON.stringify({ OP, code, texte, merker: [...merker.keys()], reihen: reihen.size, wer: WER, fest, namenBreite: WER.map(w => w ? breit(NAMEN[w], 'b') : 0), ein: { betreten: stelle(ein.betreten), dinge: ein.dinge.map(stelle), leute: ein.leute.map(stelle), sitze: ein.sitze.map(stelle), tuer: stelle(ein.tuer) } }));
+  ende: text('Hier endet die Probe.\nIm Spiel geht es jetzt weiter\nmit der Lokalbahn nach Turzany.', 'b', { mitte: true, max: 4 }), rund: text('Rundgang durchs Dorf', 'b', { mitte: true, max: 1 }), wohin: text('Die anderen Gegenden des Tals folgen noch.', 'r', { max: 3 }), raeume: Object.fromEntries(RAEUME.raeume.map(r => [r.raum, text(r.raum === 'dorf' ? 'Das Dorf Hlyboke' : r.name, 'r', { max: 1 })])), zeiten: RAEUME.zeiten.map(z => text(z[0].toUpperCase() + z.slice(1), 'r', { max: 1 })), neu: text('Neues Spiel', 'b', { mitte: true, max: 1 }), unter: text('Galizien, Herbst 1900', 'i', { mitte: true, max: 1 }), ansichten: ANSICHT.map(v => text(raum.ansichten[v], 'i', { mitte: true, max: 2 })), namen: WER.map(w => text(w ? NAMEN[w] : '', 'b', { max: 1, W: 110 })) };
+fs.writeFileSync(path.join(Z, 'handlung.json'), JSON.stringify({ OP, code, texte, merker: [...merker.keys()], reihen: reihen.size, wer: WER, fest, namenBreite: WER.map(w => w ? breit(NAMEN[w], 'b') : 0), ein: { nichts: stelle(ein.nichts), betreten: stelle(ein.betreten), dinge: ein.dinge.map(stelle), leute: ein.leute.map(stelle), sitze: ein.sitze.map(stelle), tuer: stelle(ein.tuer) } }));
 console.log(`Handlung: ${code.length} Byte Befehle, ${texte.length} Texte, ${texte.reduce((a, q) => a + q.b.length, 0)} Zeichen, ${merker.size} Merker, längster Text ${Math.max(...texte.map(q => q.seiten))} Seiten`);

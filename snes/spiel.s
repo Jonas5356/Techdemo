@@ -1,4 +1,4 @@
-; Das Tal der Tycha, SNES-Fassung. Probe: Titel, Kanzlei, Gespräch mit dem Grafen.
+; Das Tal der Tycha, SNES-Fassung. Titel, Kanzlei mit dem Gespräch, Rundgang durch Dorf und Häuser.
 ; Unterprogramme beginnen und enden mit 16-Bit-Akku und 16-Bit-Indizes, Datenbank $80, Direktseite 0.
 ; Ein Bild lang warten heißt "jsr bild". Das erledigt auch alles, was nebenher läuft.
 .p816
@@ -7,9 +7,15 @@
 
 ; ---------- Bildspeicher (Wortadressen) ----------
 V_KACHELN = $0000            ; Ebene 1 und 2, vier Bit
-V_KARTE1  = $4000
-V_KARTE2  = $4400
-V_KARTE3  = $4800
+V_KARTE1  = $4000            ; 64 Spalten
+V_KARTE2  = $4800
+V_KARTE3  = $4C00
+; Der Raum liegt als Ring im Speicher: 34 Spalten zu 29 Zeilen Kacheln, Platz = (Zeile mod 29) × 34 + (Spalte mod 34).
+; Beim Gehen kommt vorn eine Reihe dazu und ersetzt die hinten. Dahinter 35 Plätze für das, was Hollerer verdeckt
+RS = 34
+RZ = 29
+K_VOR   = RS * RZ
+K_LEER  = K_VOR + 35
 V_TEXT    = $5000            ; Ebene 3, zwei Bit
 V_OBJ     = $6000
 K_LEINWAND = 32              ; Kachelnummern in Ebene 3
@@ -20,10 +26,16 @@ K_TITEL    = 340
 LEINWAND = $2000             ; 28 Spalten zu 11 Kacheln
 LEIN2    = $3400             ; Hinweis: 28 Spalten zu 5 Kacheln
 KARTE    = $3E00             ; Abbild der Textebene
+KBUF = $4600                 ; Kacheln neuer Reihen: drei Zeilen und eine Spalte
+SBUF = KBUF + 3 * RS * 32
+VBUF = SBUF + RZ * 32        ; die 35 verdeckenden Kacheln
+RD_FELDER = 46               ; Länge des Raumkopfs vor den Tageszeiten
+Z_LANG = 22
 L_LEINWAND = 28 * 176
 L_LEIN2    = 28 * 80
 ; ---------- Tasten ----------
 T_B = $8000
+T_SELECT = $2000
 T_START = $1000
 T_OBEN = $0800
 T_UNTEN = $0400
@@ -85,11 +97,50 @@ sperre: .res 2
 dx_: .res 2
 dz_: .res 2
 ; Objekte
-t_dma: .res 2
 on: .res 2
 ox_: .res 2
 oy_: .res 2
 oa: .res 2
+; Raum: Zeiger in die ROM, je drei Byte und eins Luft
+g_karte: .res 4
+g_vor: .res 4
+g_farben: .res 4
+g_zu: .res 4
+g_durch: .res 4
+g_blk: .res 4
+g_vblk: .res 4
+g_list: .res 4
+g_mask: .res 4
+k_lo: .res 2
+k_bank: .res 2
+camx: .res 2                 ; linke obere Ecke des Bildes im Raum
+camy: .res 2
+scx: .res 2                  ; was der Bildwechsel einträgt
+scy: .res 2
+c0: .res 2                   ; geladener Ausschnitt: erste Spalte und Zeile, dazu mod 34 und mod 29
+r0: .res 2
+c0m: .res 2
+r0m: .res 2
+; beim Laden einer Reihe
+zc: .res 2
+zr: .res 2
+zg: .res 2
+zo: .res 2
+zp_: .res 2
+zn: .res 2
+zk: .res 2
+zt: .res 4
+zq: .res 4
+; beim Verdecken
+vx: .res 2
+vy: .res 2
+vz: .res 2
+vm: .res 2
+vs: .res 2
+va: .res 2
+vb: .res 2
+vt: .res 2
+n0: .res 2                   ; nur im Bildwechsel
 ; Befehle
 pc: .res 2
 tiefe: .res 2
@@ -109,7 +160,6 @@ stapel: .res 32
 spielt: .res 2
 fund: .res 2                 ; gefundenes Ding (Versatz in "dinge"), $FFFF keins
 fundwert: .res 2
-band: .res 2
 lampe: .res 2
 pendel: .res 2
 gl_bild: .res 2              ; Globus: Bild und Schwung in 1/256
@@ -138,6 +188,34 @@ opt_text: .res 16
 opt_ziel: .res 16
 opt_seen: .res 16
 kartneu: .res 2
+raum: .res 2                 ; Nummer × 2
+zeit: .res 2                 ; 0 Morgen … 5 Nacht
+rundgang: .res 2
+sitz_ix: .res 2
+menue: .res 2
+rd: .res RD_FELDER
+e_n: .res 2                  ; eilige Übertragungen für den nächsten Bildwechsel, alle aus Bank $7E. Bit 15 im Ziel: senkrecht
+e_v: .res 32
+e_s: .res 32
+e_l: .res 32
+w_n: .res 2                  ; einzelne Einträge der Karten
+w_a: .res 160
+w_d: .res 160
+sp_an: .res 2                ; eine Spalte Kacheln wartet
+sp_ziel: .res 2
+sp_wart: .res 2
+sp_ri: .res 2                ; letzte Bewegung des Bildes: 1 rechts, $FFFF links
+km_n: .res 2                 ; belegte Kartenwörter und Zeilen im Zwischenspeicher
+kb_n: .res 2
+kmap: .res 300
+v_zelle: .res 70             ; was gerade auf den 35 Plätzen liegt
+v_maske: .res 70
+v_neu: .res 2
+v_px: .res 2
+v_pz: .res 2
+v_sitzt: .res 2
+v_durch: .res 2
+nmi_max: .res 2              ; letzte Bildzeile, in der noch übertragen wurde (für pruefen.py)
 wartet: .res 2               ; worauf: 1 weiterlesen, 2 Antwort, 3 Nahansicht, 4 Tafel. Damit kann pruefen.py mitspielen
 zuletzt: .res 2              ; Nummer des zuletzt gezeigten Textes
 
@@ -196,7 +274,7 @@ start2:
   sep #$20
   lda #$09                   ; Modus 1, Textebene ganz vorn
   sta $2105
-  lda #(V_KARTE1 >> 8)
+  lda #(V_KARTE1 >> 8) | 1
   sta $2107
   lda #(V_KARTE2 >> 8)
   sta $2108
@@ -209,10 +287,6 @@ start2:
   lda #$63                   ; Figuren aus 16er- und 32er-Teilen
   sta $2101
   lda #$FF                   ; Ebenen um eine Zeile nach unten, dann stimmt die oberste Bildzeile
-  sta $210E
-  sta $210E
-  sta $2110
-  sta $2110
   sta $2112
   sta $2112
   lda #$B3                   ; Abziehen von Raum und Figuren, nicht vom Text
@@ -223,6 +297,12 @@ start2:
   sta fund
   sta figalt
   sta gl_alt
+  lda #1
+  sta zeit
+  lda start_ort
+  sta px
+  lda start_ort + 2
+  sta pz
   jsr raum_laden
   sep #$20
   lda $4210
@@ -309,66 +389,6 @@ grundlagen:
   inx
   cpx #6
   bne @g
-  rts
-
-; Raum in den Bildspeicher, nur bei dunklem Bild
-raum_laden:
-  SOFORT RAUM_KACHELN, L_RAUM_KACHELN, V_KACHELN
-  DMAV RAUM_PALETTE, L_RAUM_PALETTE, 16
-  jsr dma_farben
-  DMAV TEXT_PALETTE, 32, 0
-  jsr dma_farben
-  DMAV OBJ_PALETTE, L_OBJ_PALETTE, 176
-  jsr dma_farben
-  jsr karte1_quelle
-  jsr dma_vram
-  jsr band_finden
-  sta band
-  jsr karte2_quelle
-  jsr dma_vram
-  lda #$FFFF
-  sta pendel
-  lda #$17
-  sta ebenen
-  rts
-
-karte1_quelle:
-  DMAV RAUM_KARTE1, 2048, V_KARTE1
-  lda lampe
-  beq :+
-  lda p_src
-  clc
-  adc #2048
-  sta p_src
-: rts
-
-karte2_quelle:                ; Tiefenstufe in band
-  DMAV RAUM_KARTE2, 2048, V_KARTE2
-  lda lampe
-  beq :+
-  lda #BAENDER
-: clc
-  adc band
-  asl
-  asl
-  asl
-  xba                        ; ×2048
-  clc
-  adc p_src
-  sta p_src
-  rts
-
-band_finden:                  ; Anzahl der Werte <= pz
-  ldx #0
-: lda band_z,x
-  cmp pz
-  beq :+
-  bcs :++
-: inx
-  inx
-  bra :--
-: txa
-  lsr
   rts
 
 dma_vram:
@@ -486,10 +506,16 @@ nmi2:
   lda #1
   sta $420B
   rep #$20
+  jsr uebertragen            ; was zum mitlaufenden Bild gehört
   lda #$1801
   sta $4300
   lda fig_neu
   beq @glb
+  jsr bildzeile              ; wird es zu knapp, kommt das neue Bild der Figur einen Bildwechsel später
+  cmp #225
+  bcc @glb
+  cmp #254
+  bcs @glb
   stz fig_neu
   lda fignr                  ; ×768
   asl
@@ -516,8 +542,6 @@ nmi2:
   tax
   cpx #V_OBJ + $600
   bne @fz
-  lda #768
-  sta t_dma
 @glb:
   lda glb_neu
   beq @queue
@@ -544,22 +568,23 @@ nmi2:
   tax
   cpx #V_OBJ + 12 * 16 + $400
   bne @gz
-  lda t_dma
-  clc
-  adc #256
-  sta t_dma
 @queue:
-  ldy t_dma                  ; schon übertragene Byte
-  stz t_dma
 @q: ldx q_kopf
   cpx q_ende
   beq @reg
-  tya
+  lda q_l,x                  ; reicht die Zeit noch? Eine Bildzeile schafft gut 160 Byte
+  asl
+  xba
+  and #$FF
   clc
-  adc q_l,x
-  cmp #4300
+  adc #2
+  sta n0
+  jsr bildzeile
+  cmp #225
+  bcc @reg
+  adc n0
+  cmp #262
   bcs @reg
-  tay
   lda q_a,x
   bne @farbe
   lda q_z,x
@@ -591,9 +616,37 @@ nmi2:
   sta q_kopf
   bra @q
 @reg:
-  sep #$20
+  jsr bildzeile
+  cmp #225
+  bcs :+
+  adc #262                   ; schon im nächsten Bild
+: cmp nmi_max
+  bcc :+
+  sta nmi_max
+: sep #$20
   lda hell
   sta $2100
+  lda scx                    ; Lage der beiden Raumebenen
+  sta $210D
+  lda scx + 1
+  sta $210D
+  lda scx
+  sta $210F
+  lda scx + 1
+  sta $210F
+  rep #$20
+  lda scy                    ; eine Zeile nach unten, dann stimmt die oberste Bildzeile
+  dec
+  sta n0
+  sep #$20
+  lda n0
+  sta $210E
+  lda n0 + 1
+  sta $210E
+  lda n0
+  sta $2110
+  lda n0 + 1
+  sta $2110
   lda ebenen
   sta $212C
   lda dunkel
@@ -622,6 +675,18 @@ nmi_aus:
 irq:
   rti
 
+bildzeile:                    ; A = Zeile, in der der Strahl gerade ist
+  sep #$20
+  lda $213F
+  lda $2137
+  lda $213D
+  xba
+  lda $213D
+  and #1
+  xba
+  rep #$20
+  rts
+
 warte:                        ; nur den Bildwechsel abwarten
   inc bereit
 : wai
@@ -631,8 +696,15 @@ warte:                        ; nur den Bildwechsel abwarten
 
 bild:
   jsr nebenher
-  jsr objekte
-  lda kartneu
+  lda titel
+  bmi :+
+  jsr kamera
+  jsr verdecken
+: jsr objekte
+  lda titel
+  bmi :+
+  jsr fenster
+: lda kartneu
   beq :+
   stz kartneu
   jsr karte_bauen
@@ -664,6 +736,8 @@ nebenher:
   stz ruhe
 : lda titel                  ; Tafel oder Nahansicht: kein Raum zu sehen
   bmi @fertig
+  lda raum                   ; Pendeluhr und Globus stehen in der Kanzlei
+  bne @fertig
   lda takt                   ; Pendel: alle 15 Bilder
   sta $4204
   sep #$20
@@ -713,49 +787,39 @@ nebenher:
 @fertig:
   rts
 
-pendel_an:                    ; zwei Zeilen der Karte
-  lda pendel_ort + 4
-  sta p_len
-  lda pendel_ort + 2
-  sta t1
-  sep #$20                   ; Phase × Zeilen × Länge
-  lda pendel_ort + 2
-  sta $4202
-  lda pendel_ort + 4
-  sta $4203
-  nop
-  nop
-  nop
-  lda $4216
-  sta $4202
+pendel_an:                    ; Kacheln der Uhr austauschen
   lda pendel
-  sta $4203
-  nop
-  nop
-  nop
-  rep #$20
-  lda $4216
-  clc
-  adc #.loword(PENDEL)
-  sta p_src
-  lda #^PENDEL
-  sta p_bank
+  ldx #PENDEL_JE * 10
+  jsr mal
+  tay
+  lda #PENDEL_JE
+  sta t1
   stz p_art
-  lda #V_KARTE1
-  clc
-  adc pendel_ort
-  sta p_ziel
-@z: jsr q_dazu
-  lda p_src
-  clc
-  adc p_len
+@k: lda #32
+  sta p_len
+  lda pendel_tab,y
   sta p_src
-  lda p_ziel
-  clc
-  adc #32
+  lda pendel_tab + 2,y
+  sta p_bank
+  lda pendel_tab + 4,y
   sta p_ziel
+  phy
+  jsr q_dazu
+  ply
+  ldx w_n
+  lda pendel_tab + 6,y
+  sta w_a,x
+  lda pendel_tab + 8,y
+  sta w_d,x
+  inx
+  inx
+  stx w_n
+  tya
+  clc
+  adc #10
+  tay
   dec t1
-  bne @z
+  bne @k
   rts
 
 ; =====================================================================
@@ -783,7 +847,6 @@ teil:
   lda ox_
   sta oam,x
   lda oy_
-  dec
   sta oam + 1,x
   rep #$20
   inc on
@@ -824,6 +887,8 @@ objekte:
   ldx fund
   bmi @portraet
   lda dinge + 18,x
+  sec
+  sbc camx
   sta ox_
   lda takt
   and #$20
@@ -831,6 +896,8 @@ objekte:
   lda #1
 : clc
   adc dinge + 20,x
+  sec
+  sbc camy
   sta oy_
   lda dinge + 16,x
   tax
@@ -852,6 +919,11 @@ objekte:
 @leute:
   ; der Reihe nach von vorn nach hinten: Globus, Hollerer, Graf
   stz t5                     ; Hollerer schon gezeichnet?
+  lda raum
+  beq :+
+  jsr hollerer
+  bra @schatten
+:
   lda globus_ort + 4
   cmp pz
   beq @v1
@@ -895,7 +967,7 @@ objekte:
   sta oa
 : jsr figur
   jsr hollerer
-  ; Schatten unter Hollerers Füßen
+@schatten:
   lda sitzt
   bne @rest
   lda px
@@ -904,7 +976,10 @@ objekte:
   lsr
   lsr
   clc
-  adc #OBEN_X - 16
+  adc RD_OX
+  sbc #15                    ; Übertrag ist gelöscht, also 16
+  sec
+  sbc camx
   sta ox_
   lda pz
   lsr
@@ -912,7 +987,11 @@ objekte:
   lsr
   lsr
   clc
-  adc #OBEN_Y - 9
+  adc RD_OY
+  sec
+  sbc #9
+  sec
+  sbc camy
   sta oy_
   lda #$2C0E
   sta oa
@@ -1002,6 +1081,8 @@ hollerer:
   clc
   adc t0
 @nr:
+  clc
+  adc RD_HUT
   cmp figalt
   beq :+
   sta figalt
@@ -1013,7 +1094,10 @@ hollerer:
   lsr
   lsr
   clc
-  adc #OBEN_X - 16
+  adc RD_OX
+  sbc #15                    ; Übertrag ist gelöscht, also 16
+  sec
+  sbc camx
   sta ox_
   lda pz
   lsr
@@ -1021,7 +1105,11 @@ hollerer:
   lsr
   lsr
   clc
-  adc #OBEN_Y - 45
+  adc RD_OY
+  sec
+  sbc #45
+  sec
+  sbc camy
   sta oy_
   lda #$2800
   sta oa
@@ -1737,29 +1825,40 @@ titelbild:
   sta ty
   lda #TEXT_NEU
   jsr text_ganz
-  lda #67                    ; Pfeil vor „Neues Spiel“
-  sta tx
-  lda #3 * GLYPHEN_JE
-  jsr zeichen_roh
+  lda #66
+  sta ty
+  lda #TEXT_RUND
+  jsr text_ganz
+  stz menue
+  jsr titel_pfeil
   jsr spalten_an
   inc kartneu
   jsr q_leer
   jsr blende_ein
-: jsr bild
+@wahl:
+  jsr bild
   lda taste
-  and #T_A | T_START
-  beq :-
+  bit #T_OBEN | T_UNTEN | T_SELECT
+  beq :+
+  lda menue
+  eor #1
+  sta menue
+  jsr titel_pfeil
+  jsr spalten_an
+  bra @wahl
+: and #T_A | T_START
+  beq @wahl
   jsr blende_aus
   stz titel
   stz dunkel
+  lda menue
+  beq :+
+  jmp rundgang_an
+:
   lda #TEXT_START
   jsr karte_zeigen
-  lda band
-  jsr karte2_neu
-  inc spielt
   lda #$FFFF
   sta fund
-  stz spielt
   inc kartneu
   jsr q_leer
   jsr blende_ein
@@ -1769,6 +1868,62 @@ titelbild:
   jsr bilder
   lda #EIN_BETRETEN
   jsr lauf
+
+  jmp spiel
+
+titel_pfeil:                  ; Pfeil vor „Neues Spiel“ oder „Rundgang“
+  ldx #350
+  lda #0
+: sta f:$7E0000 + LEINWAND + 5 * 176,x
+  dex
+  dex
+  bpl :-
+  jsr leinwand
+  lda #42
+  sta tx
+  lda #52
+  ldx menue
+  beq :+
+  lda #66
+: sta ty
+  lda #3 * GLYPHEN_JE
+  jsr zeichen_roh
+  lda #5
+  sta smin
+  lda #6
+  sta smax
+  rts
+
+; Rundgang: überall hin, ohne Handlung. SELECT wechselt die Tageszeit, START führt zurück zum Titel
+rundgang_an:
+  inc rundgang
+  inc kartneu
+  lda #RAUM_DORF * 2
+  sta raum
+  lda dorf_ort
+  sta px
+  lda dorf_ort + 2
+  sta pz
+  lda dorf_ort + 4
+  sta dir
+  lda #$FFFF
+  sta fund
+  jsr raum_auf
+  lda RD_NAME
+  jsr hinweis
+  jmp spiel
+
+raum_auf:                     ; bei ausgeblendetem Bild: Raum laden und zeigen
+  stz hin_h
+  stz hin_t
+  stz sitzt
+  stz lauft
+  inc kartneu
+  jsr schwarz
+  jsr raum_laden
+  stz hell
+  jsr q_leer
+  jmp blende_ein
 
 ; =====================================================================
 ;  Spielschleife
@@ -1786,29 +1941,58 @@ spiel:
   jsr nimm
   bra @danach
 @gehen:
-  jsr bewegen
+  lda rundgang
+  beq :+
+  lda taste
+  bit #T_START
+  bne @titel
+  bit #T_SELECT
+  beq :+
+  jsr zeit_weiter
+  bra @danach
+: jsr bewegen
   jsr tuer
 @danach:
-  jsr band_finden
-  cmp band
-  beq :+
-  jsr karte2_neu
-: lda schluss
+  lda schluss
   beq spiel
   jsr blende_aus             ; Ende der Probe
   lda #TEXT_ENDE
   jsr karte_zeigen
+  bra @neustart
+@titel:
+  stz spielt
+  jsr blende_aus
+@neustart:
   sep #$20
   stz $4200
   sei
   rep #$20
   jmp start2
 
-karte2_neu:
-  sta band
-  jsr karte2_quelle
-  stz p_art
-  jmp q_dazu
+zeit_weiter:
+  stz spielt
+  stz lauft
+  lda zeit
+  inc
+  cmp #6
+  bcc :+
+  lda #0
+: sta zeit
+  lda sitzt
+  pha
+  jsr blende_aus
+  jsr schwarz
+  jsr raum_laden
+  pla
+  sta sitzt
+  stz hell
+  jsr q_leer
+  jsr blende_ein
+  lda zeit
+  asl
+  tax
+  lda zeit_text,x
+  jmp hinweis
 
 nimm:                         ; X = Versatz in dinge
   lda dinge + 14,x
@@ -1816,42 +2000,95 @@ nimm:                         ; X = Versatz in dinge
   lda dinge,x
   cmp #1
   bne @los
-  lda sitz_ort               ; hinsetzen
+  ldy dinge + 22,x           ; hinsetzen
+  sty sitz_ix
+  lda sitze,y
   sta px
-  lda sitz_ort + 2
+  lda sitze + 2,y
   sta pz
-  lda sitz_ort + 4
+  lda sitze + 4,y
   sta dir
   inc sitzt
   stz lauft
-  jsr band_finden
-  jsr karte2_neu
 @los:
   pla
   jmp lauf
 
 tuer:
   lda lauft
-  beq @nein
-  lda px
-  cmp ausgang
-  bcc @nein
-  cmp ausgang + 2
-  bcs @nein
+  bne :+
+  rts
+: ldy RD_A0
+@a: lda ausgaenge + 8,y
+  cmp #$FFFF
+  bne :+
+  lda ausgaenge,y            ; Ende der Liste
+  cmp #$FFFF
+  bne :+
+  rts
+: lda px
+  cmp ausgaenge,y
+  bcc @weiter
+  cmp ausgaenge + 2,y
+  bcs @weiter
   lda pz
-  cmp ausgang + 4
-  bcc @nein
-  cmp ausgang + 6
-  bcs @nein
+  cmp ausgaenge + 4,y
+  bcc @weiter
+  cmp ausgaenge + 6,y
+  bcc @da
+@weiter:
+  tya
+  clc
+  adc #16
+  tay
+  bra @a
+@da:
   stz lauft
+  lda ausgaenge + 8,y
+  cmp #$FFFE
+  beq @handlung
+  bcs @karte
+  asl                        ; in einen anderen Raum
+  pha
+  stz spielt
+  phy
+  jsr blende_aus
+  ply
+  pla
+  sta raum
+  lda ausgaenge + 10,y
+  sta px
+  lda ausgaenge + 12,y
+  sta pz
+  lda ausgaenge + 14,y
+  sta dir
+  jsr raum_auf
+  lda RD_NAME
+  jmp hinweis
+@handlung:
   lda pz                     ; einen Schritt zurück
   sec
   sbc #90
   sta pz
   lda #EIN_TUER
   jmp lauf
-@nein:
-  rts
+@karte:                       ; hinaus ins Tal: eine halbe Raumkachel zurück, bis die Taste losgelassen wird
+  lda dir
+  asl
+  asl
+  tax
+  lda px
+  clc
+  adc zurueck,x
+  sta px
+  lda pz
+  clc
+  adc zurueck + 2,x
+  sta pz
+  inc sperre
+  lda #TEXT_WOHIN
+  jmp hinweis
+zurueck: .word 0, .loword(-128), 0, 128, .loword(-128), 0, 128, 0
 
 ; ---------- Laufen ----------
 bewegen:
@@ -1866,11 +2103,12 @@ bewegen:
   bne @steh
   ldx sitzt
   beq @lauf
-  lda sitz_ort + 6           ; aufstehen, Taste erst wieder loslassen
+  ldy sitz_ix
+  lda sitze + 6,y            ; aufstehen, Taste erst wieder loslassen
   sta px
-  lda sitz_ort + 8
+  lda sitze + 8,y
   sta pz
-  lda sitz_ort + 10
+  lda sitze + 10,y
   sta dir
   stz sitzt
   inc sperre
@@ -1965,57 +2203,16 @@ bewegen:
 tempo:   .word 11, 8, 19, 13
 schritt: .word 38, 38, 55, 55
 
-frei:                         ; Ort t1, t2: Übertrag gesetzt, wenn etwas im Weg ist
-  lda t1
-  cmp raum_grenzen
-  bcc @zu
-  cmp raum_grenzen + 2
-  beq :+
-  bcs @zu
-: lda t2
-  cmp raum_grenzen + 4
-  bcc @zu
-  cmp raum_grenzen + 6
-  beq :+
-  bcs @zu
-: ldx #0
-@h: lda hindernisse,x
-  cmp #$7FFF
-  beq @frei
-  sec                        ; links < x < rechts, mit Vorzeichen
-  sbc t1
-  bpl @w
-  lda t1
-  sec
-  sbc hindernisse + 2,x
-  bpl @w
-  lda hindernisse + 4,x
-  sec
-  sbc t2
-  bpl @w
-  lda t2
-  sec
-  sbc hindernisse + 6,x
-  bpl @w
-@zu:
-  sec
-  rts
-@w: txa
-  clc
-  adc #8
-  tax
-  bra @h
-@frei:
-  clc
-  rts
-
 ; ---------- Was ist in Reichweite? Wie findCand in js/game.js ----------
 suchen:
   lda #$FFFF
   sta fund
   lda #$2000                 ; nicht höher, sonst läuft der Vergleich mit Vorzeichen über
   sta fundwert
-  ldx #0
+  ldx RD_D0
+  cpx RD_D1
+  bne @ding
+  rts
 @ding:
   lda dinge,x
   cmp #1
@@ -2176,7 +2373,7 @@ suchen:
   clc
   adc #24
   tax
-  cpx #DINGE * 24
+  cpx RD_D1
   bcs :+
   jmp @ding
 : rts
@@ -2362,13 +2559,21 @@ b_lampe:
   lda lampe
   eor #1
   sta lampe
-  jsr karte1_quelle
-  stz p_art
-  jsr q_dazu
+  jsr zustand
+  lda #LAMPE_VON             ; das Licht geht an oder aus: nur die Zeilen, in denen sich etwas ändert, zwei je Bild
+@z: pha
+  jsr zeile_laden
+  lda 1,s
+  inc
+  jsr zeile_laden
   lda #$FFFF
   sta pendel
-  lda band
-  jsr karte2_neu
+  jsr bild
+  pla
+  inc
+  inc
+  cmp #LAMPE_BIS
+  bcc @z
   jmp befehl
 b_globus:
   lda #1536
@@ -2758,6 +2963,8 @@ b_ansicht:
   inc kartneu
   jsr q_leer
   jsr schwarz
+  stz scx
+  stz scy
   pla
   bne :+
   SOFORT ANSICHT_ONUFRY, L_ANSICHT_ONUFRY, V_KACHELN
@@ -2790,6 +2997,7 @@ b_ansicht:
   jmp befehl
 
 ; =====================================================================
+.include "raum.s"
 .include "bau/tabellen.inc"
 
 .segment "KOPF"

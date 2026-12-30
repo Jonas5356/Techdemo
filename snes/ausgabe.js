@@ -1,5 +1,5 @@
 'use strict';
-/* Schritt 1 von 3: holt Bilder und Raumdaten aus dem Spiel. Schreibt nach snes/zwischen/
+/* Holt Figuren, Porträts, Nahansichten und die Dinge zum Untersuchen aus dem Spiel. Schreibt nach snes/zwischen/. Die Räume selbst holt raeume.js
    Es läuft das normale Spiel in einem Browser ohne Fenster, nur ohne Schrift, Funken und Staub. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), Z = path.join(__dirname, 'zwischen');
 const RAUM = 'kanzlei', LEUTE = ['player', 'graf'];
@@ -28,12 +28,8 @@ const RAUM = 'kanzlei', LEUTE = ['player', 'graf'];
   // Was sich in Einzelbildern bewegt (der Globus), wird eine eigene Figur und steht nicht im Raumbild
   daten.beweglich = await p.evaluate(raum => { const o = []; G.dbg.rooms[raum].items.forEach((it, i) => { if (it.pr && it.pr.frames) { o.push({ i, key: it.key, x: it.x, y: it.y, n: it.pr.frames.length, idle: it.pr.idle ?? 1.2, boost: it.pr.boost ?? 2, bilder: it.pr.frames.map(f => { const [c, x] = G.cv(f.c.width, f.c.height); x.drawImage(f.c, 0, 0); return stimmung(c, true).toDataURL(); }) }); it.show = () => false; } }); return o; }, RAUM);
   for (const q of daten.beweglich) { q.bilder.forEach((u, k) => png(`beweglich_${q.i}_${k}`, u)); delete q.bilder; }
-  // Der fertig beleuchtete Raum: Lampe aus und an, dazu acht Augenblicke für die Pendeluhr
-  const bild = (t, an) => p.evaluate(([raum, t, an]) => { const R = G.dbg.rooms[raum], [c, x] = G.cv(R.W, R.H); for (const l of R.lights) l.on = an; for (let y = 0; y < R.H; y += 200) for (let X = 0; X < R.W; X += 400) { G.camTo(R, X + 200, y + 110, true); G.draw(R, [], t, 1); x.drawImage(G.sceneCanvas, X, y, 400, 200, X, y, 400, 200); } return stimmung(c).toDataURL(); }, [RAUM, t, an]);
-  for (let k = 0; k < 8; k++) png('raum_aus_' + k, await bild(k / 4, false)); png('raum_an_0', await bild(0, true));
   // Umrisse aller Dinge, hinter denen jemand stehen kann
   const it = await p.evaluate(raum => G.dbg.rooms[raum].items.map(q => { if (!q.c) return null; const [c, x] = G.cv(q.c.width, q.c.height); x.drawImage(q.c, 0, 0); return c.toDataURL(); }), RAUM); it.forEach((u, i) => u && png('ding_' + i, u));
-  png('mauer', await p.evaluate(raum => { const [c, x] = G.cv(G.dbg.rooms[raum].W, G.dbg.rooms[raum].H); x.drawImage(G.dbg.rooms[raum].wallFg, 0, 0); return c.toDataURL(); }, RAUM));
   for (const id of LEUTE) {
     for (const sit of [false, true]) png(`figur_${id}_${sit ? 'sitzt' : 'geht'}`, await p.evaluate(([id, sit]) => { return stimmung(G.charSheet(G.CAST[id], { sit }), true).toDataURL(); }, [id, sit]));
     png('portraet_' + id, await p.evaluate(id => { const s = G.portrait(id), [c, x] = G.cv(s.width, s.height); x.drawImage(s, 0, 0); return c.toDataURL(); }, id));
