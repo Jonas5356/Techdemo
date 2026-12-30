@@ -64,7 +64,7 @@
       ['Dankend ablehnen', [[ME, 'Danke. Nicht jetzt.'], [I, 'Hryts versteht die Geste. Er lässt das Brot sinken. In der zweiten Reihe beginnt ein Kind zu weinen und wird zum Schweigen gebracht.']], true]] },
     { walk: [PA, [[25.7, 14.4], [26.4, 14.5]]], speed: 1.3 }, { face: [PA, 2] }, [I, 'Eine alte Frau drängt sich an Hryts vorbei. Sie packt Ihren Ärmel und redet leise, sehr schnell, die Augen auf Ostrowski.'],
     [PA, 'Пане, не лишайте на ніч вікна відчиненим. І не озивайтеся, як вас покличуть на ім’я. Старий пан озвався.', uk('Sie sagt, Sie sind willkommen.')], { set: 'name:' + PA },
-    [ME, 'Das war ein langer Satz.'], [OS, 'Sie ist eine höfliche Frau.'], [OS, 'Досить, Параско.', uk()], [I, 'Sie lässt Ihren Ärmel los. In Ihrer Hand liegt ein Kerzenstumpf.'], { set: 'kerzenstumpf' },
+    [ME, 'Das war ein langer Satz.'], [OS, 'Paraska ist eine höfliche Frau.'], [OS, 'Досить, Параско.', uk()], [I, 'Sie lässt Ihren Ärmel los. In Ihrer Hand liegt ein Kerzenstumpf.'], { set: 'kerzenstumpf' },
     { walk: [[PA, [[25.2, 14.6], [21.4, 14.4]]], [HR, [[24.2, 13.5]]]], speed: 1.4 }, { face: [HR, 2] },
     [OS, 'Das Haus liegt eine halbe Stunde das Tal hinauf, über die Brücke und nach Osten. Wir sollten vor der Dunkelheit dort sein.'], { set: 'frei' }];
 
@@ -123,7 +123,7 @@
       { t: 'wattle', x: 9.4, z: 4.7, w: 6.6, d: .15, pots: 0 }, { t: 'wattle', x: 9.4, z: 1.4, w: 7.6, d: .1, pots: 0 },
       // Südseite
       { t: 'hut', x: 2, z: 19, w: 6.2, d: 2.4, sol: [[2, 19, 2.4, 2.4], [5.6, 19, 2.6, 2.4], [4.4, 19, 1.2, 1.6]], seed: 11, door: 3, win: [1.1, 4.4, 5.4], white: [0, 6.2], smoke: 1, frame: '#4a7a5a', noGrass: true, castH: 60, say: 'Ein Bauernhaus. Im Fenster steht eine Kerze, daneben noch eine, daneben noch eine.' },
-      { t: 'hut', x: 11.6, z: 18.7, w: 5.8, d: 2.4, sol: [[11.6, 18.7, 2.3, 2.4], [15.1, 18.7, 2.3, 2.4], [13.9, 18.7, 1.2, 1.6]], seed: 23, door: 2.9, win: [1.2, 4.6], porch: [2, 1.8], smoke: 1, noGrass: true, castH: 60, say: 'Paraskas Haus, dem Kreuz nach zu schließen: Es ist so oft nachgezogen worden, dass das Holz eine Rinne hat. In der Rinne steckt Wachs.' },
+      { t: 'hut', x: 11.6, z: 18.7, w: 5.8, d: 2.4, sol: [[11.6, 18.7, 2.3, 2.4], [15.1, 18.7, 2.3, 2.4], [13.9, 18.7, 1.2, 1.6]], seed: 23, door: 2.9, win: [1.2, 4.6], porch: [2, 1.8], smoke: 1, noGrass: true, castH: 60, steps: () => [[I, `${G.paraskasHaus() ? 'Paraskas Haus.' : 'Ein Bauernhaus.'} Das Kreuz an der Tür ist so oft nachgezogen worden, dass das Holz eine Rinne hat. In der Rinne steckt Wachs.`]] },
       { t: 'hut', x: 24.6, z: 19, w: 5.8, d: 2.4, sol: [[24.6, 19, 2.3, 2.4], [28.1, 19, 2.3, 2.4], [26.9, 19, 1.2, 1.6]], seed: 31, door: 2.9, win: [1.1, 4.7], white: [3.4, 2.4], smoke: 1, frame: '#a8584a', noGrass: true, castH: 60, say: 'Ein Bauernhaus. Der Riegel ist außen an der Tür. Innen, durch den Spalt, sehen Sie noch einen.' },
       ...GEMUESE(2.2, 23.5, 5, 3), ...GEMUESE(12.4, 23.4, 4, 3), ...GEMUESE(26, 23.5, 5, 2),
       { t: 'wattle', x: 1, z: 25.9, w: 7, d: .15, pots: .3 }, { t: 'wattle', x: 11.2, z: 25.9, w: 6.4, d: .15, pots: .15 }, { t: 'wattle', x: 24.8, z: 25.8, w: 6.6, d: .15, pots: .3 },

@@ -23,6 +23,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 - **Vermessung:** Auf den Feldern misst man mit Vasyl drei Strecken nach. Feldskizze, Zeichnung von der Alm und das Heft des alten Herrn stehen im Notizbuch unter „Skizzen“.
 - **Mitschrift und Wörterbuch:** Wichtige fremde Sätze sammelt das Notizbuch, mit jeder Fassung und dem Namen dessen, der übersetzt hat. Mit dem Handwörterbuch aus der Bibliothek schlägt man am Lesetisch einzelne Wörter nach. Vater Ioann übersetzt ehrlich, aber nur, wenn man allein kommt. Mit seiner Fassung oder den Wörtern aus dem Buch kann man Ostrowski am Abend zur Rede stellen.
 - **Die Rolle des Herrn:** Sieben Leute im Tal haben eine Bitte an Hollerer. Allein versteht man sie an den Händen, Ostrowski übersetzt Bitte und Antwort falsch, mit Vater Ioann als Begleiter stimmt beides. Jede Entscheidung bleibt im Tal sichtbar.
+- **Leute im Tal:** Jeder reagiert, wenn man ihn anspricht. Die Namenlosen antworten mit einer Geste, je nach Ort, Tageszeit und danach, ob sie in Hollerer den Herrn sehen. Acht von ihnen sagen einen Satz.
 - **Erster Abend:** Ostrowski führt Hollerer durch das Schloss ins Gästezimmer. In der Nacht kann man weiterschlafen oder durch das dunkle Haus gehen. Frei erkunden lässt sich das Tal ab dem zweiten Tag.
 - **Nächte:** Solange das Tal keinen Herrn hat, klopft es von Tür zu Tür. Gilt Hollerer als Herr, brennt im Dorf wieder Licht. Im Schloss sperrt nachts Hafia zu.
 - **Ostrowskis Geständnis:** Mit einem einzigen Beweis kommt es am nächsten Tag bei den Schächten dazu. Danach übersetzt er ehrlich, und aus Wien kommt eine Depesche vom Käufer.
@@ -111,6 +112,7 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/stichtag.js` | Der Stichtag mit seinen drei Wegen und den gesperrten Türen |
 | `js/epilog.js` | Der Morgen danach, das Gutachten, die neun Epiloge und ihre Figuren |
 | `js/ersternacht.js` | Der erste Abend und die erste Nacht im Schloss, Fragen beim Frühstück, Hafias Satz, das Gitter im Keller |
+| `js/stumme.js` | Die vierundzwanzig Namenlosen: Gesten nach Ort und Tageszeit, acht Sätze |
 | `js/abend.js` | Ostrowskis Fragen am Abend, abhängig vom Tag |
 | `js/story.js` | Die Handlung im Tal: Szenen des zweiten Morgens, Personal, Brief, Bemerkungen Ostrowskis im Haus |
 | `js/area_cellar.js` | Schloss innen: Vorratskeller und der ältere Teil darunter |

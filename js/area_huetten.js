@@ -39,7 +39,8 @@
     lights: [tag(2.8)], npc: [{ id: MY, key: 'my_h', x: 6, z: 3.1, dir: 1, if: S => nacht(S) && G.flag('nacht1') }],
   });
 
-  // Paraska: das Tuch, und wer davor steht
+  // Paraska: das Tuch, und wer davor steht. Wem das Haus gehört, weiß Hollerer erst, wenn sie ihn zur Tür geführt hat oder nachts daheim ist
+  G.paraskasHaus = () => G.flag('paraska_allein') || G.flag('paraska_heim') || G.S.room === 'h_paraska' && nacht(G.S);
   const rufe = ['Draußen sagt jemand: „Ho … Hol …“', 'Draußen sagt jemand: „Hol … le … rer.“', 'Draußen sagt jemand: „Herr Hollerer.“'];
   G.ROOMS.h_paraska = haus({
     name: 'Paraskas Haus', W: 11.5, floor: 'lehm_paraska', paper: 'paraskawand', ambNacht: 'dach', amb2: { hell: [128, 112, 116], abend: [102, 78, 86], nacht: [50, 44, 68] },
@@ -76,6 +77,7 @@
   const TK = G.TALK, drin = (id, raum, st) => { const alt = TK[id]; TK[id] = S => S.room === raum ? st(S) : alt(S); };
   drin(HR, 'h_hryts', () => [[HR, 'Дев’ятий пан. Дай Боже, останній.', uk('Er wünscht Ihnen eine gute Nacht.')], [I, 'Es klopft an der Tür, dreimal. Er rührt sich nicht.']]);
   drin(MY, 'h_kantor', () => satz('Seine Lippen bewegen sich ohne Ton. Er schiebt Ihnen zwei Pfropfen aus Wachs hin.'));
-  drin(PA, 'h_paraska', () => [[PA, 'Вчора він уже сказав ваше ім’я.', uk('Sie sagt, es zieht.')], [I, 'Sie flüstert. Dann legt sie den Finger auf Ihre Lippen.']]);
+  Object.defineProperty(G.ROOMS.h_paraska, 'name', { enumerable: true, get: () => G.paraskasHaus() ? 'Paraskas Haus' : 'Haus mit dem Webstuhl' });
+  drin(PA, 'h_paraska', () => [[PA, 'Вчора він уже сказав ваше ім’я.', uk('Sie sagt, es zieht.')], [I, 'Sie flüstert. Dann legt sie den Finger auf Ihre Lippen.'], { set: 'paraska_heim' }]);
   drin(OL, 'h_olena', () => [[OL, 'Їх не кличуть. Вони самі йдуть.', uk('Sie sagt, die Kinder schlafen schlecht.')], [I, 'Sie nimmt einen Kiesel aus der Schürze und legt ihn dem jüngsten Kind in den Schoß.'], { set: 'name:' + OL }]);
 })();

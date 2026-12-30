@@ -213,7 +213,7 @@
     markOpt(); return true;
   }
   const ptx = $('pt').getContext('2d'); let ptId = null, ptF = -1;
-  function setPortrait(id) { ptId = id && G.CAST[id] && id !== 'cat' ? id : null; if (ptId && G.PORTRAITS[id + '_bar']) { const a = who(id === 'player' ? 'me' : id); if (a && a.bar) ptId += '_bar'; } ptF = -1; $('dlg').classList.toggle('pt', !!ptId); }
+  function setPortrait(id) { ptId = id && G.CAST[id] && G.PORTRAITS[id] && id !== 'cat' ? id : null; if (ptId && G.PORTRAITS[id + '_bar']) { const a = who(id === 'player' ? 'me' : id); if (a && a.bar) ptId += '_bar'; } ptF = -1; $('dlg').classList.toggle('pt', !!ptId); }
   function portraitTick() {
     if (!ptId || mode !== 'dialog') return;
     const f = time % 3.4 < .13 ? 2 : D.typing && (time * 8 | 0) % 2 ? 1 : 0; if (f === ptF) return; ptF = f;
@@ -392,7 +392,7 @@
     };
     for (const it of room.inter) { if (!cond(it.if)) continue; const [a, b, w, h] = it.rect; test(Math.max(a, Math.min(player.x, a + w)), Math.max(b, Math.min(player.z, b + h)), it, it.prio); }
     if (!player.seat) for (const q of room.seats) if (cond(q.if)) test(q.x, q.z, { seat: q }, -.05, q.reach || 0);
-    for (const n of room.npcs) { if (n.hidden || n.path || (!G.TALK[n.id] && !n.cat)) continue; const dx = n.x - player.x, dz = n.z - player.z, d = Math.hypot(dx, dz) || 1; test(n.x - dx / d * n.r, n.z - dz / d * n.r, { npc: n }, .1, n.def.reach || 0); }
+    for (const n of room.npcs) { if (n.hidden || n.path || (!G.TALK[n.id] && !n.cat) || (G.schweigt && G.schweigt(n))) continue; const dx = n.x - player.x, dz = n.z - player.z, d = Math.hypot(dx, dz) || 1; test(n.x - dx / d * n.r, n.z - dz / d * n.r, { npc: n }, n === comp ? -9 : .1, n.def.reach || 0); } // Wer mitkommt, zählt nur, wenn sonst nichts in Reichweite ist
     return best;
   }
   function talkSteps(n) {

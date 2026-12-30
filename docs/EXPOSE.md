@@ -144,6 +144,19 @@ Zum Dorf gehören Hlyboke und das Oberdorf. Bei der Ankunft stehen über zwanzig
 
 Ostrowski übersetzt jeden von ihnen falsch. Wer allein kommt, bekommt das Anliegen mit den Händen gezeigt.
 
+**Die Namenlosen.** Vierundzwanzig weitere Leute arbeiten auf den Feldern, im Hof, im Wald und auf der Alm oder sind im Dorf unterwegs. Sie haben keine Aufgabe und kein Porträt. Spricht man sie an, antworten sie mit einer kurzen Geste, beim zweiten Mal mit einer kürzeren, am Abend mit einer anderen. Gilt Hollerer als Herr, wird aus dem Ausweichen Ehrerbietung. Bei der Ankunft schweigen alle, am Stichtag spricht man sie nicht an. Acht sagen einen Satz:
+
+| Wer | Was es heißt | Was Ostrowski daraus macht |
+| --- | --- | --- |
+| Frau an der Wäscheleine | Vor dem Abend nehme ich sie ab. Sonst hängen sie in der Früh anders. | Das Wetter hält. |
+| Mann an der Mühle | Die Mühle mahlt auch ohne Korn. | Die Mühle wird bald repariert. |
+| Pflüger | Gerade geht es nicht. Die Ochsen gehen von selbst. | Die Ochsen sind noch jung. |
+| Aufseher | Ich treibe sie nicht an. Sie hören von selbst nicht auf. | Die Leute sind heuer fleißig. |
+| Magd | Jeden Morgen kehre ich den Hof. Es sind jedes Mal mehr Spuren. | Sie entschuldigt sich für den Staub. |
+| Gärtner | Ich schneide die Hecke jeden Tag gerade. Gerade bleibt sie nicht. | Heuer wächst alles gut. |
+| Köhler | Ausgehen darf es nicht. Wenn es ausgeht, wird es still. | Die Kohle ist für das Haus. |
+| Senn | Zwei melken wir nicht. Das sind nicht unsere Schafe. | Zwei Schafe sind krank. |
+
 - **Akt 2:** Sie kommen mit ihren Bitten zu Hollerer. Was er entscheidet, verändert, wie sie zu ihm stehen und wie es ihnen geht.
 - **Akt 3:** Das Dorf schlägt fünf Namen vor: Mykyta, Danylo, Hanna, Stepan und Vasyl. Hollerer kann Namen tauschen, aber keinen ersatzlos streichen. Kinder stehen nie zur Wahl.
 - **Reist er ab,** gehen genau diese fünf.
