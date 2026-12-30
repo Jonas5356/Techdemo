@@ -1,0 +1,45 @@
+name: Windows-Programm
+# Baut den Installer, installiert ihn, prüft das installierte Programm und legt ihn als Entwurf unter "Releases" ab.
+# Einen Entwurf sieht nur, wer im Repo schreiben darf.
+on:
+  push:
+    tags: ['windows-v*']
+permissions:
+  contents: write
+jobs:
+  bauen:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash, working-directory: windows } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: windows/package-lock.json }
+      - name: Version prüfen
+        run: test "windows-v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run bauen
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Installieren und prüfen
+        shell: pwsh
+        run: |
+          $f = Get-Item fertig\*Installer*.exe
+          Start-Process $f.FullName -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\das-tal-der-tycha\Das Tal der Tycha.exe"
+          if (-not (Test-Path $exe)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 | Select-Object FullName; exit 1 }
+          node pruefen.js $exe 2>&1 | Tee-Object fertig\pruefung.txt
+          exit $LASTEXITCODE
+      - name: Darüber installieren, Spielstand muss bleiben
+        shell: pwsh
+        run: |
+          $save = "$env:APPDATA\Das Tal der Tycha\Local Storage"
+          if (-not (Test-Path $save)) { Write-Output 'Kein Spielstand gefunden'; exit 1 }
+          Start-Process (Get-Item fertig\*Installer*.exe).FullName -ArgumentList '/S' -Wait
+          node pruefen.js "$env:LOCALAPPDATA\Programs\das-tal-der-tycha\Das Tal der Tycha.exe" --stand 2>&1 | Tee-Object -Append fertig\pruefung.txt
+          exit $LASTEXITCODE
+      - name: Bericht und Entwurf ablegen
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tar czf fertig/bericht.tgz -C fertig bilder pruefung.txt || true
+          gh release create "$GITHUB_REF_NAME" --draft --title "Das Tal der Tycha für Windows, $GITHUB_REF_NAME" --notes "Installer herunterladen und doppelklicken. Windows 10 oder 11, 64 Bit." fertig/*Installer*.exe fertig/bericht.tgz

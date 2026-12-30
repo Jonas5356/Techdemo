@@ -1,0 +1,51 @@
+{
+  "name": "das-tal-der-tycha",
+  "productName": "Das Tal der Tycha",
+  "version": "1.0.0",
+  "description": "Erzählspiel in Pixel-Art, Galizien im Herbst 1900",
+  "author": "Das Tal der Tycha",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "spiel": "node kopieren.js",
+    "start": "node kopieren.js && electron .",
+    "bauen": "node kopieren.js && electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "at.tycha.tal",
+    "directories": {
+      "output": "fertig",
+      "buildResources": "bau"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "spiel/**"
+    ],
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "win": {
+      "icon": "bau/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "de_DE"
+      ],
+      "language": "1031",
+      "artifactName": "Das-Tal-der-Tycha-Installer-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.63.0"
+  }
+}
