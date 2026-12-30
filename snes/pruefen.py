@@ -3,7 +3,7 @@ import ctypes as C, json, os, re, sys
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); KERN = '/usr/lib/x86_64-linux-gnu/libretro/%s_libretro.so'
-TASTEN = dict(b=0, select=2, start=3, oben=4, unten=5, links=6, rechts=7, a=8)
+TASTEN = dict(b=0, select=2, start=3, oben=4, unten=5, links=6, rechts=7, a=8, x=9)
 class Spielinfo(C.Structure): _fields_ = [('path', C.c_char_p), ('data', C.c_void_p), ('size', C.c_size_t), ('meta', C.c_char_p)]
 class Emu:
     def __init__(s, rom, kern='bsnes_mercury_accuracy'):

@@ -1,5 +1,5 @@
 ; Räume: laden, mitlaufendes Bild, Verdecken, Hindernisse. Gehört zu spiel.s
-; Daten eines Raums: Raster aus Blöcken zu 4×4 Kacheln, je Tageszeit eines. Ein Block hat 16 Kachelnummern und 16 Merkmale.
+; Daten eines Raums: Raster aus Blöcken zu 4×4 Kacheln, je Tageszeit eines. Ein Block hat 16 Kachelnummern. Zu jeder Kachel gehört ein Merkmal, ihre Farbtabelle.
 ; Dazu ein zweites Raster, das je Kachel auf eine Liste zeigt: ab welcher Tiefe welcher Umriss vor der Figur liegt.
 
 RD_BR = rd                   ; Byte je Rasterzeile
@@ -15,6 +15,7 @@ RD_NAME = rd + 38
 RD_D0 = rd + 40              ; Dinge und Ausgänge
 RD_D1 = rd + 42
 RD_A0 = rd + 44
+RD_PLATZ = rd + 46           ; Ort auf der Talkarte, $FFFF keiner
 NICHTS = $FFFE               ; statt eines Umrisses
 GANZ = $FFFF
 
@@ -65,7 +66,7 @@ zustand:
   sta g_karte,y
   iny
   iny
-  cpy #20
+  cpy #24
   bne :-
   lda (t1),y                 ; Farben der Figur
   clc
@@ -90,9 +91,9 @@ raum_laden:
   iny
   cpy #RD_FELDER
   bne :-
-  ldx #0                     ; Blöcke, Umrisse und so weiter
+  ldx #0                     ; Umrisse und Merkmale
 : lda rd + 18,x
-  sta g_blk,x
+  sta g_vblk,x
   inx
   inx
   cpx #16
@@ -321,13 +322,8 @@ zeile_laden:                  ; A = Zeile
   and #3
   asl
   asl
-  tay
   asl
-  sta zo                     ; Kachelnummern
-  tya
-  clc
-  adc #32
-  sta zp_                    ; Merkmale
+  sta zo                     ; so weit vorn im Block beginnt die Zeile
   lda #KBUF
   clc
   adc kb_n
@@ -362,12 +358,14 @@ zeile_laden:                  ; A = Zeile
   sta zt
   lda zc
   and #3
-  sta vs
-  clc
+  asl
+  adc zo
   adc zt
-  adc zp_
   tay
   lda [g_blk],y
+  sta vs
+  tay
+  lda [g_merk],y
   and #$FF
   xba
   ora zk
@@ -375,11 +373,6 @@ zeile_laden:                  ; A = Zeile
   inx
   inx
   lda vs
-  asl
-  adc zo
-  adc zt
-  tay
-  lda [g_blk],y
   HOLKACHEL
   inc zc
   lda zk
@@ -481,7 +474,6 @@ spalte_laden:                 ; A = Spalte
   sta sp_ziel
   lda zc
   and #3
-  sta zp_
   asl
   sta zo
   lda r0
@@ -525,12 +517,14 @@ spalte_laden:                 ; A = Spalte
   and #3
   asl
   asl
-  sta vs
+  asl
+  adc zo
   adc zt
-  adc zp_
-  adc #32
   tay
   lda [g_blk],y
+  sta vs
+  tay
+  lda [g_merk],y
   and #$FF
   xba
   ora zk
@@ -538,11 +532,6 @@ spalte_laden:                 ; A = Spalte
   inx
   inx
   lda vs
-  asl
-  adc zo
-  adc zt
-  tay
-  lda [g_blk],y
   HOLKACHEL
   inc zr
   lda zr
@@ -788,7 +777,8 @@ ruhig:                        ; Übertrag gesetzt: jetzt ist Platz für eine Spa
 ; =====================================================================
 ;  Verdecken: Was vor der Figur steht, kommt als Ausschnitt in die zweite Ebene
 ; =====================================================================
-ort_bit:                      ; Ort t1, t2 im Raster zu 1/8 Raumkachel → Y = Byte, A = Bit
+; Je Raumkachel 8×8 Bit. Vorn steht je Raumkachel, wo ihr Muster beginnt
+ort_bit:                      ; Ort t1, t2 im Raster zu 1/8 Raumkachel → Y = Eintrag der Raumkachel, t0 = Zeile darin, t4 = Bit
   lda t2
   xba
   and #$FF
@@ -801,9 +791,7 @@ ort_bit:                      ; Ort t1, t2 im Raster zu 1/8 Raumkachel → Y = B
   clc
   adc t0
   asl
-  asl
-  asl
-  sta t0
+  tay
   lda t2
   lsr
   lsr
@@ -811,8 +799,7 @@ ort_bit:                      ; Ort t1, t2 im Raster zu 1/8 Raumkachel → Y = B
   lsr
   lsr
   and #7
-  ora t0
-  pha
+  sta t0
   lda t1
   lsr
   lsr
@@ -821,9 +808,9 @@ ort_bit:                      ; Ort t1, t2 im Raster zu 1/8 Raumkachel → Y = B
   lsr
   and #7
   tax
-  ply
   lda links_bits,x
   and #$FF
+  sta t4
   rts
 links_bits: .byte 128, 64, 32, 16, 8, 4, 2, 1
 
@@ -889,8 +876,12 @@ verdecken:
   lda pz
   sta t2
   jsr ort_bit
-  and [g_durch],y
-  and #$FF
+  lda [g_durch],y
+  clc
+  adc t0
+  tay
+  lda [g_durch],y
+  and t4
   beq @durch
   lda #1
 @durch:
@@ -1044,14 +1035,14 @@ verdecken:
   sta zt
   lda vx
   and #3
-  sta zp_
-  lda zo
-  lsr
-  adc zp_
+  asl
+  adc zo
   adc zt
-  adc #32
   tay
   lda [g_blk],y
+  sta zt
+  tay
+  lda [g_merk],y
   and #$FF
   ora #$20
   xba
@@ -1075,12 +1066,7 @@ verdecken:
   adc zq
   bra @eintrag
 @teil:
-  lda zp_
-  asl
-  adc zo
-  adc zt
-  tay
-  lda [g_blk],y
+  lda zt
   jsr ausschneiden
   lda vs
   cmp va
@@ -1193,7 +1179,7 @@ ausschneiden:
   bne :+
   lda #.loword(voll)
   sta t4
-  lda #^voll
+  lda #$80
   bra :++
 : clc
   adc g_mask
@@ -1234,8 +1220,12 @@ voll: .byte 255, 255, 255, 255, 255, 255, 255, 255, 255
 ; ---------- Hindernisse ----------
 frei:                         ; Ort t1, t2: Übertrag gesetzt, wenn etwas im Weg ist
   jsr ort_bit
-  and [g_zu],y
-  and #$FF
+  lda [g_zu],y
+  clc
+  adc t0
+  tay
+  lda [g_zu],y
+  and t4
   cmp #1
   rts
 

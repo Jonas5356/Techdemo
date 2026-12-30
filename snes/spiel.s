@@ -1,4 +1,4 @@
-; Das Tal der Tycha, SNES-Fassung. Titel, Kanzlei mit dem Gespräch, Rundgang durch Dorf und Häuser.
+; Das Tal der Tycha, SNES-Fassung. Titel, Kanzlei mit dem Gespräch, Rundgang durchs ganze Tal.
 ; Unterprogramme beginnen und enden mit 16-Bit-Akku und 16-Bit-Indizes, Datenbank $80, Direktseite 0.
 ; Ein Bild lang warten heißt "jsr bild". Das erledigt auch alles, was nebenher läuft.
 .p816
@@ -33,8 +33,8 @@ KARTE    = $3E00             ; Abbild der Textebene
 KBUF = $4600                 ; Kacheln neuer Reihen: drei Zeilen und eine Spalte
 SBUF = KBUF + 3 * RS * 32
 VBUF = SBUF + RZ * 32        ; die 35 verdeckenden Kacheln
-RD_FELDER = 46               ; Länge des Raumkopfs vor den Tageszeiten
-Z_LANG = 24
+RD_FELDER = 48               ; Länge des Raumkopfs vor den Tageszeiten
+Z_LANG = 28
 L_LEINWAND = 28 * 176
 L_LEIN2    = 28 * 80
 ; ---------- Tasten ----------
@@ -46,6 +46,7 @@ T_UNTEN = $0400
 T_LINKS = $0200
 T_RECHTS = $0100
 T_A = $0080
+T_X = $0040
 T_RICHTUNG = $0F00
 
 .zeropage
@@ -115,6 +116,7 @@ g_blk: .res 4
 g_vblk: .res 4
 g_list: .res 4
 g_mask: .res 4
+g_merk: .res 4                ; je Kachel die Farbtabelle
 k_lo: .res 2
 k_bank: .res 2
 camx: .res 2                 ; linke obere Ecke des Bildes im Raum
@@ -195,6 +197,13 @@ kartneu: .res 2
 raum: .res 2                 ; Nummer × 2
 zeit: .res 2                 ; 0 Morgen … 5 Nacht
 rundgang: .res 2
+uhr: .res 2                   ; Minuten seit Mitternacht
+kt_an: .res 2                 ; die Talkarte ist zu sehen
+kt_hier: .res 2
+kt_sel: .res 2
+kt_geht: .res 2
+kt_p: .res 2
+kt_u: .res 2
 sitz_ix: .res 2
 licht: .res 2                ; Versatz in LICHT_FARBEN, $FFFF ohne Laterne
 li_an: .res 2                ; 0 aus, 1 an, 2 an und oben ein Hinweis
@@ -234,11 +243,6 @@ zuletzt: .res 2              ; Nummer des zuletzt gezeigten Textes
 ; =====================================================================
 ;  Start
 ; =====================================================================
-start:
-  sei
-  clc
-  xce
-  jml f:$800000 + .loword(start2)
 start2:
   rep #$38
   ldx #$1FFF
@@ -491,8 +495,6 @@ q_leer:                       ; warten, bis alles übertragen ist
 ; =====================================================================
 ;  Bildwechsel
 ; =====================================================================
-nmi:
-  jml f:$800000 + .loword(nmi2)
 nmi2:
   rep #$38
   pha
@@ -893,8 +895,11 @@ figur:
 objekte:
   stz on
   lda titel
-  bpl :+
-  jmp @rest
+  bpl :++
+  lda kt_an
+  beq :+
+  jsr kt_zeichen
+: jmp @rest
 : ; Blase über dem, was in Reichweite ist
   lda spielt
   beq @portraet
@@ -1917,6 +1922,8 @@ rundgang_an:
   inc kartneu
   lda #RAUM_DORF * 2
   sta raum
+  lda zeit_uhr + 2
+  sta uhr
   lda dorf_ort
   sta px
   lda dorf_ort + 2
@@ -1963,7 +1970,13 @@ spiel:
   lda taste
   bit #T_START
   bne @titel
-  bit #T_SELECT
+  bit #T_X                   ; draußen im Tal: die Karte
+  beq :+
+  ldx RD_PLATZ
+  bmi :+
+  jsr karte_auf
+  bra @danach
+: bit #T_SELECT
   beq :+
   jsr zeit_weiter
   bra @danach
@@ -1995,6 +2008,10 @@ zeit_weiter:
   bcc :+
   lda #0
 : sta zeit
+  asl
+  tax
+  lda zeit_uhr,x
+  sta uhr
   lda sitzt
   pha
   jsr blende_aus
@@ -2088,9 +2105,27 @@ tuer:
   lda ausgaenge + 10,y
   sta px
   lda ausgaenge + 12,y
+  cmp #$FFFF                 ; in den Gängen bleibt er auf seiner Höhe
+  bne @tief
+  lda pz
+  cmp #358                   ; 1,4 bis 6,2
+  bcs :+
+  lda #358
+: cmp #1587
+  bcc @tief
+  lda #1587
+@tief:
   sta pz
   lda ausgaenge + 14,y
-  and #3
+  bit #4                     ; ein weiter Weg
+  beq :+
+  pha
+  phy
+  lda #180
+  jsr zeit_vergeht
+  ply
+  pla
+: and #3
   sta dir
   jsr raum_auf
   lda RD_NAME
@@ -2110,7 +2145,7 @@ tuer:
   jmp hinweis
 @karte:                       ; hinaus ins Tal
   jsr zurueck_treten
-  jmp wohin
+  jmp karte_auf
 zurueck_treten:               ; eine halbe Raumkachel zurück, und stehen, bis die Taste losgelassen wird
   lda dir
   asl
@@ -2127,91 +2162,6 @@ zurueck_treten:               ; eine halbe Raumkachel zurück, und stehen, bis d
   inc sperre
   rts
 zurueck: .word 0, .loword(-128), 0, 128, .loword(-128), 0, 128, 0
-
-; Solange die Karte fehlt: eine Tafel mit den Bereichen, die es schon gibt
-wohin:
-  stz spielt
-  jsr blende_aus
-  ldy #0                     ; vom Dorf zum Schloss oder umgekehrt
-  lda raum
-  cmp #RAUM_DORF * 2
-  beq :+
-  ldy #16
-: phy
-  jsr tafel_leer
-  lda #GLYPHEN_JE
-  sta schnitt
-  lda #22
-  sta ty
-  lda #TEXT_WOHIN
-  jsr text_ganz
-  lda #2 * GLYPHEN_JE
-  sta schnitt
-  stz ty
-  lda #TEXT_FRAGE
-  jsr text_ganz
-  lda #52
-  sta ty
-  plx
-  phx
-  lda reise + 8,x
-  jsr text_ganz
-  lda #66
-  sta ty
-  lda #TEXT_BLEIBEN
-  jsr text_ganz
-  stz menue
-  jsr titel_pfeil
-  jsr spalten_an
-  lda #$8802
-  sta titel
-  lda #$04
-  sta ebenen
-  stz hin_h
-  stz hin_t
-  inc kartneu
-  jsr licht_weg
-  jsr q_leer
-  jsr blende_ein
-  lda #5
-  sta wartet
-@wahl:
-  jsr bild
-  lda taste
-  bit #T_B
-  bne @bleib
-  bit #T_OBEN | T_UNTEN | T_SELECT
-  beq :+
-  lda menue
-  eor #1
-  sta menue
-  jsr titel_pfeil
-  jsr spalten_an
-  bra @wahl
-: and #T_A | T_START
-  beq @wahl
-  bra @los
-@bleib:
-  lda #1
-  sta menue
-@los:
-  stz wartet
-  jsr blende_aus
-  stz titel
-  ply
-  lda menue
-  bne :+
-  lda reise,y
-  sta raum
-  lda reise + 2,y
-  sta px
-  lda reise + 4,y
-  sta pz
-  lda reise + 6,y
-  sta dir
-: jsr raum_auf
-  lda RD_NAME
-  jmp hinweis
 
 licht_weg:                    ; die Tafel braucht ihre Farben zurück
   DMAV TEXT_PALETTE, 32, 0
@@ -3127,23 +3077,35 @@ b_ansicht:
 
 ; =====================================================================
 .include "raum.s"
+.include "karte.s"
 .include "bau/tabellen.inc"
+
+.segment "STUMPF"             ; Bank 0: gleich weiter nach Bank $80, dort liest der Prozessor schnell und dort liegt das Programm
+kalt:
+  sei
+  clc
+  xce
+  jml f:$800000 + .loword(start2)
+wechsel:
+  jml f:$800000 + .loword(nmi2)
+unterbr:
+  jml f:$800000 + .loword(irq)
 
 .segment "KOPF"
   .byte "00", "TYCH"         ; Hersteller, Spiel
   .res 10, 0
   .byte "DAS TAL DER TYCHA    "
-  .byte $31                  ; HiROM, schnell
+  .byte $31 | EXHIROM << 2   ; HiROM oder ExHiROM, schnell
   .byte $00                  ; nur ROM
-  .byte $08                  ; 256 KB
+  .byte $08                  ; Größe, trägt pruefsumme.py ein
   .byte $00
   .byte $01                  ; NTSC
   .byte $33
   .byte $00
-  .word $FFFF, $0000         ; Prüfsumme, trägt bauen.py ein
+  .word $FFFF, $0000         ; Prüfsumme
 
 .segment "VEKTOR"
-  .word 0, 0, irq, irq, irq, nmi, 0, irq
-  .word 0, 0, irq, 0, irq, irq, start, irq
+  .word 0, 0, unterbr, unterbr, unterbr, wechsel, 0, unterbr
+  .word 0, 0, unterbr, 0, unterbr, unterbr, kalt, unterbr
 
 .include "bau/baenke.inc"

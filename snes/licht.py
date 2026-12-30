@@ -33,4 +33,4 @@ if __name__ == '__main__':
     m, innen = muster(form); print('verschiedene Kacheln', len({m[y:y + 8, x:x + 8].tobytes() for y in range(0, R, 8) for x in range(0, R, 8)})); v = np.concatenate([m[::-1], m]); v = np.concatenate([v[:, ::-1], v], 1); zeig = []
     for n, k in [('k_keller', 1), ('k_keller', 5), ('k_tief', 1), ('k_tief', 5), ('schloss', 5), ('dorf', 5)]:
         L = [np.asarray((lambda q: q.resize((200, 134), Image.LANCZOS))(Image.open(f'{Z}raeume/licht_{n}_{k}_{i}.png').convert('RGB')), np.float32) / 255 * 31 for i in (0, 1)]; f = np.array([[0, 0, 0]] + farben(farbe[n, k])); zeig.append(np.hstack([L[1].round(), np.minimum(L[0].round() + f[np.pad(v, ((0, 0), (4, 4)))[29:163]], 31)]))
-    im = np.vstack(zeig) / 31 * 255; Image.fromarray(im.astype(np.uint8)).resize((im.shape[1] * 2, im.shape[0] * 2), 0).save('/tmp/claude-0/s/205950283445/scratchpad/snes/l.png')
+    im = np.vstack(zeig) / 31 * 255; Image.fromarray(im.astype(np.uint8)).resize((im.shape[1] * 2, im.shape[0] * 2), 0).save(Z + 'licht.png')

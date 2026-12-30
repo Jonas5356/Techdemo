@@ -4,7 +4,8 @@
    Der Stand ist derselbe wie bei „Tal erkunden“ im Hauptspiel. Leute und Tiere kommen später dazu. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), Z = path.join(__dirname, 'zwischen'), B = path.join(Z, 'raeume');
 const RAEUME = ['kanzlei', 'dorf', 'kirche', 'kirche_altar', 'schenke', 'schenke_stube', 'muehle', 'schmiede', 'h_hryts', 'h_kantor', 'h_paraska', 'h_olena',
-  'schloss', 's_halle', 's_salon', 's_biblio', 's_speise', 's_kueche', 's_gesinde', 'o_galerie', 'o_arbeit', 'o_schlaf', 'o_gast', 'd_boden', 'k_keller', 'k_tief', 'h_kapelle'];
+  'schloss', 's_halle', 's_salon', 's_biblio', 's_speise', 's_kueche', 's_gesinde', 'o_galerie', 'o_arbeit', 'o_schlaf', 'o_gast', 'd_boden', 'k_keller', 'k_tief', 'h_kapelle',
+  'zug', 'bahnhof', 'wartesaal', 'talpforte', 'felder', 'lager', 'klause', 'zelle', 'alm', 'minen', 'st_holz', 'st_alt', 'st_gang', 'st_gang2', 'st_gang3', 'st_ring', 'oberdorf', 'h_stepan'];
 const ZEITEN = ['morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'];
 const STIMMUNG = `window.stimmung = (c, amb) => { const TM = G.TIMES[G.S.time], w = c.width, h = c.height, [r, x] = G.cv(w, h); x.drawImage(c, 0, 0); const nur = () => { x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over'; };
         if (amb) { x.globalCompositeOperation = 'multiply'; x.fillStyle = \`rgb(\${amb})\`; x.fillRect(0, 0, w, h); nur(); }
@@ -27,10 +28,10 @@ const STIMMUNG = `window.stimmung = (c, amb) => { const TM = G.TIMES[G.S.time], 
     const png = (n, u) => fs.writeFileSync(path.join(B, n + '.png'), Buffer.from(u.split(',')[1], 'base64'));
     for (const r of RAEUME.filter((_, i) => i % teile === teil)) {
       const zust = r === 'kanzlei' ? [['vormittag', false], ['vormittag', true]] : ZEITEN.map(z => [z, null]);
-      const d = await p.evaluate(([r, z]) => { G.setTime(z); G.S.flags['entered:' + r] = 1; G.dbg.enter(r, G.ROOMS[r].start || [5, 3, 0]); const R = G.dbg.room, zahl = f => typeof f === 'function' ? 'fn' : f;
+      const d = await p.evaluate(([r, z]) => { G.setTime(z); G.S.flags['entered:' + r] = 1; G.dbg.enter(r, G.ROOMS[r].start || [5, 3, 0]); const R = G.dbg.room, ort = f => { if (typeof f !== 'function') return f || null; const a = f({ x: 1, z: 3 }), b = f({ x: 1, z: 4 }), eng = [-99, 99].map(z => f({ x: 1, z })[1]); if (a[1] !== b[1] && eng.join() !== '1.4,6.2') throw new Error('Ankunft ' + eng); return a[1] === b[1] ? a : [a[0], null, a[2]]; }; // null: er bleibt auf seiner Höhe, zwischen 1,4 und 6,2
         R.dust = []; R.leaves = []; R.flies = []; if (r === 'kanzlei') R.items.forEach(it => { if (it.pr && it.pr.frames) it.show = () => false; });
         return { raum: r, name: R.d.name, W: R.d.W, D: R.d.D, w: R.W, h: R.H, ox: R.sx(0), oy: R.sy(0), ext: !!R.d.ext, laterne: !!R.d.laterne, barhaupt: !!R.d.barhaupt, blick: R.d.blick || null, ankunft: R.d.arrive || null, start: R.d.start || null, zustand: [],
-          aus: R.exits.map(e => ({ rect: e.rect, to: e.to || null, karte: !!e.map, spawn: zahl(e.spawn) || null, nachts: e.nachts || null, nein: typeof e.no === 'string' ? e.no : null, offen: [] })), sitze: R.seats.map(s => ({ x: s.x, z: s.z, dir: s.dir ?? 0, keyOff: s.keyOff || 0, stand: s.stand, standDir: s.standDir ?? null, reach: s.reach || 0 })),
+          aus: R.exits.map(e => ({ rect: e.rect, to: e.to || null, karte: !!e.map, spawn: ort(e.spawn), nachts: e.nachts || null, nein: typeof e.no === 'string' ? e.no : null, offen: [], hinweis: [] })), sitze: R.seats.map(s => ({ x: s.x, z: s.z, dir: s.dir ?? 0, keyOff: s.keyOff || 0, stand: s.stand, standDir: s.standDir ?? null, reach: s.reach || 0 })),
           dinge: R.items.map(it => ({ key: it.key, x: it.x, y: it.y, w: it.c ? it.c.width : 0, h: it.c ? it.c.height : 0 })) }; }, [r, zust[0][0]]);
       for (const [k, [z, lampe]] of zust.entries()) {
         const bilder = [];
@@ -38,6 +39,8 @@ const STIMMUNG = `window.stimmung = (c, amb) => { const TM = G.TIMES[G.S.time], 
           for (let y = 0; y < R.H; y += 200) for (let X = 0; X < R.W; X += 400) { G.camTo(R, X + 200, y + 110, true); G.draw(R, [], t, 1); x.drawImage(G.sceneCanvas, X, y, 400, 200, X, y, 400, 200); } return stimmung(c).toDataURL(); }, [r, z, lampe, t]));
         bilder.forEach((u, i) => png(`${r}_${k}${i ? '_' + i : ''}`, u));
         await p.evaluate(z => G.dbg.room.exits.map(e => !!G.cond(e.if)), z).then(o => o.forEach((v, i) => d.aus[i].offen.push(v)));
+        // Verschlossen ist im Rundgang nur, was auch im Spiel nie aufgeht, dazu die Falltür: je Tageszeit der Satz, der dann kommt
+        await p.evaluate(([r, z]) => { const satz = v => { v = typeof v === 'function' ? v(G.S) : v; while (Array.isArray(v)) v = Array.isArray(v[0]) ? v[0] : v[1]; return v; }; return G.dbg.room.exits.map(e => !G.cond(e.if) && (e.to === r || [r, e.to].sort().join() === 'k_keller,s_kueche') ? satz(e.no) : null); }, [r, z]).then(o => o.forEach((v, i) => d.aus[i].hinweis.push(v)));
         d.zustand.push(await p.evaluate(z => { const R = G.dbg.room, P = G.player; R.npcs = []; const TM = G.TIMES[z], W = Math.ceil(R.d.W), D = Math.ceil(R.d.D), zu = new Uint8Array(W * D * 8), durch = new Uint8Array(W * D * 8), an = R.items.map(it => it.show === undefined || G.cond(it.show));
           const gross = R.items.filter((it, i) => an[i] && R.d.ext && it.c && it.c.height > 60 && it.c.width > 40).map(it => ({ it, a: it.c.getContext('2d').getImageData(0, 0, it.c.width, it.c.height).data }));
           for (let j = 0; j < D * 8; j++) for (let i = 0; i < W * 8; i++) { const x = (i + .5) / 8, z2 = (j + .5) / 8, n = ((j >> 3) * W + (i >> 3)) * 8 + (j & 7), bit = 128 >> (i & 7); if (G.dbg.hit(x, z2, P.r, P)) zu[n] |= bit;
@@ -56,6 +59,10 @@ const STIMMUNG = `window.stimmung = (c, amb) => { const TM = G.TIMES[G.S.time], 
     }
     await b.close();
   }));
+  // Im Spiel führt die Handlung vom Zug zum Bahnhof und weiter ins Tal. Im Rundgang geht man selbst: durch die Tür des Wagens, die Straße hinunter, durch die Talpforte
+  const tuer = (r, k, rect, to, spawn, stunden) => { const q = { rect, to, karte: false, spawn, nachts: null, stunden: stunden || 0, offen: ZEITEN.map(() => true), hinweis: ZEITEN.map(() => null) }; if (k === null) aus[r].aus.push(q); else { if (aus[r].aus[k].to || aus[r].aus[k].karte) throw new Error('Ausgang ' + r); aus[r].aus[k] = q; } };
+  tuer('zug', 0, aus.zug.aus[0].rect, 'bahnhof', [14.2, 1.9, 0]); tuer('bahnhof', null, [13.7, 1, 1, .55], 'zug', [3, 3.2, 1]);
+  tuer('bahnhof', null, [0, 5.4, .5, 3.3], 'talpforte', [22.4, 3.2, 3], 3); tuer('talpforte', 1, aus.talpforte.aus[1].rect, 'bahnhof', [1.3, 6.9, 2], 3);
   // Lichtstimmungen einsammeln und die Figur darin zeigen
   const licht = new Map(); for (const r of RAEUME) aus[r].zustand.forEach(z => { const k = z.zeit + ':' + z.amb; if (!licht.has(k)) licht.set(k, { nr: licht.size, zeit: z.zeit, amb: z.amb }); z.licht = licht.get(k).nr; });
   const b = await chromium.launch(), p = await b.newPage(); await p.route(/^https?:/, r => r.abort()); await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__ready);
