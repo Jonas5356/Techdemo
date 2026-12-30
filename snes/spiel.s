@@ -18,6 +18,10 @@ K_VOR   = RS * RZ
 K_LEER  = K_VOR + 35
 V_TEXT    = $5000            ; Ebene 3, zwei Bit
 V_OBJ     = $6000
+; Hinter den Porträts: der Laternenschein. Karte 32×64, Kacheln zwei Bit, dahinter die Flamme als Figurenteil
+V_LICHTKARTE = $7400
+V_LICHT   = $7000            ; hier zählen die Kachelnummern los
+K_LICHT   = 384
 K_LEINWAND = 32              ; Kachelnummern in Ebene 3
 K_SCHILD   = 340
 K_HINWEIS  = 368
@@ -30,7 +34,7 @@ KBUF = $4600                 ; Kacheln neuer Reihen: drei Zeilen und eine Spalte
 SBUF = KBUF + 3 * RS * 32
 VBUF = SBUF + RZ * 32        ; die 35 verdeckenden Kacheln
 RD_FELDER = 46               ; Länge des Raumkopfs vor den Tageszeiten
-Z_LANG = 22
+Z_LANG = 24
 L_LEINWAND = 28 * 176
 L_LEIN2    = 28 * 80
 ; ---------- Tasten ----------
@@ -192,6 +196,13 @@ raum: .res 2                 ; Nummer × 2
 zeit: .res 2                 ; 0 Morgen … 5 Nacht
 rundgang: .res 2
 sitz_ix: .res 2
+licht: .res 2                ; Versatz in LICHT_FARBEN, $FFFF ohne Laterne
+li_an: .res 2                ; 0 aus, 1 an, 2 an und oben ein Hinweis
+li_x: .res 2
+li_y: .res 2
+li_l: .res 2
+li_r: .res 2
+li_z: .res 2
 menue: .res 2
 rd: .res RD_FELDER
 e_n: .res 2                  ; eilige Übertragungen für den nächsten Bildwechsel, alle aus Bank $7E. Bit 15 im Ziel: senkrecht
@@ -289,8 +300,10 @@ start2:
   lda #$FF                   ; Ebenen um eine Zeile nach unten, dann stimmt die oberste Bildzeile
   sta $2112
   sta $2112
-  lda #$B3                   ; Abziehen von Raum und Figuren, nicht vom Text
-  sta $2131
+  lda #$03                   ; Textebene auf dem Nebenschirm nur zwischen den Grenzen von Fenster 1
+  sta $2124
+  lda #$04
+  sta $212F
   rep #$20
   jsr grundlagen
   lda #$FFFF
@@ -309,13 +322,14 @@ start2:
   lda #$81
   sta $4200
   rep #$20
+  cli
   jmp titelbild
 
 ; Was immer im Bildspeicher bleibt: Rahmen, Kleinteile, Farben
 .macro DMAV quelle, laenge, ziel
   lda #.loword(quelle)
   sta p_src
-  lda #^quelle
+  lda #^(quelle)
   sta p_bank
   lda #laenge
   sta p_len
@@ -334,6 +348,10 @@ start2:
 
 grundlagen:
   SOFORT RAHMEN, L_RAHMEN, V_TEXT
+  SOFORT LICHT_KACHELN, L_LICHT_KACHELN, V_LICHT + K_LICHT * 8
+  SOFORT LICHT_KARTE, L_LICHT_KARTE, V_LICHTKARTE
+  SOFORT FLAMME, 64, V_OBJ + (30 * 16 + 12) * 16
+  SOFORT FLAMME + 64, 64, V_OBJ + (31 * 16 + 12) * 16
   ldx #0                     ; Kleinteile: sechs Zeilen zu vier Kacheln
 @k: phx
   txa
@@ -490,6 +508,7 @@ nmi2:
   plb
   lda $4210
   rep #$20
+  jsr licht_kopf
   lda bereit
   bne :+
   jmp nmi_aus
@@ -647,11 +666,6 @@ nmi2:
   sta $2110
   lda n0 + 1
   sta $2110
-  lda ebenen
-  sta $212C
-  lda dunkel
-  ora #$E0
-  sta $2132
 @joy:
   lda $4212
   lsr
@@ -672,7 +686,6 @@ nmi_aus:
   ply
   plx
   pla
-irq:
   rti
 
 bildzeile:                    ; A = Zeile, in der der Strahl gerade ist
@@ -708,7 +721,8 @@ bild:
   beq :+
   stz kartneu
   jsr karte_bauen
-: jmp warte
+: jsr licht_lage
+  jmp warte
 
 bilder:                       ; X Bilder warten
 : phx
@@ -1111,7 +1125,10 @@ hollerer:
   sec
   sbc camy
   sta oy_
-  lda #$2800
+  lda licht
+  bmi :+
+  jsr licht_ort
+: lda #$2800
   sta oa
   jsr figur
 @aus:
@@ -2035,7 +2052,17 @@ tuer:
   cmp ausgaenge + 4,y
   bcc @weiter
   cmp ausgaenge + 6,y
-  bcc @da
+  bcs @weiter
+  lda ausgaenge + 14,y       ; gilt der Weg zu dieser Tageszeit?
+  xba
+  and #$FF
+  beq @da
+  sta t0
+  ldx zeit
+  lda bits,x
+  and t0
+  and #$FF
+  bne @da
 @weiter:
   tya
   clc
@@ -2045,6 +2072,8 @@ tuer:
 @da:
   stz lauft
   lda ausgaenge + 8,y
+  cmp #$FFFD
+  beq @zu
   cmp #$FFFE
   beq @handlung
   bcs @karte
@@ -2061,6 +2090,7 @@ tuer:
   lda ausgaenge + 12,y
   sta pz
   lda ausgaenge + 14,y
+  and #3
   sta dir
   jsr raum_auf
   lda RD_NAME
@@ -2072,7 +2102,16 @@ tuer:
   sta pz
   lda #EIN_TUER
   jmp lauf
-@karte:                       ; hinaus ins Tal: eine halbe Raumkachel zurück, bis die Taste losgelassen wird
+@zu:                          ; abgesperrt
+  lda ausgaenge + 10,y
+  pha
+  jsr zurueck_treten
+  pla
+  jmp hinweis
+@karte:                       ; hinaus ins Tal
+  jsr zurueck_treten
+  jmp wohin
+zurueck_treten:               ; eine halbe Raumkachel zurück, und stehen, bis die Taste losgelassen wird
   lda dir
   asl
   asl
@@ -2086,9 +2125,99 @@ tuer:
   adc zurueck + 2,x
   sta pz
   inc sperre
-  lda #TEXT_WOHIN
-  jmp hinweis
+  rts
 zurueck: .word 0, .loword(-128), 0, 128, .loword(-128), 0, 128, 0
+
+; Solange die Karte fehlt: eine Tafel mit den Bereichen, die es schon gibt
+wohin:
+  stz spielt
+  jsr blende_aus
+  ldy #0                     ; vom Dorf zum Schloss oder umgekehrt
+  lda raum
+  cmp #RAUM_DORF * 2
+  beq :+
+  ldy #16
+: phy
+  jsr tafel_leer
+  lda #GLYPHEN_JE
+  sta schnitt
+  lda #22
+  sta ty
+  lda #TEXT_WOHIN
+  jsr text_ganz
+  lda #2 * GLYPHEN_JE
+  sta schnitt
+  stz ty
+  lda #TEXT_FRAGE
+  jsr text_ganz
+  lda #52
+  sta ty
+  plx
+  phx
+  lda reise + 8,x
+  jsr text_ganz
+  lda #66
+  sta ty
+  lda #TEXT_BLEIBEN
+  jsr text_ganz
+  stz menue
+  jsr titel_pfeil
+  jsr spalten_an
+  lda #$8802
+  sta titel
+  lda #$04
+  sta ebenen
+  stz hin_h
+  stz hin_t
+  inc kartneu
+  jsr licht_weg
+  jsr q_leer
+  jsr blende_ein
+  lda #5
+  sta wartet
+@wahl:
+  jsr bild
+  lda taste
+  bit #T_B
+  bne @bleib
+  bit #T_OBEN | T_UNTEN | T_SELECT
+  beq :+
+  lda menue
+  eor #1
+  sta menue
+  jsr titel_pfeil
+  jsr spalten_an
+  bra @wahl
+: and #T_A | T_START
+  beq @wahl
+  bra @los
+@bleib:
+  lda #1
+  sta menue
+@los:
+  stz wartet
+  jsr blende_aus
+  stz titel
+  ply
+  lda menue
+  bne :+
+  lda reise,y
+  sta raum
+  lda reise + 2,y
+  sta px
+  lda reise + 4,y
+  sta pz
+  lda reise + 6,y
+  sta dir
+: jsr raum_auf
+  lda RD_NAME
+  jmp hinweis
+
+licht_weg:                    ; die Tafel braucht ihre Farben zurück
+  DMAV TEXT_PALETTE, 32, 0
+  lda #2
+  sta p_art
+  jmp q_dazu
 
 ; ---------- Laufen ----------
 bewegen:

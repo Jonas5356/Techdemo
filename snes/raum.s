@@ -71,6 +71,10 @@ zustand:
   clc
   adc #.loword(HOLLERERFARBEN)
   sta t2
+  iny
+  iny
+  lda (t1),y                 ; Farben des Laternenscheins, $FFFF: keine Laterne
+  sta licht
   inc v_neu
   rts
 
@@ -100,6 +104,15 @@ raum_laden:
   jsr zustand
   DMAV TEXT_PALETTE, 32, 0
   jsr dma_farben
+  lda licht
+  bmi :+
+  DMAV LICHT_FARBEN, 16, 8   ; der Schein nimmt die Farbtabellen von Schild und Tafel
+  lda licht
+  clc
+  adc p_src
+  sta p_src
+  jsr dma_farben
+:
   DMAV OBJ_PALETTE, L_OBJ_PALETTE, 176
   jsr dma_farben
   jsr farben_dma
@@ -663,6 +676,8 @@ schrittchen:                  ; Unterschied in A auf drei Punkte begrenzen
 
 kamera:
   jsr kamera_ziel
+  lda sp_an                  ; die letzte Spalte ist noch nicht übertragen: quer erst im nächsten Bild weiter
+  bne :++
   lda t0
   sec
   sbc camx
@@ -712,6 +727,8 @@ fenster:
 @rest:
   jsr reste
 @quer:
+  lda sp_an
+  bne @aus
   lda camx
   lsr
   lsr
@@ -1234,3 +1251,165 @@ mod5: .repeat 261, i
 mod7: .repeat 263, i
   .byte i .mod 7
 .endrepeat
+
+; =====================================================================
+;  Hollerers Laterne
+; =====================================================================
+; Der Schein liegt auf der Textebene, die dann nur auf dem Nebenschirm steht und zum Bild dazugezählt wird.
+; Steht oben ein Hinweis, gehört der obere Teil des Schirms dem Text. Eine Unterbrechung schaltet darunter auf den Schein um.
+licht_lage:                   ; vor jedem Bildwechsel
+  ldx #0
+  lda licht
+  bmi @da
+  lda titel
+  ora box_an
+  bne @da
+  lda ebenen
+  cmp #$17
+  bne @da
+  inx
+  lda hin_h
+  beq @da
+  inx
+  clc
+  adc #3
+  asl
+  asl
+  asl
+  sta li_z
+@da:
+  stx li_an
+  rts
+
+licht_kopf:                   ; im Bildwechsel: Einstellung für den oberen Bildrand
+  sep #$20
+  lda li_an
+  bne :+
+  lda ebenen
+  sta $212C
+  stz $212D
+  stz $2130
+  lda #$B3                   ; Abziehen von Raum und Figuren, nicht vom Text
+  sta $2131
+  lda dunkel
+  ora #$E0
+  sta $2132
+  lda #$81
+  sta $4200
+  jmp @text
+: lda #$02                   ; Nebenschirm dazuzählen
+  sta $2130
+  lda #$33
+  sta $2131
+  lda #$E0
+  sta $2132
+  lda li_l
+  sta $2126
+  lda li_r
+  sta $2127
+  lda li_an
+  lsr
+  bcc @beides
+  lda #$81
+  sta $4200
+  rep #$20
+  jmp licht_ebene
+@beides:
+.a8
+  lda ebenen
+  sta $212C
+  stz $212D
+  lda li_z
+  sta $4209
+  stz $420A
+  lda #216
+  sta $4207
+  stz $4208
+  lda #$B1
+  sta $4200
+@text:
+  lda #V_KARTE3 >> 8
+  sta $2109
+  lda #V_TEXT >> 12
+  sta $210C
+  stz $2111
+  stz $2111
+  lda #$FF
+  sta $2112
+  sta $2112
+  rep #$20
+  rts
+
+licht_ebene:                  ; auch aus der Unterbrechung, dort ist die Datenbank ungewiss
+  sep #$20
+  lda #$13
+  sta f:$00212C
+  lda #$04
+  sta f:$00212D
+  lda #(V_LICHTKARTE >> 8) | 2
+  sta f:$002109
+  lda #V_LICHT >> 12
+  sta f:$00210C
+  lda f:$7E0000 + li_x
+  sta f:$002111
+  lda f:$7E0000 + li_x + 1
+  sta f:$002111
+  lda f:$7E0000 + li_y
+  sta f:$002112
+  lda f:$7E0000 + li_y + 1
+  sta f:$002112
+  rep #$20
+  rts
+
+irq:
+  rep #$30
+  pha
+  sep #$20
+  lda f:$004211
+  rep #$20
+  jsr licht_ebene
+  pla
+  rti
+
+licht_ort:                    ; ox_, oy_: linke obere Ecke der Figur
+  lda #96 - 16
+  sec
+  sbc ox_
+  sta li_x
+  lda #96 - 25 - 1
+  sec
+  sbc oy_
+  sta li_y
+  lda ox_                    ; außerhalb des Scheins ist die Ebene abgeschnitten, sonst käme er am anderen Rand wieder herein
+  sec
+  sbc #96 - 16
+  bpl :+
+  lda #0
+: sta li_l
+  lda ox_
+  clc
+  adc #95 + 16
+  cmp #256
+  bcc :+
+  lda #255
+: sta li_r
+  lda ox_                    ; die Flamme
+  pha
+  lda oy_
+  pha
+  clc
+  adc #25 - 8
+  sta oy_
+  lda ox_
+  clc
+  adc #16 + 5 - 8
+  sta ox_
+  lda #$2C00 | 30 * 16 + 12
+  sta oa
+  lda #0
+  jsr teil
+  pla
+  sta oy_
+  pla
+  sta ox_
+  rts

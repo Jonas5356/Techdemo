@@ -1,8 +1,9 @@
 """Prüft die begehbaren Räume: Bild Punkt für Punkt, Wege gegen das Original, Türen, Sitzplätze, Tempo.
 Aufruf: python3 pruefen_raeume.py bild|wege|tueren KERN RAUM[,RAUM…]"""
-import pickle
+import pickle, licht
 from pruefen import *
 A = json.load(open(H + '/zwischen/raeume.json')); NAMEN = [r['raum'] for r in A['raeume']]; Z = H + '/zwischen/'
+LICHTFORM, LICHTFARBE = licht.alle(A['raeume']); _q = licht.muster(LICHTFORM)[0]; _q = np.concatenate([_q[::-1], _q]); SCHEIN = np.concatenate([_q[:, ::-1], _q], 1)  # Stufen 0–5, 192×192
 S16 = lambda v: v - 65536 if v > 32767 else v
 def rundgang(kern, raum=None, zeit=1):
     e = Emu(H + '/bau/tycha.sfc', kern); e.lauf(70); e.drueck('unten'); e.drueck('a'); bis(e, lambda: frei_(e), 300)
@@ -45,6 +46,12 @@ class Soll: # setzt das Bild unabhängig von der ROM zusammen
                     vorn = v[Y + y, X + x] and (not voll or (x + X & 1) == (1 if (Y + y) & 1 else 0))
                     if fig[y, x] and not vorn: o[Y + y, X + x] = s.figfarbe[s.r['zustand'][k]['licht'], fig[y, x]]
                     elif not fig[y, x] and not e.w('sitzt') and not vorn and 36 <= y < 52 and ((x - 15.5) / 8.5) ** 2 + ((y - 36 - 8) / 2.7) ** 2 <= 1 and ((x if x < 16 else 31 - x) + y - 36) % 2 == 0: o[Y + y, X + x] = -1
+        if (s.name, k) in LICHTFARBE: # Flamme, dann den Schein dazuzählen
+            for y in range(4):
+                for x in range(4):
+                    if (x in (1, 2) or y in (1, 2)) and not (v[Y + 23 + y, X + 19 + x] and (not voll or (X + 19 + x & 1) == (1 if (Y + 23 + y) & 1 else 0))): o[Y + 23 + y, X + 19 + x] = 0x1e | 0x1b << 5 | 0x15 << 10
+            f = np.array([[0, 0, 0]] + licht.farben(LICHTFARBE[s.name, k])); st = np.zeros((o.shape[0] + 400, o.shape[1] + 400), int); y, x = Y + 25 - 96 + 200, X + 16 - 96 + 200; st[y:y + 192, x:x + 192] = SCHEIN; dazu = f[st[200:-200, 200:-200]]
+            o = np.where(o < 0, o, sum(np.minimum((o >> 5 * c & 31) + dazu[..., c], 31) << 5 * c for c in range(3)))
         return o[cy:cy + 224, cx:cx + 256]
 
 def bild(kern, raeume):
@@ -53,7 +60,7 @@ def bild(kern, raeume):
     for n in raeume:
         s = Soll(n); schlecht = punkte = 0; r = s.r; W, D = int(np.ceil(r['W'])), int(np.ceil(r['D'])); orte = 0; worst = None
         for k in range(6):
-            zu = bits(n, W, D, r['zustand'][k]['zu']); frei = np.argwhere(~zu); anz = 7 if n == 'dorf' else 3
+            zu = bits(n, W, D, r['zustand'][k]['zu']); frei = np.argwhere(~zu); anz = 7 if n in ('dorf', 'schloss') else 3
             for v in range(anz):
                 if v == 0: hin(e, n, k, *[(q + .5) / 8 for q in frei[rng.integers(len(frei))][::-1]])
                 else: j, i = frei[rng.integers(len(frei))]; e.setz('px', int(i) * 32 + 16); e.setz('pz', int(j) * 32 + 16); e.setz('dir', int(rng.integers(4)))
@@ -80,7 +87,7 @@ def wege(kern, raeume):
         r = A['raeume'][NAMEN.index(n)]; rng = np.random.default_rng(NAMEN.index(n)); W, D = int(np.ceil(r['W'])), int(np.ceil(r['D'])); f = 0; orte = set(); spaet = gesamt = 0
         for k in ([1, 5, 4] if len({z['zu'] for z in r['zustand']}) > 1 else [1]):
             hin(e, n, k); zu = bits(n, W, D, r['zustand'][k]['zu']); t0, n0 = e.w('takt'), e.n; aus = [q['rect'] for q in r['aus']]
-            for _ in range(330 if n == 'dorf' else 110):
+            for _ in range(330 if n in ('dorf', 'schloss') else 110):
                 t = [q for q in (['links', 'rechts'][rng.integers(2)] if rng.random() < .75 else None, ['oben', 'unten'][rng.integers(2)] if rng.random() < .75 else None) if q]; b = ['b'] if rng.random() < .7 else []; v = (4.4 if b else 2.7) / 60 * 256 * (.707 if len(t) == 2 else 1); e.lauf(2, *t, *b)
                 for _ in range(int(rng.integers(8, 60))):
                     x0, z0 = e.w('px'), e.w('pz')
@@ -96,27 +103,29 @@ def wege(kern, raeume):
     print('späteste Bildzeile beim Übertragen:', e.w('nmi_max'), '(bis 261 ist Zeit)'); return fehl + (e.w('nmi_max') > 261)
 
 def tueren(kern, raeume):
-    """Durch jede Tür in den richtigen Raum an den richtigen Platz und wieder zurück; an den Rändern des Dorfs bleibt man da. Dazu jeder Sitzplatz."""
+    """Durch jede Tür in den richtigen Raum an den richtigen Platz. Manche führen nachts woandershin oder sind zu. Hinaus ins Tal geht es über die Ortswahl. Dazu jeder Sitzplatz."""
     e = rundgang(kern); fehl = 0; n_t = n_s = 0
     for n in raeume:
         r = A['raeume'][NAMEN.index(n)]; W, D = int(np.ceil(r['W'])), int(np.ceil(r['D']))
-        for q in r['aus']:
-            hin(e, n, 1); zu = bits(n, W, D, r['zustand'][1]['zu']); a, b, w, h = q['rect']; ok = None
+        for q, k in [(q, k) for q in r['aus'] for k in ([1, 4, 5] if q['nachts'] or {n, q['to']} == {'s_kueche', 'k_keller'} else [1])]:
+            hin(e, n, k); zu = bits(n, W, D, r['zustand'][k]['zu']); a, b, w, h = q['rect']; ok = None; to, s = (q['nachts']['to'], q['nachts']['spawn']) if q['nachts'] and k == 5 else (q['to'], q['spawn']); gesperrt = {n, q['to']} == {'s_kueche', 'k_keller'} and k > 3
             for d, (dx, dz) in {'oben': (0, 1), 'unten': (0, -1), 'links': (1, 0), 'rechts': (-1, 0)}.items(): # von außen auf die Tür zu
                 x, z = a + w / 2 + dx * (w / 2 + .3), b + h / 2 + dz * (h / 2 + .3)
                 if not (0 < x < r['W'] and 0 < z < r['D']) or zu[int(z * 8), int(x * 8)]: continue
-                e.setz('px', round(x * 256)); e.setz('pz', round(z * 256)); e.lauf(2); vor = (e.w('px'), e.w('pz'))
+                e.setz('px', round(x * 256)); e.setz('pz', round(z * 256)); e.lauf(2)
                 for i in range(60):
                     e.lauf(1, d)
                     if not frei_(e) or e.w('sperre'): break
+                if gesperrt: ok = ok is not False and e.w('raum') == NAMEN.index(n) * 2 and frei_(e); e.lauf(3); continue  # die Steine liegen davor, oder es kommt der Hinweis
                 if q['karte']:
-                    ok = e.w('sperre') == 1 and P['texte'][e_text(e)] if e.w('sperre') else None
-                    if ok is None: continue
-                    e.lauf(20, d); ok = e.w('raum') == NAMEN.index(n) * 2 and frei_(e); break
-                if frei_(e): continue
-                bis(e, lambda: frei_(e), 300); s = q['spawn']; e.lauf(1); ok = e.w('raum') == NAMEN.index(q['to']) * 2 and abs(e.w('px') - s[0] * 256) < 2 and abs(e.w('pz') - s[1] * 256) < 2 and e.w('dir') == s[2]; break
+                    if frei_(e): continue
+                    bis(e, lambda: e.w('wartet') == 5, 300); e.drueck('b'); bis(e, lambda: frei_(e), 300); e.lauf(20); ok = e.w('raum') == NAMEN.index(n) * 2
+                    e.setz('px', round(x * 256)); e.setz('pz', round(z * 256)); e.lauf(2); bis(e, lambda: e.w('wartet') == 5, 300, d); e.lauf(3); e.drueck('a'); bis(e, lambda: frei_(e), 300); e.lauf(1); to = 'schloss' if n == 'dorf' else 'dorf'; s = A['start'][to]
+                elif frei_(e): continue
+                else: bis(e, lambda: frei_(e), 300); e.lauf(1); ok = True
+                ok = ok and e.w('raum') == NAMEN.index(to) * 2 and abs(e.w('px') - s[0] * 256) < 2 and abs(e.w('pz') - s[1] * 256) < 2 and e.w('dir') == s[2]; break
             n_t += 1
-            if not ok: fehl += 1; print('Tür', n, q, 'geht nicht' if ok is None else 'führt falsch', e.w('raum'), e.w('px') / 256, e.w('pz') / 256, e.w('dir'))
+            if not ok: fehl += 1; print('Tür', n, k, q, 'geht nicht' if ok is None else 'führt falsch', e.w('raum'), e.w('px') / 256, e.w('pz') / 256, e.w('dir'))
         for q in r['sitze']:
             hin(e, n, 3); ok = False
             W, D = int(np.ceil(r['W'])), int(np.ceil(r['D'])); zu = bits(n, W, D, r['zustand'][3]['zu']); nah = [(x, z) for x, z in [tuple(q['stand'])] + [((i + .5) / 8, (j + .5) / 8) for j, i in np.argwhere(~zu)] if np.hypot(x - q['x'], z - q['z']) < 1.15 or (x, z) == tuple(q['stand'])]

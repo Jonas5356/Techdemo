@@ -3,7 +3,8 @@
    Je Zustand: fertig beleuchtetes Bild, Hindernisse, sichtbare Dinge. Dazu Umrisse, Türen und Sitzplätze. Schreibt zwischen/raeume/ und zwischen/raeume.json
    Der Stand ist derselbe wie bei „Tal erkunden“ im Hauptspiel. Leute und Tiere kommen später dazu. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), Z = path.join(__dirname, 'zwischen'), B = path.join(Z, 'raeume');
-const RAEUME = ['kanzlei', 'dorf', 'kirche', 'kirche_altar', 'schenke', 'schenke_stube', 'muehle', 'schmiede', 'h_hryts', 'h_kantor', 'h_paraska', 'h_olena'];
+const RAEUME = ['kanzlei', 'dorf', 'kirche', 'kirche_altar', 'schenke', 'schenke_stube', 'muehle', 'schmiede', 'h_hryts', 'h_kantor', 'h_paraska', 'h_olena',
+  'schloss', 's_halle', 's_salon', 's_biblio', 's_speise', 's_kueche', 's_gesinde', 'o_galerie', 'o_arbeit', 'o_schlaf', 'o_gast', 'd_boden', 'k_keller', 'k_tief', 'h_kapelle'];
 const ZEITEN = ['morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'];
 const STIMMUNG = `window.stimmung = (c, amb) => { const TM = G.TIMES[G.S.time], w = c.width, h = c.height, [r, x] = G.cv(w, h); x.drawImage(c, 0, 0); const nur = () => { x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over'; };
         if (amb) { x.globalCompositeOperation = 'multiply'; x.fillStyle = \`rgb(\${amb})\`; x.fillRect(0, 0, w, h); nur(); }
@@ -28,26 +29,30 @@ const STIMMUNG = `window.stimmung = (c, amb) => { const TM = G.TIMES[G.S.time], 
       const zust = r === 'kanzlei' ? [['vormittag', false], ['vormittag', true]] : ZEITEN.map(z => [z, null]);
       const d = await p.evaluate(([r, z]) => { G.setTime(z); G.S.flags['entered:' + r] = 1; G.dbg.enter(r, G.ROOMS[r].start || [5, 3, 0]); const R = G.dbg.room, zahl = f => typeof f === 'function' ? 'fn' : f;
         R.dust = []; R.leaves = []; R.flies = []; if (r === 'kanzlei') R.items.forEach(it => { if (it.pr && it.pr.frames) it.show = () => false; });
-        return { raum: r, name: R.d.name, W: R.d.W, D: R.d.D, w: R.W, h: R.H, ox: R.sx(0), oy: R.sy(0), ext: !!R.d.ext, barhaupt: !!R.d.barhaupt, blick: R.d.blick || null, ankunft: R.d.arrive || null, start: R.d.start || null, zustand: [],
-          aus: R.exits.map(e => ({ rect: e.rect, to: e.to || null, karte: !!e.map, spawn: zahl(e.spawn) || null, nachts: e.nachts || null })), sitze: R.seats.map(s => ({ x: s.x, z: s.z, dir: s.dir ?? 0, keyOff: s.keyOff || 0, stand: s.stand, standDir: s.standDir ?? null, reach: s.reach || 0 })),
+        return { raum: r, name: R.d.name, W: R.d.W, D: R.d.D, w: R.W, h: R.H, ox: R.sx(0), oy: R.sy(0), ext: !!R.d.ext, laterne: !!R.d.laterne, barhaupt: !!R.d.barhaupt, blick: R.d.blick || null, ankunft: R.d.arrive || null, start: R.d.start || null, zustand: [],
+          aus: R.exits.map(e => ({ rect: e.rect, to: e.to || null, karte: !!e.map, spawn: zahl(e.spawn) || null, nachts: e.nachts || null, nein: typeof e.no === 'string' ? e.no : null, offen: [] })), sitze: R.seats.map(s => ({ x: s.x, z: s.z, dir: s.dir ?? 0, keyOff: s.keyOff || 0, stand: s.stand, standDir: s.standDir ?? null, reach: s.reach || 0 })),
           dinge: R.items.map(it => ({ key: it.key, x: it.x, y: it.y, w: it.c ? it.c.width : 0, h: it.c ? it.c.height : 0 })) }; }, [r, zust[0][0]]);
       for (const [k, [z, lampe]] of zust.entries()) {
         const bilder = [];
-        for (const t of r === 'kanzlei' && !lampe ? [0, .25, .5, .75, 1, 1.25, 1.5, 1.75] : [3]) bilder.push(await p.evaluate(([r, z, lampe, t]) => { G.setTime(z); G.dbg.enter(r, [5, 3, 0]); const R = G.dbg.room, [c, x] = G.cv(R.W, R.H); if (lampe !== null) for (const l of R.lights) l.on = lampe;
+        for (const t of r === 'kanzlei' && !lampe ? [0, .25, .5, .75, 1, 1.25, 1.5, 1.75] : [3]) bilder.push(await p.evaluate(([r, z, lampe, t]) => { G.setTime(z); G.dbg.enter(r, [5, 3, 0]); const R = G.dbg.room, [c, x] = G.cv(R.W, R.H); G.lanternAt = null; G.laternen = []; if (lampe !== null) for (const l of R.lights) l.on = lampe;
           for (let y = 0; y < R.H; y += 200) for (let X = 0; X < R.W; X += 400) { G.camTo(R, X + 200, y + 110, true); G.draw(R, [], t, 1); x.drawImage(G.sceneCanvas, X, y, 400, 200, X, y, 400, 200); } return stimmung(c).toDataURL(); }, [r, z, lampe, t]));
         bilder.forEach((u, i) => png(`${r}_${k}${i ? '_' + i : ''}`, u));
+        await p.evaluate(z => G.dbg.room.exits.map(e => !!G.cond(e.if)), z).then(o => o.forEach((v, i) => d.aus[i].offen.push(v)));
         d.zustand.push(await p.evaluate(z => { const R = G.dbg.room, P = G.player; R.npcs = []; const TM = G.TIMES[z], W = Math.ceil(R.d.W), D = Math.ceil(R.d.D), zu = new Uint8Array(W * D * 8), durch = new Uint8Array(W * D * 8), an = R.items.map(it => it.show === undefined || G.cond(it.show));
           const gross = R.items.filter((it, i) => an[i] && R.d.ext && it.c && it.c.height > 60 && it.c.width > 40).map(it => ({ it, a: it.c.getContext('2d').getImageData(0, 0, it.c.width, it.c.height).data }));
           for (let j = 0; j < D * 8; j++) for (let i = 0; i < W * 8; i++) { const x = (i + .5) / 8, z2 = (j + .5) / 8, n = ((j >> 3) * W + (i >> 3)) * 8 + (j & 7), bit = 128 >> (i & 7); if (G.dbg.hit(x, z2, P.r, P)) zu[n] |= bit;
             if (gross.length) { const X = R.sx(x), Y = R.sy(z2) - 26; if (gross.some(({ it, a }) => { if (it.key <= z2) return false; const u = Math.round(X - it.x), v = Math.round(Y - it.y); return u >= 0 && v >= 0 && u < it.c.width && v < it.c.height && a[(v * it.c.width + u) * 4 + 3] > 0; })) durch[n] |= bit; } }
           const amb = R.d.ext ? TM.amb : R.d.amb2 ? R.d.amb2[z] || R.d.amb2.hell || R.d.amb2 : TM.ambIn; return { zeit: z, amb: [...amb], zu: b64(zu), durch: gross.length ? b64(durch) : null, an: an.map(Number) }; }, z));
       }
+      // Hollerers Laterne: nachts überall, im Keller immer. Je zwei Stellen ohne und mit Licht, daraus wird die Farbe des Scheins bestimmt
+      if (r !== 'kanzlei') for (const [k, z] of ZEITEN.entries()) if (d.laterne || z === 'nacht') (await p.evaluate(([r, z]) => { G.setTime(z); G.dbg.enter(r, [5, 3, 0]); const R = G.dbg.room, P = G.player, aus = []; for (const f of [.33, .67]) { let b = null; for (let j = 1; j < R.d.D * 2; j++) for (let i = 1; i < R.d.W * 2; i++) { const x = i / 2, y = j / 2, q = Math.hypot(x - R.d.W * f, (y - R.d.D * .6) * 1.5); if ((!b || q < b[0]) && !G.dbg.hit(x, y, P.r, P)) b = [q, x, y]; }
+          const X = Math.round(R.sx(b[1])), Y = Math.round(R.sy(b[2])) - 30; for (const an of [0, 1]) { G.lanternAt = an ? [b[1], b[2]] : null; G.laternen = []; G.camTo(R, X, Y, true); G.draw(R, [], 3, 1); const [c, x] = G.cv(300, 200); x.fillStyle = '#000'; x.fillRect(0, 0, 300, 200); x.drawImage(G.sceneCanvas, X - 150, Y - 100, 300, 200, 0, 0, 300, 200); aus.push(stimmung(c).toDataURL()); } } G.lanternAt = null; return aus; }, [r, z])).forEach((u, i) => png(`licht_${r}_${k}_${i}`, u));
       // Umrisse der Dinge, hinter denen man stehen kann, und die Mauer im Vordergrund
       const um = await p.evaluate(() => G.dbg.room.items.map(q => { if (!q.c || !q.c.width) return null; const [c, x] = G.cv(q.c.width, q.c.height); x.drawImage(q.c, 0, 0); return c.toDataURL(); })); um.forEach((u, i) => u && png(`${r}_d${i}`, u));
       const m = await p.evaluate(() => { const R = G.dbg.room; if (!R.wallFg) return null; const [c, x] = G.cv(R.W, R.H); x.drawImage(R.wallFg, 0, 0); return c.toDataURL(); }); if (m) png(`${r}_mauer`, m); d.mauer = !!m; aus[r] = d;
     }
     if (teil === 0) { // Hollerer mit und ohne Hut, in jedem Licht, das vorkommt
-      start = await p.evaluate(() => [...G.ROOMS.dorf.arrive.schloss]);
+      start = await p.evaluate(() => ({ dorf: [...G.ROOMS.dorf.arrive.schloss], schloss: [...G.ROOMS.schloss.arrive.dorf] })); // Ankunft vom jeweils anderen Bereich her
     }
     await b.close();
   }));

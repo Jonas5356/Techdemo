@@ -3,7 +3,7 @@ Maßstab 2:3, eine Raumkachel ist 16 Bildpunkte breit. Hintergrund 7 Paletten zu
 import glob, json, os
 import numpy as np
 from PIL import Image
-import raum_rechnen
+import licht, raum_rechnen
 H = os.path.dirname(os.path.abspath(__file__)); Z = H + '/zwischen/'; R = json.load(open(Z + 'raum.json')); S = json.load(open(Z + 'handlung.json')); F = json.load(open(Z + 'schrift.json'))
 rng = np.random.default_rng(7); X0, Y0, E = 30, 16, 256  # Lage des Raums auf dem Bildschirm; E: Einheiten je Raumkachel im Spiel
 lade = lambda n, m='RGBA': np.asarray(Image.open(Z + n + '.png').convert(m), np.float32)
@@ -141,9 +141,22 @@ for id in namen:
         X = b[..., :3].reshape(-1, 3); e = [np.where(b[..., 3].reshape(-1) > 0, nah(X, p).min(1), 0).sum() for p in pal]; j = int(np.argmin(e)); n = np.where(b[..., 3] > 0, nah(X, pal[j]).argmin(1).reshape(16, 16) + 1, 0).astype(np.uint8); key = n.tobytes()
         if key not in m: m[key] = len(dat); dat.append(objk(n))
         k = m[key]; tafel.append((6 + k // 8 * 2) * 16 + k % 8 * 2 | j << 9 | 3 << 12)
-    assert len(dat) <= 96; reihen = -(-len(dat) // 8); v = np.zeros((reihen * 2, 16, 32), np.uint8)
+    assert len(dat) <= 56; reihen = -(-len(dat) // 8); v = np.zeros((reihen * 2, 16, 32), np.uint8)
     for k, d in enumerate(dat): v[k // 8 * 2:k // 8 * 2 + 2, k % 8 * 2:k % 8 * 2 + 2] = np.frombuffer(d, np.uint8).reshape(2, 2, 32)
     daten['PORTRAET_' + id.upper()] = v.tobytes(); daten['PORTRAETPAL_' + id.upper()] = cgram(pal); wort('tafel_' + id, *tafel); PB.append((id, len(v.tobytes()), len(dat)))
+# ---------- Laternenschein, siehe licht.py ----------
+form, lfarbe = licht.alle(A['raeume']); lm, innen = licht.muster(form); lk, lkarte = {bytes(64): 384}, np.full((64, 32), 384); ldat = [np.zeros((8, 8), np.uint8)]
+for y in range(12):
+    for x in range(12):
+        q = lm[y * 8:y * 8 + 8, x * 8:x * 8 + 8] - (2 if innen[y, x] else 0)
+        if q.tobytes() not in lk: lk[q.tobytes()] = 384 + len(ldat); ldat.append(q.copy())
+        for v in (0, 1):
+            for h in (0, 1): lkarte[11 - y if v else 12 + y, 11 - x if h else 12 + x] = lk[q.tobytes()] | (3 if innen[y, x] else 2) << 10 | h << 14 | v << 15
+assert len(ldat) <= 88; daten['LICHT_KACHELN'] = b''.join(ebenen(q, 2) for q in ldat); daten['LICHT_KARTE'] = bytes16(lkarte)
+fuenf = lambda c: b''.join(int(q[0] | q[1] << 5 | q[2] << 10).to_bytes(2, 'little') for q in (lambda f: [np.zeros(3, int), *f[:3], np.zeros(3, int), *f[2:]])(licht.farben(c))); lnr = {}
+for q, c in lfarbe.items(): lnr[fuenf(c)] = lnr.get(fuenf(c), len(lnr) * 16)
+daten['LICHT_FARBEN'] = b''.join(lnr); LNR = {q: lnr[fuenf(c)] for q, c in lfarbe.items()}
+flamme = np.zeros((16, 16), np.uint8); flamme[6:10, 6:10] = 2; flamme[[6, 6, 9, 9], [6, 9, 6, 9]] = 0; daten['FLAMME'] = objk(flamme)
 daten['OBJ_PALETTE'] = bytes(32) + cgram([OP['player'], OP['graf'], OP['zeichen'], OP['globus']])  # OBJ-Paletten 3 (frei), 4, 5, 6, 7
 
 # ---------- Nahansichten ----------
@@ -201,17 +214,22 @@ for i, q in enumerate(R['inter']): a, b, w, h = q['rect']; dazu(0, q['rect'], 0,
 SITZE = []; sitz_dazu = lambda q: (SITZE.append([e(q['x']), e(q['z']), q['dir'], e(q['stand'][0]), e(q['stand'][1]), q['dir'] if q['standDir'] is None else q['standDir'], e(q['keyOff']), 0]), (len(SITZE) - 1) * 16)[1]
 for i, q in enumerate(R['sitze']): dazu(1, [q['x'], q['z'], 0, 0], 0, -.05, S['ein']['sitze'][i], 2, q['x'], q['z'], 30, sitz_dazu(q))
 for i, q in enumerate(R['leute']): dazu(2, [q['x'], q['z'], 0, 0], q['reach'], .1, S['ein']['leute'][i], 0, q['x'], q['z'], 58)
-ENDE_KANZLEI = len(Q); DVON = {'kanzlei': (0, len(Q))}; AUS, AVON = [], {}
+ENDE_KANZLEI = len(Q); DVON = {'kanzlei': (0, len(Q))}; AUS, AVON, ENDEN = [], {}, {}
 for r in A['raeume']: # Sitzplätze und Türen. Türen führen in einen Raum, ins Leere (die Karte kommt noch) oder in die Handlung
     n = r['raum']; OX, OY = RD[n]['OX'], RD[n]['OY']
     if n != 'kanzlei':
         v = len(Q); [dazu(1, [q['x'], q['z'], 0, 0], q['reach'], -.05, S['ein']['nichts'], 2, q['x'], q['z'], 30, sitz_dazu(q)) for q in r['sitze']]; DVON[n] = (v, len(Q))
     AVON[n] = len(AUS)
     for q in r['aus']:
-        a, b, w, h = q['rect']; assert not q['nachts'], n; ziel = 0xfffe if n == 'kanzlei' else 0xffff if q['karte'] else NR[q['to']]; x, z, d = q['spawn'] if ziel < 0xfffe else (0, 0, 0); AUS.append([e(a), e(a + w), e(b), e(b + h), ziel, e(x), e(z), d])
-    AUS.append([0xffff] * 8)
-wort('dinge', *[v for q in Q for v in q]); wort('sitze', *[v for q in SITZE for v in q]); wort('ausgaenge', *[v for q in AUS for v in q]); x, z, d = A['start']; tab.append(f'RAUM_DORF = {NR["dorf"]}'); wort('dorf_ort', e(x), e(z), d); wort('zeit_text', *fe['zeiten'])
-json.dump({'dinge': Q[:ENDE_KANZLEI], 'merker': S['merker'], 'texte': [t['t'] for t in S['texte']], 'raum': [W, D], 'solids': solids, 'raeume': [dict(name=r['raum'], OX=RD[r['raum']]['OX'], OY=RD[r['raum']]['OY'], w=RD[r['raum']]['w'], h=RD[r['raum']]['h'], sitze=DVON[r['raum']], aus=AUS[AVON[r['raum']]:AVON[r['raum']] + len(r['aus'])]) for r in A['raeume']]}, open(Z + 'probe.json', 'w'))
+        a, b, w, h = q['rect']; ort = [e(a), e(a + w), e(b), e(b + h)]; hin = lambda to, s, zeiten=0: AUS.append(ort + [NR[to], e(s[0]), e(s[1]), s[2] | zeiten << 8])  # zeiten: Bit je Tageszeit, 0 immer
+        if n == 'kanzlei': AUS.append(ort + [0xfffe, 0, 0, 0])
+        elif q['karte']: AUS.append(ort + [0xffff, 0, 0, 0])
+        elif q['nachts']: hin(q['to'], q['spawn'], 31); hin(q['nachts']['to'], q['nachts']['spawn'], 32)
+        elif {n, q['to']} == {'s_kueche', 'k_keller'}: auf = sum(v << i for i, v in enumerate(q['offen'])); hin(q['to'], q['spawn'], auf); AUS.append(ort + [0xfffd, fe['klappe'][n], 0, (63 - auf) << 8])  # die Falltür ist abends und nachts zu
+        else: hin(q['to'], q['spawn'])
+    ENDEN[n] = len(AUS); AUS.append([0xffff] * 8)
+wort('dinge', *[v for q in Q for v in q]); wort('sitze', *[v for q in SITZE for v in q]); wort('ausgaenge', *[v for q in AUS for v in q]); x, z, d = A['start']['dorf']; tab.append(f'RAUM_DORF = {NR["dorf"]}'); wort('dorf_ort', e(x), e(z), d); wort('reise', *[v for o in ('schloss', 'dorf') for v in (NR[o] * 2, e(A['start'][o][0]), e(A['start'][o][1]), A['start'][o][2], fe['orte'][o], 0, 0, 0)]); wort('zeit_text', *fe['zeiten'])
+json.dump({'dinge': Q[:ENDE_KANZLEI], 'merker': S['merker'], 'texte': [t['t'] for t in S['texte']], 'raum': [W, D], 'solids': solids, 'raeume': [dict(name=r['raum'], OX=RD[r['raum']]['OX'], OY=RD[r['raum']]['OY'], w=RD[r['raum']]['w'], h=RD[r['raum']]['h'], sitze=DVON[r['raum']], aus=AUS[AVON[r['raum']]:ENDEN[r['raum']]]) for r in A['raeume']]}, open(Z + 'probe.json', 'w'))
 
 # ---------- Bänke zu 64 KB ab $C1 ----------
 # Zuerst die Kacheln aller Räume am Stück, auch über Bankgrenzen. Alles andere liegt jeweils ganz in einer Bank
@@ -233,7 +251,7 @@ for n, d in sorted(stuecke, key=lambda q: -len(q[1])):
 lang = lambda k: (ORT[k] & 0xffff, ORT[k] >> 16)
 for i, r in enumerate(A['raeume']):
     n = r['raum']; d = RD[n]; w = [d['BW'] * 2, d['BW'] * 4, d['BH'] * 4, d['OX'], d['OY'], d['w'] - 256, d['h'] - 224, *lang((n, 'kacheln')), *lang((n, 'bloecke')), *lang((n, 'mbloecke')), *lang((n, 'listen')), *lang((n, 'masken')), int(np.ceil(r['W'])), 40 if r['barhaupt'] else 0, fe['raeume'][n], DVON[n][0] * 24, DVON[n][1] * 24, AVON[n] * 16]
-    for s in range(6): s = min(s, len(d['licht']) - 1); w += [v for k in ('karten', 'mkarten', 'farben', 'zu', 'durch') for v in lang((n, k, s))] + [d['licht'][s] * 32]
+    for s in range(6): s = min(s, len(d['licht']) - 1); w += [v for k in ('karten', 'mkarten', 'farben', 'zu', 'durch') for v in lang((n, k, s))] + [d['licht'][s] * 32, LNR.get((n, s), 0xffff)]
     wort(f'raum_{i}', *w)
 wort('raumliste', *[]); tab[-1] = 'raumliste: .word ' + ', '.join(f'raum_{i}' for i in range(len(NR)))
 # Pendeluhr in der Kanzlei: je Augenblick und Kachel Ort der Bilddaten, Platz im Bildspeicher, Platz in der Karte, Eintrag

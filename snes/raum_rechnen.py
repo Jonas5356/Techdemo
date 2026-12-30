@@ -28,25 +28,32 @@ def raum(R):
     def kacheln(a, fill): o = np.empty((CH * 8, CW * 8, *a.shape[2:]), np.float32); o[:] = fill; o[PY:PY + a.shape[0], PX:PX + a.shape[1]] = a; return o.reshape(CH, 8, CW, 8, *a.shape[2:]).swapaxes(1, 2).reshape(CH * CW, 64, *a.shape[2:])
     X = np.stack([kacheln(b, GRUND) for b in bilder]); n = X.shape[1]  # Zustand, Kachel, Punkt, Farbe
     phasen = [kacheln(klein(lade(f'kanzlei_0_{i}'), GRUND), GRUND) for i in range(1, 8)] if fest else []
-    # Paletten: gemeinsam über alle Zustände. In der Kanzlei gilt eine für beide, damit die Lampe ohne Abblenden angehen kann
-    V = np.concatenate(list(X)) if fest else X.transpose(1, 2, 0, 3).reshape(n, 64, 3 * S); probe = V if len(V) <= 1500 else V[rng.choice(len(V), 1500, replace=False)]; f = np.concatenate([probe.mean(1), probe.std(1)], 1); g = abst(f, km(rng, f, 7, it=12)).argmin(1); pal = [None] * 7; best = None
+    # Paletten: sechs gelten gemeinsam über alle Zustände, die siebte gehört jeder Tageszeit allein, vor allem für Lichthöfe und helle Fenster.
+    # In der Kanzlei gelten alle sieben für beide Zustände, damit die Lampe ohne Abblenden angehen kann
+    KG = 7 if fest else 6; V = np.concatenate(list(X)) if fest else X.transpose(1, 2, 0, 3).reshape(n, 64, 3 * S); probe = V if len(V) <= 1500 else V[rng.choice(len(V), 1500, replace=False)]; f = np.concatenate([probe.mean(1), probe.std(1)], 1); g = abst(f, km(rng, f, KG, it=12)).argmin(1); pal = [None] * KG; best = None
     fehl = lambda T, p: np.concatenate([abst(T[i:i + 2000].reshape(-1, T.shape[2]), p).min(1).reshape(-1, 64).sum(1) for i in range(0, len(T), 2000)])
     for r in range(7):
-        for j in range(7):
+        for j in range(KG):
             m = probe[g == j].reshape(-1, probe.shape[2]); m = m if len(m) else probe[rng.integers(len(probe))]; m = m if len(m) <= 5000 else m[rng.choice(len(m), 5000, replace=False)]; pal[j] = km(rng, m, 15, pal[j] if r and (g == j).any() else None)
         e = np.stack([fehl(probe, p) for p in pal], 1); g = e.argmin(1); q = e.min(1).sum()
         if best is None or q < best[0]: best = (q, [p.copy() for p in pal])
-    pal = best[1]; P = [np.stack([rund(p[:, (0 if fest else s) * 3:(0 if fest else s) * 3 + 3]) for p in pal]) for s in range(S)]  # Zustand → 7×15×3
-    def frei(T, Q): e = np.stack([fehl(T, p) for p in Q], 1); g = e.argmin(1); N = np.empty(T.shape[:2], np.uint8); [N.__setitem__(np.where(g == j)[0], abst(T[g == j].reshape(-1, 3), Q[j]).argmin(1).reshape(-1, 64)) for j in range(7) if (g == j).any()]; return g, N, np.sqrt(e.min(1) / 192)
+    pal = best[1]; P = [np.stack([rund(p[:, (0 if fest else s) * 3:(0 if fest else s) * 3 + 3]) for p in pal]) for s in range(S)]  # Zustand → Paletten×15×3
+    def frei(T, Q): e = np.stack([fehl(T, p) for p in Q], 1); g = e.argmin(1); N = np.empty(T.shape[:2], np.uint8); [N.__setitem__(np.where(g == j)[0], abst(T[g == j].reshape(-1, 3), Q[j]).argmin(1).reshape(-1, 64)) for j in range(len(Q)) if (g == j).any()]; return g, N, np.sqrt(e.min(1) / 192)
     if fest: G0, N0, _ = frei(X[0], P[0])
     else:
         e = np.stack([fehl(V, p) for p in pal], 1); G0 = e.argmin(1); N0 = np.empty((n, 64), np.uint8)
-        for j in range(7):
+        for j in range(KG):
             m = np.where(G0 == j)[0]
             for i in range(0, len(m), 2000): N0[m[i:i + 2000]] = abst(V[m[i:i + 2000]].reshape(-1, 3 * S), pal[j]).argmin(1).reshape(-1, 64)
+        for s in range(S): # die eigene Farbtabelle: mit den schlechtesten Kacheln anfangen, dann die nehmen, denen sie am meisten hilft
+            alt = ((P[s][G0[:, None], N0] - X[s]) ** 2).sum((1, 2)); m = np.argsort(-alt)[:60]; p = None
+            for _ in range(6):
+                q = X[s][m].reshape(-1, 3); p = km(rng, q if len(q) <= 6000 else q[rng.choice(len(q), 6000, replace=False)], 15, p); gut = alt - fehl(X[s], p); m = np.argsort(-gut)[:max(30, min(400, int((gut > 192 * 60).sum())))]
+            P[s] = np.concatenate([P[s], rund(p)[None]])
     zust, eigen = [], []
     for s in range(S):
         ist = P[s][G0[:, None], N0]; ej = np.sqrt(((ist - X[s]) ** 2).mean((1, 2))); g, N, eb = frei(X[s], P[s]); anders = (np.abs(X[s] - X[0]).max((1, 2)) > 6) if fest else (ej > 9) & (ej - eb > 3); zust.append((np.where(anders, g, G0), np.where(anders[:, None], N, N0))); eigen.append(int(anders.sum()))
+    guete = [round(float(np.sqrt(((P[s][zust[s][0][:, None], zust[s][1]] - X[s]) ** 2).mean())), 2) for s in range(S)]
     pool, daten = {}, []
     def nr(t):
         k = t.tobytes()
@@ -115,7 +122,7 @@ def raum(R):
     assert len(listen) < 65536 and len(masken) < 8192 and len(mdat) * 32 <= 65536 and len(bdat) * 48 <= 65536 and len(daten) <= 16384, (name, len(listen), len(masken), len(bdat), len(daten))
     fd = lambda s: b''.join(b'\0\0' + b''.join((int(q[0]) | int(q[1]) << 5 | int(q[2]) << 10).to_bytes(2, 'little') for q in np.round(p / 255 * 31)) for p in P[s])
     ueber = np.concatenate([P[2 if S == 6 else 0][zust[2 if S == 6 else 0][0][:, None], zust[2 if S == 6 else 0][1]].reshape(CH, CW, 8, 8, 3).swapaxes(1, 2).reshape(CH * 8, CW * 8, 3), P[-1][zust[-1][0][:, None], zust[-1][1]].reshape(CH, CW, 8, 8, 3).swapaxes(1, 2).reshape(CH * 8, CW * 8, 3)], 1)[:bh]; Image.fromarray(ueber.astype(np.uint8)).save(Z + f'vorschau_{name}.png')
-    return dict(name=name, w=bw, h=bh, BW=BW, BH=BH, OX=OX, OY=OY, kacheln=roh, bloecke=b''.join(bdat), karten=karten, mbloecke=b''.join(mdat), mkarten=mkarten, listen=bytes(listen), masken=b''.join(masken), farben=[fd(s) for s in range(S)], zu=[base64.b64decode(z['zu']) for z in R['zustand']], durch=[base64.b64decode(z['durch']) if z['durch'] else b'' for z in R['zustand']], licht=[z['licht'] for z in R['zustand']], bewegt=bewegt, lampe=(min(lz), max(lz) + 1), eigen=eigen, zahl=(len(daten), len(bdat), len(masken), len(listen), len(mdat)))
+    return dict(name=name, w=bw, h=bh, BW=BW, BH=BH, OX=OX, OY=OY, kacheln=roh, bloecke=b''.join(bdat), karten=karten, mbloecke=b''.join(mdat), mkarten=mkarten, listen=bytes(listen), masken=b''.join(masken), farben=[fd(s) for s in range(S)], zu=[base64.b64decode(z['zu']) for z in R['zustand']], durch=[base64.b64decode(z['durch']) if z['durch'] else b'' for z in R['zustand']], licht=[z['licht'] for z in R['zustand']], bewegt=bewegt, lampe=(min(lz), max(lz) + 1), eigen=eigen, guete=guete, zahl=(len(daten), len(bdat), len(masken), len(listen), len(mdat)))
 
 def mit_vorrat(R): # nur neu rechnen, wenn sich am Raum oder an diesem Programm etwas geändert hat
     q = hashlib.sha256(open(__file__, 'rb').read() + json.dumps(R, sort_keys=True).encode())
@@ -134,4 +141,4 @@ def alle():
 
 if __name__ == '__main__':
     A, D = alle()
-    for r in A['raeume']: d = D[r['raum']]; print(r['raum'].ljust(14), d['BW'] * 4, 'x', d['BH'] * 4, 'Kacheln, Blöcke, Masken, Listen', d['zahl'], 'eigene je Zustand', d['eigen'])
+    for r in A['raeume']: d = D[r['raum']]; print(r['raum'].ljust(14), d['BW'] * 4, 'x', d['BH'] * 4, 'Kacheln, Blöcke, Masken, Listen', d['zahl'], 'eigene je Zustand', d['eigen'], 'Abweichung', d['guete'])
