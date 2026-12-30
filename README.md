@@ -14,6 +14,18 @@ python3 -m http.server 8000
 
 Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprechen, untersuchen und sich setzen (jeder Schritt lässt einen wieder aufstehen), N Notizbuch (Rundgang, Gutachten, Skizzen, Mitschrift und Wörterbuch), K Talkarte (sobald man im Tal ist), Tab Effekte und Testschalter, M Ton. Der Spielstand wird im Browser gespeichert.
 
+### Als Programm für Windows
+
+Der Installer liegt auf GitHub unter [Releases](https://github.com/Jonas5356/Techdemo/releases). Er richtet das Spiel für den angemeldeten Benutzer ein (Windows 10 oder 11, 64 Bit), mit Eintrag im Startmenü und auf dem Desktop. Der Installer ist nicht signiert, deshalb warnt Windows beim ersten Start: „Weitere Informationen“, dann „Trotzdem ausführen“.
+
+Das Programm braucht weder Browser noch Internet. F11 wechselt zwischen Vollbild und Fenster, „Beenden“ steht im Startmenü des Spiels und oben rechts. Die Spielstände liegen in `%APPDATA%\Das Tal der Tycha` und bleiben erhalten, wenn man eine neue Version darüber installiert. Sie sind von denen im Browser getrennt.
+
+Neue Version bauen: `version` in `windows/package.json` erhöhen und auf `main` pushen. GitHub baut den Installer dann auf einem Windows-Rechner, installiert ihn dort, prüft das Programm mit `windows/pruefen.js` und legt ihn als Entwurf unter Releases ab. Selbst starten, ohne Installer:
+
+```bash
+cd windows && npm install && npm start
+```
+
 ## Spielsysteme
 
 - **Übersetzung:** Polnische und ruthenische Sätze erscheinen im Original. Eine Übersetzung steht nur darunter, wenn ein Übersetzer in der Szene ist, und sie muss nicht stimmen. Gelernte Wörter werden im Original markiert.
@@ -128,6 +140,10 @@ Steuerung: WASD oder Pfeiltasten laufen, Umschalt eilen, E oder Leertaste sprech
 | `js/render.js` | Raumaufbau, Tiefensortierung, Lichtkarte, Tageszeit, Laterne, Lichtstrahlen, Staub |
 | `js/game.js` | Steuerung, Kollision, Sitzen, Begleiter, Dialoge mit Übersetzung, gespielte Szenen und Auslöser, Notizbuch, Nahansicht, Spielschleife |
 | `js/audio.js` | Synthetisierter Klang über Web Audio |
+| `windows/main.js`, `preload.js` | Hülle für das Windows-Programm: Fenster, Vollbild, Speichern vor dem Schließen, kein Zugriff aufs Internet |
+| `windows/programm.js` | „Beenden“ und der Hinweis auf F11, nur im Windows-Programm |
+| `windows/kopieren.js` | Stellt das Spiel für das Programm zusammen und tauscht die Schriften aus dem Internet gegen die aus `windows/schrift/` |
+| `.github/workflows/windows.yml` | Bau und Prüfung auf einem Windows-Rechner bei GitHub |
 | `tools/preview.html` | Vorschau aller Figuren-Sprites |
 | `tools/portraits.html` | Vorschau aller Porträts |
 | `tools/portraits/` | Malt die Porträts: `relief.js` (Gesichtszüge je Figur), `tusche.js` (gezeichneter Stil und Farben), `bake.js` (`node tools/portraits/bake.js [Figur …]`) |

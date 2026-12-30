@@ -362,6 +362,8 @@ Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an sei
    4. Die Rolle als Herr, die Nächte, Ostrowskis Geständnis (fertig).
    5. Der Stichtag und das Ende in zwei Teilen, mit neun Epilogen (fertig).
    6. Gesamttest: vom Prolog bis zu allen drei Enden aus einem echten Spielstand, jeder Raum abgegangen, Bildrate gemessen (fertig). Dabei berichtigt: Wer den Hut abnimmt, steht auch ohne ihn da, und am ersten Abend führt der Weg nur ins Schloss.
+7. **Eigenes Programm für Windows** mit Installer, ohne Browser und ohne Internet (fertig). Das Spiel selbst bleibt dasselbe wie im Browser.
+8. **Fernziel:** etwas, das auf einer alten Konsole läuft.
 
 ## Offene Punkte
 
