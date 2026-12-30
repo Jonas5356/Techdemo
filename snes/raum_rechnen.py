@@ -29,6 +29,45 @@ def gitter(R):
     o = b''
     for i, q in enumerate(karten): o += b''.join((L * (len(karten) - i) + muster.setdefault(q[j:j + 8], len(muster)) * 8).to_bytes(2, 'little') for j in range(0, len(q), 8))
     return dict(gitter=o + b''.join(muster), zu=[karten.index(q) * L for q in roh[0]], durch=[karten.index(q) * L if q else None for q in roh[1]])
+def bewegung(R, bilder, X, kacheln, P, pal, PX, PY, CW, CH):
+    """Was sich an Ort und Stelle bewegt: Räder, Tiere, Feuer, Wasser. Gibt je Zustand die Kacheln zurück, die dabei wechseln, für jedes Bild der Folge.
+    Eine Kachel behält ihre Farbtabelle, dann braucht das Programm nur die Bilddaten zu tauschen."""
+    S = len(bilder); n = X.shape[1]; folgen = {}; name = R['raum']; schatz = {}
+    def aehnlich(SS, j, N, grenze): # eine Kachel nehmen, die es für eine andere Bewegung schon gibt, wenn sie fast gleich aussieht
+        q = np.concatenate([P[s][j][N] for s in SS], 1).ravel().astype(np.float32); L = schatz.setdefault((tuple(SS), j), [[], []])
+        if L[0]:
+            D = np.stack(L[0]) - q; f = np.sqrt((D * D).mean(1)); f[np.abs(D).max(1) > grenze * 11] = 1e9; k = int(f.argmin())
+            if f[k] < grenze: return L[1][k]
+        L[0].append(q); L[1].append(N); return N
+    for s, z in enumerate(R['zustand']):
+        for i, g in enumerate(z.get('kino', [])): folgen.setdefault((g['wer'], tuple(g['folge'])), {})[s] = (i, g)
+    fertig = [{} for _ in range(S)]; aus = [[] for _ in range(S)]
+    for (wer, folge), je in folgen.items():
+        K = max(folge) + 1; T = {}; SS = sorted(je); grob = (6.5 if R['ext'] else 4.5) + 1.5 * (len(folge) == 24)  # was nur atmet, darf in größeren Stufen gehen
+        for s in SS:
+            i, g = je[s]; streifen = Image.open(Z + f'kino/{name}_{s}_{i}.png').convert('RGB'); x0, y0, w, h = PX + g['x'] * 2 // 3, PY + g['y'] * 2 // 3, g['w'], g['h']; w -= w % 3; h -= h % 3
+            for k in range(K):
+                a = np.asarray(streifen.crop((0, k * g['h'], w, k * g['h'] + h)).resize((w // 3 * 2, h // 3 * 2), Image.LANCZOS), np.float32)
+                if k == 0: erst = a
+                ra = [0 if g['x'] == 0 else 6, 0 if g['y'] == 0 else 6]; d = np.zeros((CH * 8, CW * 8, 3), np.float32); u, v = min(a.shape[1], CW * 8 - x0) - 6, min(a.shape[0], CH * 8 - y0) - 6; d[y0 + ra[1]:y0 + v, x0 + ra[0]:x0 + u] = (a - erst)[ra[1]:v, ra[0]:u]; T[s, k] = d.reshape(CH, 8, CW, 8, 3).swapaxes(1, 2).reshape(n, 64, 3)
+        m = np.zeros(n, bool)
+        for s in SS:
+            for k in range(1, K): q = np.abs(T[s, k]).max(2); m |= (q.max(1) > 22) & ((q > 10).sum(1) > 1)
+        for s in SS: m &= ~np.isin(np.arange(n), list(fertig[s]))  # jede Kachel gehört nur einer Folge
+        zellen = np.where(m)[0]; sp = [c for s in SS for c in range(s * 3, s * 3 + 3)]; tafel = {s: {} for s in SS}
+        for c in zellen:
+            V = np.stack([np.concatenate([X[s][c] + T[s, k][c] for s in SS], 1) for k in range(K)]); gl = list(range(K))
+            for k in range(1, K): # fast gleiche Bilder einer Kachel zusammenlegen
+                for v in range(k):
+                    if gl[v] == v and np.sqrt(((V[k] - V[v]) ** 2).mean()) < grob and np.abs(V[k] - V[v]).max() < grob * 11: gl[k] = v; break
+            e = [sum(abst(V[k], p[:, sp]).min(1).sum() for k in range(K)) for p in pal[:6]]; j = int(np.argmin(e)); N = [abst(V[k], pal[j][:, sp]).argmin(1).astype(np.uint8) for k in range(K)]
+            for a, s in enumerate(SS):
+                Vs = V[:, :, a * 3:a * 3 + 3]; f = np.sqrt(np.mean([((P[s][j][N[k]] - Vs[k]) ** 2).mean() for k in range(K)])); ee = [np.mean([abst(Vs[k], q).min(1).mean() / 3 for k in range(K)]) for q in P[s]]; b = int(np.argmin(ee)); jj, NN = j, N
+                if f > 9 and f - np.sqrt(ee[b]) > 3: jj, NN = b, [abst(Vs[k], P[s][b]).argmin(1).astype(np.uint8) for k in range(K)]
+                NN = [aehnlich([s] if jj != j else SS, jj, NN[k], grob * .85) if gl[k] == k else None for k in range(K)]; NN = [NN[gl[k]] for k in range(K)]
+                fertig[s][int(c)] = (jj, NN[gl[folge[0]]]); tafel[s][int(c)] = (jj, [NN[gl[k]] for k in range(K)], gl)
+        for s in SS: aus[s].append(dict(wer=wer, folge=folge, sek=je[s][1]['sek'], tafel=tafel[s]))
+    return fertig, aus
 def raum(R):
     rng = np.random.default_rng(5); name = R['raum']; S = len(R['zustand']); fest = name == 'kanzlei'; bilder = [klein(lade(f'{name}_{s}'), GRUND) for s in range(S)]; h, w = bilder[0].shape[:2]
     # Kleine Räume liegen mitten im Bild. Rechts und unten bleibt Rand, weil das Programm immer zwei Spalten und eine Zeile vorausliest
@@ -73,6 +112,11 @@ def raum(R):
             for y, x in np.argwhere(f):
                 if 0 <= cy + y < CH and 0 <= cx + x < CW: ding[(cy + y) * CW + cx + x] = True
         zust = sparen.sparen(zust, P, ding, *((3.5, 1.05) if R['ext'] else (3.1, .85)), not R['ext'])
+    ruhend = np.ones((S, n), bool); kino = [[] for _ in range(S)]
+    if not fest:
+        fertig, kino = bewegung(R, bilder, X, kacheln, P, pal, PX, PY, CW, CH)
+        for s in range(S):
+            for c, (j, N) in fertig[s].items(): zust[s][0][c] = j; zust[s][1][c] = N; ruhend[s, c] = False
     guete = [round(float(np.sqrt(((P[s][zust[s][0][:, None], zust[s][1]] - X[s]) ** 2).mean())), 2) for s in range(S)]
     pool, daten = {}, []
     merk = bytearray()
@@ -96,6 +140,23 @@ def raum(R):
         try: karten.append(bloecke(tk))
         except OverflowError: tafeln.append(b''.join(bdat[:alt])); bl.clear(); bdat.clear(); karten.append(bloecke(tk))
         tafel.append(len(tafeln))
+    # Bewegtes: je Schritt der Folge die Kacheln, die sich gegenüber dem Schritt davor ändern
+    filme = []
+    for s in range(S):
+        fl = []
+        for g in kino[s]:
+            t = {c: [nr(N[k], j) for k in range(len(N))] for c, (j, N, _) in g['tafel'].items()}; L = len(g['folge']); schritte = [[(c % CW, c // CW, q[g['folge'][i]]) for c, q in sorted(t.items()) if q[g['folge'][i]] != q[g['folge'][i - 1]]] for i in range(L)]
+            if any(schritte): fl.append(dict(wer=g['wer'], takt=round(g['sek'] * 60 * 256), schritte=schritte))
+        filme.append(fl)
+    # Flackern: Feuer und Lampen ändern die Farben. Je Farbe das Mittel ihrer Punkte im schwächeren Licht, halb und ganz
+    flacker = []
+    for s, z in enumerate(R['zustand']):
+        if not z.get('schwach'): flacker.append(None); continue
+        d = kacheln(klein(lade(f'{name}_{s}_schwach'), GRUND), GRUND) - X[s]; G, N = zust[s]; w = [P[s].copy(), P[s].copy()]
+        for j in range(7):
+            m = (G == j) & ruhend[s]; q = N[m].ravel(); a = np.bincount(q, minlength=15); v = np.stack([np.bincount(q, d[m].reshape(-1, 3)[:, i], 15) for i in range(3)], 1) / np.maximum(a, 1)[:, None]
+            for i, f in enumerate((.5, 1)): w[i][j] = np.clip(P[s][j] + v * f, 0, 255)
+        flacker.append(w if np.abs(np.round(w[1] / 255 * 31) - np.round(P[s] / 255 * 31)).max() > 1 else None)
     tafeln.append(b''.join(bdat))
     bewegt = None
     if fest: # Pendeluhr: Kacheln, die sich in den acht Augenblicken ändern
@@ -143,13 +204,13 @@ def raum(R):
             fertig[sicht] = o.astype('<u2').tobytes()
         mkarten.append(fertig[sicht])
     assert len(listen) < 65536 and len(masken) < 8192 and len(mdat) * 32 <= 65536 and len(daten) <= 16384, (name, len(listen), len(masken), len(bdat), len(daten))
-    fd = lambda s: b''.join(b'\0\0' + b''.join((int(q[0]) | int(q[1]) << 5 | int(q[2]) << 10).to_bytes(2, 'little') for q in np.round(p / 255 * 31)) for p in P[s])
+    fd = lambda P: b''.join(b'\0\0' + b''.join((int(q[0]) | int(q[1]) << 5 | int(q[2]) << 10).to_bytes(2, 'little') for q in np.round(p / 255 * 31)) for p in P)
     ueber = np.concatenate([P[2 if S == 6 else 0][zust[2 if S == 6 else 0][0][:, None], zust[2 if S == 6 else 0][1]].reshape(CH, CW, 8, 8, 3).swapaxes(1, 2).reshape(CH * 8, CW * 8, 3), P[-1][zust[-1][0][:, None], zust[-1][1]].reshape(CH, CW, 8, 8, 3).swapaxes(1, 2).reshape(CH * 8, CW * 8, 3)], 1)[:bh]; Image.fromarray(ueber.astype(np.uint8)).save(Z + f'vorschau_{name}.png')
-    return dict(name=name, w=bw, h=bh, BW=BW, BH=BH, OX=OX, OY=OY, kacheln=roh, merk=bytes(merk), bloecke=[tafeln[i] for i in tafel], karten=karten, mbloecke=b''.join(mdat), mkarten=mkarten, listen=bytes(listen), masken=b''.join(masken), farben=[fd(s) for s in range(S)], **gitter(R), licht=[z['licht'] for z in R['zustand']], bewegt=bewegt, lampe=(min(lz), max(lz) + 1), eigen=eigen, guete=guete, zahl=(len(daten), [len(q) // 32 for q in tafeln], len(masken), len(listen), len(mdat)))
+    return dict(name=name, w=bw, h=bh, BW=BW, BH=BH, OX=OX, OY=OY, kacheln=roh, merk=bytes(merk), bloecke=[tafeln[i] for i in tafel], karten=karten, mbloecke=b''.join(mdat), mkarten=mkarten, listen=bytes(listen), masken=b''.join(masken), farben=[fd(P[s]) for s in range(S)], flacker=[q and [fd(p) for p in q] for q in flacker], kino=filme, PX=PX, PY=PY, um=[(i, key, cx, cy, b.shape, np.packbits(b)) for i, key, cx, cy, b in um], mauer=np.packbits(mauer) if mauer.any() else None, **gitter(R), licht=[z['licht'] for z in R['zustand']], bewegt=bewegt, lampe=(min(lz), max(lz) + 1), eigen=eigen, guete=guete, zahl=(len(daten), [len(q) // 32 for q in tafeln], len(masken), len(listen), len(mdat)))
 
 def mit_vorrat(R): # nur neu rechnen, wenn sich am Raum oder an diesem Programm etwas geändert hat
     q = hashlib.sha256(open(__file__, 'rb').read() + open(H + '/sparen.py', 'rb').read() + json.dumps(R, sort_keys=True).encode())
-    for f in sorted(glob.glob(Z + f"raeume/{R['raum']}_*.png")):
+    for f in sorted(glob.glob(Z + f"raeume/{R['raum']}_*.png") + glob.glob(Z + f"kino/{R['raum']}_*.png")):
         if R['raum'] != 'kirche' or 'kirche_altar' not in f: q.update(open(f, 'rb').read())
     f = Z + f"fertig_{R['raum']}.bin"; k = q.hexdigest()
     if os.path.exists(f):

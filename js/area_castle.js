@@ -58,6 +58,6 @@
     seats: [{ id: 'bank_schloss', x: 20.7, z: 12.3, dir: 0, keyOff: .25, stand: [20.7, 12.9], standDir: 0, onSit: warten('Die Sonnenuhr zeigt etwas anderes an als Ihre Taschenuhr.', 'Hinter wenigen Fenstern geht Licht an. Das Haus hat über fünfzig.', 'Die Lichter sind aus. Bis auf eines.', 'Der Tau hat Ihren Mantel durchnässt. Rund um die Bank ist das Gras trocken.') },
       { id: 'bank_teich', x: 11.6, z: 29.1, dir: 0, keyOff: .25, stand: [11.6, 29.7], standDir: 0, onSit: [[I, 'Im Teich spiegelt sich das Schloss. Im Spiegelbild fehlt der Turm.']] }],
     lights: [[26.2, 1.2, 11, 0xffb050, .6, 2.6, 1], [29.8, 1.2, 11, 0xffb050, .6, 2.6, 1]],
-    npc: [{ id: 'magd', x: 23.4, z: 12.4, dir: 0, if: day, wander: [[23.4, 12.4], [16.2, 12.8], [23.4, 12.4], [33.6, 12.6]], slow: .45 }, { id: 'knecht', x: 10.9, z: 15.5, dir: 3, if: day }, { id: 'gaertner', x: 20.2, z: 28.8, dir: 1, if: day, wander: [[20.2, 28.9], [17, 28.9]], slow: .35 }],
+    npc: [{ id: 'magd', x: 23.4, z: 12.9, dir: 0, if: day, wander: [[23.4, 12.9], [16.2, 12.9], [23.4, 12.9], [33.6, 12.9]], slow: .45 }, { id: 'knecht', x: 10.9, z: 15.5, dir: 3, if: day }, { id: 'gaertner', x: 20.2, z: 28.5, dir: 1, if: day, wander: [[20.2, 28.5], [17, 28.5]], slow: .35 }],
   };
 })();

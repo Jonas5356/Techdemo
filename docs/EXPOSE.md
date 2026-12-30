@@ -363,7 +363,7 @@ Bleibt Hollerer selbst hinter der Mauer, schreibt Ostrowski das Gutachten an sei
    5. Der Stichtag und das Ende in zwei Teilen, mit neun Epilogen (fertig).
    6. Gesamttest: vom Prolog bis zu allen drei Enden aus einem echten Spielstand, jeder Raum abgegangen, Bildrate gemessen (fertig). Dabei berichtigt: Wer den Hut abnimmt, steht auch ohne ihn da, und am ersten Abend führt der Weg nur ins Schloss.
 7. **Eigenes Programm für Windows** mit Installer, ohne Browser und ohne Internet (fertig). Das Spiel selbst bleibt dasselbe wie im Browser.
-8. **Fernziel:** etwas, das auf einer alten Konsole läuft. Eine ROM für das SNES ist im Bau (`snes/`), sie entsteht aus dem normalen Spiel. Fertig sind die Kanzlei mit dem Gespräch und als Rundgang zu allen Tageszeiten alle 45 Räume des Spiels mit der Talkarte. Als Nächstes folgen die Leute und alles, was sich bewegt. Obergrenze für die ROM sind 6 MB.
+8. **Fernziel:** etwas, das auf einer alten Konsole läuft. Eine ROM für das SNES ist im Bau (`snes/`), sie entsteht aus dem normalen Spiel. Fertig sind die Kanzlei mit dem Gespräch und als Rundgang zu allen Tageszeiten alle 45 Räume des Spiels mit der Talkarte, den Leuten und allem, was sich bewegt. Als Nächstes folgt die Handlung im Tal. Obergrenze für die ROM sind 6 MB.
 
 ## Offene Punkte
 

@@ -1,6 +1,7 @@
 """Letzter Schritt: rechnet die Bilder auf SNES-Kacheln und Farbpaletten um und packt alles in ROM-Bänke.
 Maßstab 2:3, eine Raumkachel ist 16 Bildpunkte breit. Hintergrund 7 Paletten zu 15 Farben, Figuren je eine, Porträts drei."""
 import glob, json, os
+import leute_rechnen
 import numpy as np
 from PIL import Image
 import licht, raum_rechnen
@@ -252,10 +253,13 @@ json.dump({'dinge': Q[:ENDE_KANZLEI], 'merker': S['merker'], 'texte': [t['t'] fo
 # Bis 4 MB liegt alles ab $C0. Darüber hinaus (ExHiROM, wie bei den größten Spielen der Zeit) folgen die Bänke ab $40, und in der ersten davon liegt der Kopf der ROM.
 # Zuerst die Kacheln aller Räume am Stück, auch über Bankgrenzen. Alles andere liegt jeweils ganz in einer Bank
 adr = lambda o: 0xc00000 + o if o < 0x400000 else o
-am_stueck = bytearray(); ORT = {}; KOPF = 0xff90
+LB = leute_rechnen.alle(A, RD, LNR); daten['LEUTETAFEL'], daten['LEUTEFARBEN'] = LB['tafel'], LB['farben']; daten['SCHATTEN'] = objk(np.where(np.array([[((x - 7.5) / 7.8) ** 2 + ((y - 8) / 2.6) ** 2 <= 1 and (x + y) % 2 == 0 for x in range(16)] for y in range(16)]), 4, 0).astype(np.uint8))
+wort('zelle_nr', *[q for y in range(6, 20, 2) for x in range(0, 16, 2) for q in [y * 16 + x]], *[y * 16 + x for y in (0, 2, 4) for x in (4, 6, 8, 10)], *[y * 16 + x for y in range(20, 30, 2) for x in range(0, 16, 2)])  # 16×16-Plätze im Figurenspeicher: 56 beim Porträt, 12 beim Grafen, 40 beim Laternenschein
+am_stueck = bytearray(LB['teile']); tab.append('TEILE_BANK = $C1'); ORT = {}; KOPF = 0xff90
 for n in NR: ORT[n, 'kacheln'] = adr(0x10000 + len(am_stueck)); am_stueck += RD[n]['kacheln']
 assert len(am_stueck) <= 63 * 65536; baenke = [am_stueck[i:i + 65536] for i in range(0, len(am_stueck), 65536)]; stuecke = [(n, d) for n, d in daten.items()]; gleich = {}
 for n in NR:
+    if n in LB['bloecke']: stuecke.append(((n, 'leben'), LB['bloecke'][n]))
     for k in ('merk', 'mbloecke', 'listen', 'masken', 'gitter'): stuecke.append(((n, k), RD[n][k]))
     for k in ('karten', 'mkarten', 'farben', 'bloecke'): stuecke += [((n, k, s), d) for s, d in enumerate(RD[n][k])]
 for n, d in sorted(stuecke, key=lambda q: -len(q[1])):
@@ -271,7 +275,7 @@ for n in NR: # Zeiger auf die Karten der Hindernisse
         for s, o in enumerate(RD[n][k]): ORT[n, k, s] = 0 if o is None else ORT[n, 'gitter'] + o
 lang = lambda k: (ORT[k] & 0xffff, ORT[k] >> 16)
 for i, r in enumerate(A['raeume']):
-    n = r['raum']; d = RD[n]; w = [d['BW'] * 2, d['BW'] * 4, d['BH'] * 4, d['OX'], d['OY'], d['w'] - 256, d['h'] - 224, *lang((n, 'kacheln')), *lang((n, 'mbloecke')), *lang((n, 'listen')), *lang((n, 'masken')), *lang((n, 'merk')), int(np.ceil(r['W'])), 40 if r['barhaupt'] else 0, fe['raeume'][n], DVON[n][0] * 24, DVON[n][1] * 24, AVON[n] * 16, PLNR.get(n, 0xffff)]
+    n = r['raum']; d = RD[n]; w = [d['BW'] * 2, d['BW'] * 4, d['BH'] * 4, d['OX'], d['OY'], d['w'] - 256, d['h'] - 224, *lang((n, 'kacheln')), *lang((n, 'mbloecke')), *lang((n, 'listen')), *lang((n, 'masken')), *lang((n, 'merk')), int(np.ceil(r['W'])), 40 if r['barhaupt'] else 0, fe['raeume'][n], DVON[n][0] * 24, DVON[n][1] * 24, AVON[n] * 16, PLNR.get(n, 0xffff), *(lang((n, 'leben')) if n in LB['bloecke'] else (0, 0))]
     for s in range(6): s = min(s, len(d['licht']) - 1); w += [v for k in ('karten', 'mkarten', 'farben', 'zu', 'durch', 'bloecke') for v in lang((n, k, s))] + [d['licht'][s] * 32, LNR.get((n, s), 0xffff)]
     wort(f'raum_{i}', *w)
 wort('raumliste', *[]); tab[-1] = 'raumliste: .word ' + ', '.join(f'raum_{i}' for i in range(len(NR)))

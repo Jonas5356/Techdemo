@@ -16,6 +16,7 @@ RD_D0 = rd + 40              ; Dinge und Ausgänge
 RD_D1 = rd + 42
 RD_A0 = rd + 44
 RD_PLATZ = rd + 46           ; Ort auf der Talkarte, $FFFF keiner
+RD_LEB = rd + 48             ; was im Raum lebt, siehe leute.s
 NICHTS = $FFFE               ; statt eines Umrisses
 GANZ = $FFFF
 
@@ -77,7 +78,7 @@ zustand:
   lda (t1),y                 ; Farben des Laternenscheins, $FFFF: keine Laterne
   sta licht
   inc v_neu
-  rts
+  jmp ebnen
 
 ; Alles neu, nur bei dunklem Bild. raum, px, pz stehen schon fest
 raum_laden:
@@ -117,6 +118,7 @@ raum_laden:
   DMAV OBJ_PALETTE, L_OBJ_PALETTE, 176
   jsr dma_farben
   jsr farben_dma
+  jsr leben_laden
   lda #K_LEER * 16           ; leere Kachel, leere zweite Ebene
   sta $2116
   ldx #16
@@ -313,17 +315,11 @@ zeile_laden:                  ; A = Zeile
   adc #RS
   sta vb
   lda zr
-  lsr
-  lsr
-  ldx RD_BR
-  jsr mal
-  sta zg
-  lda zr
-  and #3
-  asl
-  asl
-  asl
-  sta zo                     ; so weit vorn im Block beginnt die Zeile
+  jsr flach
+  clc
+  adc c0
+  adc c0
+  sta zg                     ; so weit vorn beginnt die Zeile in Bank $7F
   lda #KBUF
   clc
   adc kb_n
@@ -339,8 +335,6 @@ zeile_laden:                  ; A = Zeile
   stz $2183
   lda #$8000
   sta $4310
-  lda c0
-  sta zc
   lda zn
   clc
   adc c0m
@@ -348,21 +342,11 @@ zeile_laden:                  ; A = Zeile
   lda #RS
   sta va
   ldx km_n
-@z: lda zc
-  lsr
-  and #$FFFE
-  clc
-  adc zg
-  tay
-  lda [g_karte],y
-  sta zt
-  lda zc
-  and #3
-  asl
-  adc zo
-  adc zt
-  tay
-  lda [g_blk],y
+@z: ldy zg
+  lda [g_flach],y
+  iny
+  iny
+  sty zg
   sta vs
   tay
   lda [g_merk],y
@@ -374,7 +358,6 @@ zeile_laden:                  ; A = Zeile
   inx
   lda vs
   HOLKACHEL
-  inc zc
   lda zk
   inc
   cmp vb
@@ -472,23 +455,15 @@ spalte_laden:                 ; A = Spalte
   asl
   asl
   sta sp_ziel
-  lda zc
-  and #3
+  lda r0
+  jsr flach
+  clc
+  adc zc
+  adc zc
+  sta zg
+  lda RD_CW
   asl
   sta zo
-  lda r0
-  sta zr
-  lsr
-  lsr
-  ldx RD_BR
-  jsr mal
-  sta zg
-  lda zc                     ; Rasterspalte gleich dazu
-  lsr
-  and #$FFFE
-  clc
-  adc zg
-  sta zg
   lda r0m
   sta vb
   ldx #RS
@@ -511,17 +486,7 @@ spalte_laden:                 ; A = Spalte
   sta va
   ldx km_n
 @z: ldy zg
-  lda [g_karte],y
-  sta zt
-  lda zr
-  and #3
-  asl
-  asl
-  asl
-  adc zo
-  adc zt
-  tay
-  lda [g_blk],y
+  lda [g_flach],y
   sta vs
   tay
   lda [g_merk],y
@@ -533,15 +498,11 @@ spalte_laden:                 ; A = Spalte
   inx
   lda vs
   HOLKACHEL
-  inc zr
-  lda zr
-  and #3
-  bne :+
   lda zg
   clc
-  adc RD_BR
+  adc zo
   sta zg
-: lda zk
+  lda zk
   clc
   adc #RS
   sta zk
@@ -825,6 +786,7 @@ verdecken:
   cmp v_sitzt
   bne :+
   lda v_neu
+  ora v_kino
   bne :+
   rts
 : lda px
@@ -886,10 +848,40 @@ verdecken:
   lda #1
 @durch:
   cmp v_durch
-  beq :+
+  beq @gleich
   sta v_durch
-  inc v_neu
-: lda #$FFFF
+  inc v_kino                 ; alles davor neu schneiden, auf wenige Bilder verteilt
+  ldx #68
+  lda #1
+: sta v_frisch,x
+  dex
+  dex
+  bpl :-
+@gleich:
+  lda v_neu                  ; dieselben Kacheln, dieselbe Tiefe zwischen denselben Dingen: nichts zu tun
+  ora v_kino
+  bne @doch
+  lda zn
+  cmp v_vx
+  bne @doch
+  lda vy
+  cmp v_vy
+  bne @doch
+  lda vz
+  cmp v_ab
+  bcc @doch
+  cmp v_bis
+  bcs @doch
+  rts
+@doch:
+  lda zn
+  sta v_vx
+  lda vy
+  sta v_vy
+  stz v_ab
+  lda #$FFFF
+  sta v_bis
+  lda #$FFFF
   ldx v_durch
   beq :+
   lda #$55AA
@@ -897,6 +889,9 @@ verdecken:
   lda #$FFFF
   sta va                     ; kleinster und größter neuer Platz
   stz vb
+  stz v_kino
+  lda #8                     ; so viele höchstens in diesem Bild
+  sta v_frei
   lda #7
   sta zr
 @zeile:
@@ -928,7 +923,6 @@ verdecken:
   sta vx
   lda #5
   sta zc
-@spalte:
   lda vx
   clc
   adc #5
@@ -938,6 +932,7 @@ verdecken:
   clc
   adc zk
   sta vs
+@spalte:
   ; Was gilt hier?
   lda vy
   cmp RD_CH                  ; fängt auch negative ab
@@ -969,14 +964,26 @@ verdecken:
   cmp vz
   beq :+
   bcs @da
+: cmp v_ab
+  bcc :+
+  sta v_ab
 : iny
   iny
   bra @liste
 @da:
-  lda [g_list],y
+  cmp v_bis
+  bcs :+
+  sta v_bis
+: lda [g_list],y
   bra @hat
 @leer:
+  lda vs                     ; nichts davor, und vorher war es auch so: schnell weiter
+  asl
+  tax
   lda #NICHTS
+  cmp v_maske,x
+  bne @hat
+  jmp @naechst
 @hat:
   sta vm
   lda vs
@@ -998,9 +1005,15 @@ verdecken:
   beq @weiter
   lda v_neu
   bne @anders
+  lda v_frisch,x
+  beq @weiter
+  dec v_frei
+  bpl @anders
+  inc v_kino                 ; der Rest kommt im nächsten Bild
 @weiter:
   jmp @naechst
 @anders:
+  stz v_frisch,x
   lda v_maske,x              ; altes wegnehmen, wenn dort nichts Neues hinkommt
   cmp #NICHTS
   beq @setzen
@@ -1025,21 +1038,13 @@ verdecken:
   cmp #NICHTS
   beq @weiter
   ; Kachel und Merkmale aus dem Raster
-  lda vx
-  lsr
-  and #$FFFE
+  lda vy
+  jsr flach
   clc
-  adc zg
+  adc vx
+  adc vx
   tay
-  lda [g_karte],y
-  sta zt
-  lda vx
-  and #3
-  asl
-  adc zo
-  adc zt
-  tay
-  lda [g_blk],y
+  lda [g_flach],y
   sta zt
   tay
   lda [g_merk],y
@@ -1085,7 +1090,15 @@ verdecken:
   jsr karte2_ort
   jsr wort_an
 @naechst:
-  inc vx
+  inc vs                     ; nächster Platz, fünf je Reihe im Kreis
+  lda vs
+  sec
+  sbc zk
+  cmp #5
+  bcc :+
+  lda zk
+  sta vs
+: inc vx
   dec zc
   beq :+
   jmp @spalte
@@ -1175,18 +1188,49 @@ ausschneiden:
   lda t1
   sta t3
   lda vm
-  cmp #GANZ
-  bne :+
-  lda #.loword(voll)
+  cmp #GANZ                  ; kommt hier nur gerastert vor: jede Zeile gleich, das geht schneller
+  beq :+
+  jmp @umriss
+: lda vs
+  asl
+  asl
+  asl
+  asl
+  asl
+  tax
+  lda zq + 2
+  and #$FF
+  sta zt + 2
+  xba
+  ora zt + 2
+  sta zt + 2
+  eor #$FFFF
   sta t4
-  lda #$80
-  bra :++
-: clc
+  .repeat 8, i
+  ldy #i * 2
+  lda [t0],y
+  .if i & 1
+  and t4
+  .else
+  and zt + 2
+  .endif
+  sta f:$7E0000 + VBUF + i * 2,x
+  lda [t2],y
+  .if i & 1
+  and t4
+  .else
+  and zt + 2
+  .endif
+  sta f:$7E0000 + VBUF + 16 + i * 2,x
+  .endrepeat
+  rts
+@umriss:
+  clc
   adc g_mask
   sta t4
   lda g_mask + 2
   adc #0
-: sta t5
+  sta t5
   lda vs
   asl
   asl
@@ -1215,7 +1259,6 @@ ausschneiden:
   sta f:$7E0000 + VBUF + 16 + i * 2,x
   .endrepeat
   rts
-voll: .byte 255, 255, 255, 255, 255, 255, 255, 255, 255
 
 ; ---------- Hindernisse ----------
 frei:                         ; Ort t1, t2: Übertrag gesetzt, wenn etwas im Weg ist
@@ -1226,12 +1269,11 @@ frei:                         ; Ort t1, t2: Übertrag gesetzt, wenn etwas im Weg
   tay
   lda [g_zu],y
   and t4
-  cmp #1
+  bne :+
+  jmp jemand
+: sec
   rts
 
-mod34: .repeat 256, i
-  .byte i .mod RS
-.endrepeat
 mod29: .repeat 256, i
   .byte i .mod RZ
 .endrepeat

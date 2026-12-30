@@ -144,7 +144,7 @@ cd windows && npm install && npm start
 | `windows/programm.js` | „Beenden“ und der Hinweis auf F11, nur im Windows-Programm |
 | `windows/kopieren.js` | Stellt das Spiel für das Programm zusammen und tauscht die Schriften aus dem Internet gegen die aus `windows/schrift/` |
 | `.github/workflows/windows.yml` | Bau und Prüfung auf einem Windows-Rechner bei GitHub |
-| `snes/` | Fassung für das Super Nintendo, im Bau: Kanzlei mit dem Gespräch und ein Rundgang durchs ganze Tal mit der Talkarte als ROM, siehe [snes/README.md](snes/README.md) |
+| `snes/` | Fassung für das Super Nintendo, im Bau: Kanzlei mit dem Gespräch und ein Rundgang durchs ganze Tal mit seinen Leuten und der Talkarte als ROM, siehe [snes/README.md](snes/README.md) |
 | `tools/preview.html` | Vorschau aller Figuren-Sprites |
 | `tools/portraits.html` | Vorschau aller Porträts |
 | `tools/portraits/` | Malt die Porträts: `relief.js` (Gesichtszüge je Figur), `tusche.js` (gezeichneter Stil und Farben), `bake.js` (`node tools/portraits/bake.js [Figur …]`) |

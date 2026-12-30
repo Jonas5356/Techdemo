@@ -33,7 +33,7 @@ KARTE    = $3E00             ; Abbild der Textebene
 KBUF = $4600                 ; Kacheln neuer Reihen: drei Zeilen und eine Spalte
 SBUF = KBUF + 3 * RS * 32
 VBUF = SBUF + RZ * 32        ; die 35 verdeckenden Kacheln
-RD_FELDER = 48               ; Länge des Raumkopfs vor den Tageszeiten
+RD_FELDER = 52               ; Länge des Raumkopfs vor den Tageszeiten
 Z_LANG = 28
 L_LEINWAND = 28 * 176
 L_LEIN2    = 28 * 80
@@ -117,6 +117,11 @@ g_vblk: .res 4
 g_list: .res 4
 g_mask: .res 4
 g_merk: .res 4                ; je Kachel die Farbtabelle
+g_flach: .res 4                ; der Raum am Stück, siehe ebnen
+g_leb: .res 4
+g_tafel: .res 4
+rest: .res 2
+n1: .res 2
 k_lo: .res 2
 k_bank: .res 2
 camx: .res 2                 ; linke obere Ecke des Bildes im Raum
@@ -154,7 +159,7 @@ tiefe: .res 2
 .bss
 oam: .res 512
 oamh: .res 32
-oamg: .res 130                ; eins mehr, weil 16 Bit breit gelöscht wird
+oamg: .res 134                ; eins mehr, weil 16 Bit breit gelöscht wird
 q_s: .res 64
 q_b: .res 64
 q_l: .res 64
@@ -231,6 +236,12 @@ kmap: .res 300
 v_zelle: .res 70             ; was gerade auf den 35 Plätzen liegt
 v_maske: .res 70
 v_neu: .res 2
+v_frisch: .res 70             ; einzelne Plätze neu ausschneiden, weil sich ihre Kachel bewegt hat
+v_kino: .res 2
+v_frei: .res 2
+v_ab: .res 2                  ; zwischen diesen Tiefen ändert sich nichts
+v_bis: .res 2
+on_alt: .res 2
 v_px: .res 2
 v_pz: .res 2
 v_sitzt: .res 2
@@ -240,6 +251,14 @@ wartet: .res 2               ; worauf: 1 weiterlesen, 2 Antwort, 3 Nahansicht, 4
 zuletzt: .res 2              ; Nummer des zuletzt gezeigten Textes
 
 .code
+; Manche Emulatoren suchen den Kopf der ROM auch um 512 Byte versetzt, also bei $81B0. Dort darf nichts liegen, was wie einer aussieht
+mod34: .repeat 256, i
+  .byte i .mod RS
+.endrepeat
+  .res $B0, $FF
+kopf_falsch:
+  .res $50, $FF
+.assert kopf_falsch = $81B0, error, "Stelle verschoben"
 ; =====================================================================
 ;  Start
 ; =====================================================================
@@ -316,6 +335,8 @@ start2:
   sta gl_alt
   lda #1
   sta zeit
+  lda #128
+  sta on_alt
   lda start_ort
   sta px
   lda start_ort + 2
@@ -356,6 +377,9 @@ grundlagen:
   SOFORT LICHT_KARTE, L_LICHT_KARTE, V_LICHTKARTE
   SOFORT FLAMME, 64, V_OBJ + (30 * 16 + 12) * 16
   SOFORT FLAMME + 64, 64, V_OBJ + (31 * 16 + 12) * 16
+  SOFORT AUGE, 64, V_OBJ + (30 * 16 + 14) * 16
+  SOFORT AUGE + 64, 64, V_OBJ + (31 * 16 + 14) * 16
+figuren_fest:                 ; was die Leute im Tal überschreiben
   ldx #0                     ; Kleinteile: sechs Zeilen zu vier Kacheln
 @k: phx
   txa
@@ -378,8 +402,6 @@ grundlagen:
   inx
   cpx #6
   bne @k
-  SOFORT AUGE, 64, V_OBJ + (30 * 16 + 14) * 16
-  SOFORT AUGE + 64, 64, V_OBJ + (31 * 16 + 14) * 16
   ldx #0                     ; der Graf: zwei Bilder zu sechs Zeilen
 @g: phx
   txa
@@ -528,6 +550,23 @@ nmi2:
   sta $420B
   rep #$20
   jsr uebertragen            ; was zum mitlaufenden Bild gehört
+  ldy #1                     ; Teile der Figuren und bewegte Kacheln
+  ldx #0
+  cpx l_n
+  beq @lw
+@l: lda l_z,x
+  sta $2116
+  lda l_s,x
+  sta $4302
+  lda l_b,x                  ; Bank und Länge
+  sta $4304
+  sty $420B
+  inx
+  inx
+  cpx l_n
+  bcc @l
+  stz l_n
+@lw:
   lda #$1801
   sta $4300
   lda fig_neu
@@ -715,11 +754,11 @@ bild:
   bmi :+
   jsr kamera
   jsr verdecken
-: jsr objekte
-  lda titel
-  bmi :+
+  jsr hollerer_bild
   jsr fenster
-: lda kartneu
+  jsr leben
+: jsr objekte
+  lda kartneu
   beq :+
   stz kartneu
   jsr karte_bauen
@@ -939,8 +978,11 @@ objekte:
   ; der Reihe nach von vorn nach hinten: Globus, Hollerer, Graf
   stz t5                     ; Hollerer schon gezeichnet?
   lda raum
+  beq :++
+  lda s_n
   beq :+
-  jsr hollerer
+  jsr leute_zeigen
+: jsr hollerer
   bra @schatten
 :
   lda globus_ort + 4
@@ -1024,13 +1066,19 @@ objekte:
   sta oa
   lda #0
   jsr teil
-@rest:                        ; übrige Einträge aus dem Bild schieben
+@rest:                        ; was beim letzten Mal mehr war, aus dem Bild schieben
   lda on
+  cmp on_alt
+  bcs :+
+  lda on_alt
+: sta t0
+  lda on
+  sta on_alt
   tax
   asl
   asl
   tay
-@w: cpx #128
+@w: cpx t0
   bcs @hoch
   lda #$F000
   sta oam,y
@@ -1042,7 +1090,17 @@ objekte:
   inx
   bra @w
 @hoch:                        ; je vier Einträge in ein Byte
-  sep #$20
+  stz oamg,x
+  stz oamg + 2,x
+  lda t0
+  clc
+  adc #3
+  lsr
+  lsr
+  sta t0
+  bne :+
+  rts
+: sep #$20
   ldx #0
   ldy #0
 @h: lda oamg + 3,x
@@ -1061,16 +1119,12 @@ objekte:
   inx
   inx
   iny
-  cpy #32
+  cpy t0
   bne @h
   rep #$20
   rts
 
-hollerer:
-  lda t5
-  bne @aus
-  inc t5
-  ; Bild bestimmen
+hollerer_bild:                ; Bild bestimmen
   lda sitzt
   beq @steht
   lda ruhe
@@ -1107,7 +1161,13 @@ hollerer:
   sta figalt
   sta fignr
   inc fig_neu
-: lda px
+: rts
+
+hollerer:
+  lda t5
+  bne @aus
+  inc t5
+  lda px
   lsr
   lsr
   lsr
@@ -1766,6 +1826,11 @@ blende_aus:
 : jsr q_leer
   rts
 blende_ein:
+  lda le_warm                ; Leute und Rauch erst holen, dann hell werden
+  beq :+
+  dec le_warm
+  jsr bild
+  bra blende_ein
 : lda hell
   cmp #15
   beq :+
@@ -3077,6 +3142,7 @@ b_ansicht:
 
 ; =====================================================================
 .include "raum.s"
+.include "leute.s"
 .include "karte.s"
 .include "bau/tabellen.inc"
 
