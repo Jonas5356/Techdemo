@@ -95,9 +95,10 @@ def nachspielen(kern, von, schritt):
                 if art == 'hin': f = e.w('fund'); assert f == z[1] * 24, (L['n'], z, f)
                 e.drueck('a')
             e.neu = True; weiterlesen(e, ist)
+        if L['ende'] != 'card': ist = ist[:len(soll)]  # nach 90 Schritten hört die Mitschrift auf, auch mitten im Gespräch
         if soll != ist:
             k = next((i for i, (a, b) in enumerate(zip(soll, ist)) if a != b), min(len(soll), len(ist)))
-            if k < len(soll) or L['ende'] == 'card' or k < len(ist) - 3: print('Lauf', L['n'], 'weicht ab bei', k, soll[k - 1:k + 2], ist[k - 1:k + 2]); fehler += 1
+            print('Lauf', L['n'], 'weicht ab bei', k, soll[k - 1:k + 2], ist[k - 1:k + 2]); fehler += 1
         m = {P['merker'][i][6:] for i in range(len(P['merker'])) if P['merker'][i].startswith('notiz:') and e.ram[e.marken['merker'] + i // 8] >> (i % 8) & 1}
         if m != set(L['notizen']): print('Lauf', L['n'], 'Gutachten anders', m ^ set(L['notizen'])); fehler += 1
         print(f"Lauf {L['n']}: {len(ist)} Texte gleich" if soll == ist else f"Lauf {L['n']}: {len(ist)} Texte")
