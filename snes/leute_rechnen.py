@@ -62,7 +62,7 @@ def arbeit(n):
     if w == 'pfluegen': return round(.714 * 15360), t([0, 0, 1, 2, 2, 1]), 0
 def braucht(n): # Bilder in der Zählung der Zellen: 0–23 je Richtung acht, ab 24 die Arbeit. Richtung 3 ist Richtung 2 gespiegelt
     r = lambda d: 2 if d == 3 else d; s = {r(n['dir']) * 8 + f for f in (6, 7)}
-    if n['blick']: s |= {d * 8 + f for d in range(3) for f in (6, 7)}
+    if n['blick'] or n.get('rede') and not n['sitzt']: s |= {d * 8 + f for d in range(3) for f in (6, 7)}
     if n['weg']: P = n['weg']; s |= {r(RICHT(b[0] - a[0], b[1] - a[1])) * 8 + f for a, b in zip(P, P[1:] + P[:1]) if a != b for f in range(8)}
     if n['werk']: s |= set(arbeit(n)[1])
     return s
@@ -83,6 +83,7 @@ class Block: # Daten mit Zeigern, die vom Anfang des Blocks zählen
         return s.schon[b]
 w16 = lambda *v: b''.join((int(q) & 0xffff).to_bytes(2, 'little') for q in v)
 STUFE = 16  # Größe der Umrissteile
+ZUSAMMEN = [('stationmaster', 'baeuerin')]  # teilen sich eine Farbtabelle. In Gesprächen gehören drei Tabellen dem Porträt, es bleiben drei für alle Leute im Bild
 def alle(A, RD, LNR=None):
     L = json.load(open(Z + 'leute.json')); rng = np.random.default_rng(11); v = Vorrat(); tafel = Block(); tafel.d += b'\0\0'; brauch = {}; b15 = lambda c: (lambda q: int(q[0]) | int(q[1]) << 5 | int(q[2]) << 10)(np.round(np.asarray(c, float) / 255 * 31))
     for r in A['raeume']:
@@ -100,9 +101,15 @@ def alle(A, RD, LNR=None):
             p = [q for q in p if q]; alt = p; mx = max(mx, len(p)); zeiger[i] = tafel.leg(w16(len(p), *[c for x, y, k in p for c in (x - fuss[0], y - fuss[1], k)]))
         return tafel.leg(w16(*[zeiger.get(i, 0) for i in range(index)])), mx
     figur, farben, FNR, probe = {}, bytearray(), {}, {}
+    roh = {}; paar = {k: g for g in ZUSAMMEN for k in g}; ptab = {}
     for k, q in L['wer'].items():
         if k not in brauch: continue
-        roh = zellen(lade(k)); w = phase(roh[[6, 14, 22]]); s = sorted(brauch[k]); li = np.stack([knapp(zellen(lade(f'{k}_{i}'))[s], w) for i in range(q['licht'])], 4); da = li[..., 3, 0] >= 128; X = li[..., :3, :][da].transpose(0, 2, 1).reshape(-1, 3 * q['licht']); p = km(rng, X if len(X) <= 6000 else X[rng.choice(len(X), 6000, False)], 15, it=14); N = np.zeros(da.shape, np.uint8); N[da] = np.concatenate([abst(X[i:i + 20000], p).argmin(1) for i in range(0, len(X), 20000)]) + 1
+        w = phase(zellen(lade(k))[[6, 14, 22]]); g = sorted(brauch[k]); li = np.stack([knapp(zellen(lade(f'{k}_{i}'))[g], w) for i in range(q['licht'])], 4); da = li[..., 3, 0] >= 128; roh[k] = (g, da, li[..., :3, :][da].transpose(0, 2, 1).reshape(-1, 3 * q['licht']))
+    for k, q in L['wer'].items():
+        if k not in brauch: continue
+        s, da, X = roh[k]; g = paar.get(k, (k,)); assert len({L['wer'][j]['licht'] for j in g}) == 1, g
+        if g not in ptab: XX = np.concatenate([roh[j][2] for j in g]); ptab[g] = km(rng, XX if len(XX) <= 6000 else XX[rng.choice(len(XX), 6000, False)], 15, it=14)
+        p = ptab[g]; N = np.zeros(da.shape, np.uint8); N[da] = np.concatenate([abst(X[i:i + 20000], p).argmin(1) for i in range(0, len(X), 20000)]) + 1
         for i in range(q['licht']):
             f = w16(0, *[b15(c) for c in p[:, i * 3:i * 3 + 3]])
             if f not in FNR: FNR[f] = len(farben) // 32; farben += f
@@ -112,59 +119,65 @@ def alle(A, RD, LNR=None):
     for s, (w, h) in L['rauch'].items(): b, fuss = rauchbild(s, w, h); zeig, mx = bilder(list(enumerate(b)), fuss, 12, len(v.t)); rauch[float(s)] = (zeig, mx, np.any([q > 0 for q in b], 0), fuss); probe[float(s)] = (zeig, dict(enumerate(b)), fuss)
     rf = np.asarray(Image.open(Z + 'leute/rauchfarben.png').convert('RGB'), np.float32); bloecke, zahl = {}, {}
     for r in A['raeume']:
-        name = r['raum']; D = RD[name]; B = Block(); koepfe = []; B.d += bytes(12)
+        name = r['raum']; D = RD[name]; B = Block(); koepfe = []; B.d += bytes(2 * len(r['zustand']))
         if name == 'kanzlei': continue
         OX, OY, CW, CH = D['OX'], D['OY'], D['BW'] * 4, D['BH'] * 4; um = [(i, key, cx, cy, np.unpackbits(b)[:f[0] * f[1]].reshape(f) > 0) for i, key, cx, cy, f, b in D['um']]
         if D['mauer'] is not None: m = np.unpackbits(D['mauer']).reshape(CH, CW, 8, 8).swapaxes(1, 2).reshape(CH * 8, CW * 8) > 0; um.append((None, 127, 0, 0, m))
         for s, z in enumerate(r['zustand']):
-            feld = {}  # je Ding: wo jemand dahinter vorbeikommt
-            def dahinter(sil, x, y, key): # Gestalt sil mit linker oberer Ecke x, y und Tiefe key
-                for i, k2, cx, cy, b in um:
-                    if i is not None and (not z['an'][i] or k2 <= key): continue
-                    X0, Y0, X1, Y1 = max(x, cx * 8, 0), max(y, cy * 8, 0), min(x + sil.shape[1], cx * 8 + b.shape[1], CW * 8), min(y + sil.shape[0], cy * 8 + b.shape[0], CH * 8)
-                    if X0 >= X1 or Y0 >= Y1: continue
-                    t = sil[Y0 - y:Y1 - y, X0 - x:X1 - x] & b[Y0 - cy * 8:Y1 - cy * 8, X0 - cx * 8:X1 - cx * 8]
-                    if t.any(): f = feld.setdefault(i, (k2, cx * 8, cy * 8, b, np.zeros(b.shape, bool))); f[4][Y0 - cy * 8:Y1 - cy * 8, X0 - cx * 8:X1 - cx * 8] |= t
-            leute, platz, laterne = [], 0, (name, s) in (LNR or {})
-            for n in z['leute']:
-                zeig, mx, sil = figur[n['bogen']]; key = n['z'] + n['keyOff']; hub = round(n['hub'] * 2 / 3); P = n['weg'] or []; los = min(range(len(P)), key=lambda i: abs(P[i][0] - n['x']) + abs(P[i][1] - n['z'])) if P else 0; n = dict(n, x=P[los][0], z=P[los][1]) if P else n; art = (1 if P else 0) | 2 * n['frei'] | 4 * n['sitzt'] | 8 * (n['werk'] == 'hacken' and n['dir'] == 3) | 16 * (n['sitzt'] or n['hub'] > 0)
-                ort = lambda x, zz: (OX + (round(x * E) >> 4), OY + (round(zz * E) >> 4) - hub)
-                # im Stand: alle Richtungen, in die er sich wenden kann
-                for d in ({n['dir']} | (set(range(4)) if n['blick'] else set())): zeigt_ = [f for f in sil if f < 24 and f // 8 == (2 if d == 3 else d) and f % 8 > 5]; _st(sil, zeigt_, d == 3, *ort(n['x'], n['z']), key, dahinter)
-                w = [f for f in sil if f >= 24]
-                if w: _st(sil, w, bool(art & 8), *ort(n['x'], n['z']), key, dahinter)
-                weg = b''
-                for i, a in enumerate(P):
-                    b = P[(i + 1) % len(P)]; dx, dz = b[0] - a[0], b[1] - a[1]; l = float(np.hypot(dx, dz)); T = max(1, round(l / n['tempo'] * 60)); d = RICHT(dx, dz) if l else 0; st = lambda q: int(round(q * E * 65536 / T)) if l else 0; ps = 0xffff if n['pause'] is None else round(n['pause'] * 60)
-                    weg += w16(T if l else 0, st(dx), st(dx) >> 16, st(dz), st(dz) >> 16, d, ps, round(b[0] * E), round(b[1] * E))
-                    if l:
-                        fr = [f for f in sil if f < 24 and f // 8 == (2 if d == 3 else d)]; N_ = max(2, int(l * 8))
-                        for j in range(N_ + 1): x, zz = a[0] + dx * j / N_, a[1] + dz * j / N_; _st(sil, fr, d == 3, *ort(x, zz), zz + n['keyOff'], dahinter)
-                        if n['blick']:
-                            for j in range(0, N_ + 1, 2): x, zz = a[0] + dx * j / N_, a[1] + dz * j / N_; [_st(sil, [f for f in sil if f < 24 and f // 8 == (2 if d2 == 3 else d2) and f % 8 > 5], d2 == 3, *ort(x, zz), zz + n['keyOff'], dahinter) for d2 in range(4)]
-                ar = arbeit(n) if n['werk'] else None; gr = {None: 0}.get(n['gruppe'], 1 + sum(map(ord, n['gruppe'] or '')) % 250)
-                leute.append(w16(round(n['x'] * E), round(n['z'] * E), round(n['keyOff'] * E), n['dir'], hub, round(n['blick'] * E), gr, art, zeig, FNR[n['bogen'], n['licht']] * 32, B.leg(weg) if P else 0, len(P), B.leg(ar[1]) if ar else 0, len(ar[1]) if ar else 0, ar[0] if ar else 0, ar[2] if ar else 0, platz * 2, los, {'saegen': 1, 'ruehren': 2}.get(n['werk'], 0))); platz += mx
-            boegen, fahnen, kasten = {}, [], []
-            for q in z['rauch']:
-                for x, y, gr in q['pts']:
-                    ph = int(x * .37) % 24 // 2 // 4 * 4 if gr <= .3 else 0; zeig, mx, sil, fuss = rauch[gr]; 
-                    if (zeig, ph) not in boegen: boegen[zeig, ph] = (len(boegen), platz * 2); platz += mx
-                    nr = boegen[zeig, ph][0]; X, Y = D['PX'] + round(x * 2 / 3), D['PY'] + round(y * 2 / 3); fahnen.append((X, Y, round(max(q['key'], 0) * E), nr * 2)); kasten.append((X - fuss[0], Y - fuss[1], sil.shape, q['key'])); dahinter(sil, X - fuss[0], Y - fuss[1], q['key'])
-            masken, mplatz = [], {}
-            for i, (key, x, y, b, soll) in feld.items():
-                soll = soll.copy(); b2 = np.pad(b, ((0, 16), (0, 16)))
-                while soll.any():
-                    y1 = int(np.where(soll.any(1))[0][0]); band = soll[y1:y1 + 16]; x1 = int(np.where(band.any(0))[0][0]); t = b2[y1:y1 + 16, x1:x1 + 16]; soll[y1:y1 + 16, x1:x1 + 16] = False; tn = v.dazu(t.astype(np.uint8)); immer = any(a < x + x1 + 16 and x + x1 < a + f[1] and c < y + y1 + 16 and y + y1 < c + f[0] and kk < key for a, c, f, kk in kasten)
-                    if tn not in mplatz: mplatz[tn] = platz * 2; platz += 1
-                    masken.append((x + x1, y + y1, min(0x7f00, round(key * E)), mplatz[tn], tn | immer << 15))
-            rauchton = rf[z['licht'], :4]
-            if fahnen: # halb durchsichtig geht nicht, also die Töne mit dem mischen, was im Mittel dahinter liegt
-                g = np.asarray(Image.open(Z + f'raeume/{name}_{s}.png').convert('RGB'), np.float32); hinten = np.mean([g[max(0, int(y) - 40):max(1, int(y) - 4), max(0, int(x) - 4):int(x) + 24].reshape(-1, 3).mean(0) for q in z['rauch'] for x, y, _ in q['pts']], 0); rauchton = rauchton * .5 + hinten * .5
-            probe[name, s] = [b15(c) for c in rauchton]; fk = D['flacker'][s]; liste = lambda q: B.leg(b''.join(q)) if q else 0
-            kino = [w16(g['takt'], len(g['schritte']), B.leg(b''.join(w16(B.leg(w16(len(c)) + b''.join(bytes((x, y)) + w16(t) for x, y, t in c))) for c in g['schritte'])), 1 if 'sawpit' in g['wer'] else 2 if 'kessel' in g['wer'] else 0) for g in D['kino'][s]]
-            fahnen.sort(key=lambda q: -q[2]); masken.sort(key=lambda q: -q[2]); hoch = 68 if laterne else 108; assert platz <= hoch, (name, s, platz, 'Plätze'); zahl[name, s] = dict(platz=platz, leute=len(leute), masken=len(masken), rauch=len(fahnen), boegen=len(boegen), kino=len(kino))
-            koepfe.append(w16(len(kino), liste(kino), len(leute), liste(leute), len(masken), liste([w16(*m) for m in masken]), len(boegen), liste([w16(z, ph, p) for (z, ph), (_, p) in boegen.items()]), len(fahnen), liste([w16(*q) for q in fahnen]), B.leg(b''.join(fk)) if fk else 0, B.leg(w16(*[b15(c) for c in rauchton]))))
-        ofs = [len(B.d) + i * 24 for i in range(6)]; B.d[:12] = w16(*ofs); B.d += b''.join(koepfe); assert len(B.d) < 65536; bloecke[name] = bytes(B.d)
+            laterne = (name, s) in (LNR or {})
+            for start in ((0,) if laterne else (56, 0)):  # wenn es geht, hinter den Plätzen der Porträts
+                merk = len(B.d), dict(B.schon)
+                feld = {}  # je Ding: wo jemand dahinter vorbeikommt
+                def dahinter(sil, x, y, key): # Gestalt sil mit linker oberer Ecke x, y und Tiefe key
+                    for i, k2, cx, cy, b in um:
+                        if i is not None and (not z['an'][i] or k2 <= key): continue
+                        X0, Y0, X1, Y1 = max(x, cx * 8, 0), max(y, cy * 8, 0), min(x + sil.shape[1], cx * 8 + b.shape[1], CW * 8), min(y + sil.shape[0], cy * 8 + b.shape[0], CH * 8)
+                        if X0 >= X1 or Y0 >= Y1: continue
+                        t = sil[Y0 - y:Y1 - y, X0 - x:X1 - x] & b[Y0 - cy * 8:Y1 - cy * 8, X0 - cx * 8:X1 - cx * 8]
+                        if t.any(): f = feld.setdefault(i, (k2, cx * 8, cy * 8, b, np.zeros(b.shape, bool))); f[4][Y0 - cy * 8:Y1 - cy * 8, X0 - cx * 8:X1 - cx * 8] |= t
+                leute, platz = [], start
+                for n in z['leute']:
+                    zeig, mx, sil = figur[n['bogen']]; key = n['z'] + n['keyOff']; hub = round(n['hub'] * 2 / 3); P = n['weg'] or []; los = min(range(len(P)), key=lambda i: abs(P[i][0] - n['x']) + abs(P[i][1] - n['z'])) if P else 0; n = dict(n, x=P[los][0], z=P[los][1]) if P else n; art = (1 if P else 0) | 2 * n['frei'] | 4 * n['sitzt'] | 8 * (n['werk'] == 'hacken' and n['dir'] == 3) | 16 * (n['sitzt'] or n['hub'] > 0)
+                    ort = lambda x, zz: (OX + (round(x * E) >> 4), OY + (round(zz * E) >> 4) - hub)
+                    # im Stand: alle Richtungen, in die er sich wenden kann
+                    for d in ({n['dir']} | (set(range(4)) if n['blick'] or n.get('rede') and not n['sitzt'] else set())): zeigt_ = [f for f in sil if f < 24 and f // 8 == (2 if d == 3 else d) and f % 8 > 5]; _st(sil, zeigt_, d == 3, *ort(n['x'], n['z']), key, dahinter)
+                    w = [f for f in sil if f >= 24]
+                    if w: _st(sil, w, bool(art & 8), *ort(n['x'], n['z']), key, dahinter)
+                    weg = b''
+                    for i, a in enumerate(P):
+                        b = P[(i + 1) % len(P)]; dx, dz = b[0] - a[0], b[1] - a[1]; l = float(np.hypot(dx, dz)); T = max(1, round(l / n['tempo'] * 60)); d = RICHT(dx, dz) if l else 0; st = lambda q: int(round(q * E * 65536 / T)) if l else 0; ps = 0xffff if n['pause'] is None else round(n['pause'] * 60)
+                        weg += w16(T if l else 0, st(dx), st(dx) >> 16, st(dz), st(dz) >> 16, d, ps, round(b[0] * E), round(b[1] * E))
+                        if l:
+                            fr = [f for f in sil if f < 24 and f // 8 == (2 if d == 3 else d)]; N_ = max(2, int(l * 8))
+                            for j in range(N_ + 1): x, zz = a[0] + dx * j / N_, a[1] + dz * j / N_; _st(sil, fr, d == 3, *ort(x, zz), zz + n['keyOff'], dahinter)
+                            if n['blick'] or n.get('rede'):
+                                for j in range(0, N_ + 1, 2): x, zz = a[0] + dx * j / N_, a[1] + dz * j / N_; [_st(sil, [f for f in sil if f < 24 and f // 8 == (2 if d2 == 3 else d2) and f % 8 > 5], d2 == 3, *ort(x, zz), zz + n['keyOff'], dahinter) for d2 in range(4)]
+                    ar = arbeit(n) if n['werk'] else None; gr = {None: 0}.get(n['gruppe'], 1 + sum(map(ord, n['gruppe'] or '')) % 250)
+                    leute.append(w16(round(n['x'] * E), round(n['z'] * E), round(n['keyOff'] * E), n['dir'], hub, round(n['blick'] * E), gr, art, zeig, FNR[n['bogen'], n['licht']] * 32, B.leg(weg) if P else 0, len(P), B.leg(ar[1]) if ar else 0, len(ar[1]) if ar else 0, ar[0] if ar else 0, ar[2] if ar else 0, platz * 2, los, {'saegen': 1, 'ruehren': 2}.get(n['werk'], 0))); platz += mx
+                boegen, fahnen, kasten = {}, [], []
+                for q in z['rauch']:
+                    for x, y, gr in q['pts']:
+                        ph = int(x * .37) % 24 // 2 // 4 * 4 if gr <= .3 else 0; zeig, mx, sil, fuss = rauch[gr]; 
+                        if (zeig, ph) not in boegen: boegen[zeig, ph] = (len(boegen), platz * 2); platz += mx
+                        nr = boegen[zeig, ph][0]; X, Y = D['PX'] + round(x * 2 / 3), D['PY'] + round(y * 2 / 3); fahnen.append((X, Y, round(max(q['key'], 0) * E), nr * 2)); kasten.append((X - fuss[0], Y - fuss[1], sil.shape, q['key'])); dahinter(sil, X - fuss[0], Y - fuss[1], q['key'])
+                masken, mplatz = [], {}
+                for i, (key, x, y, b, soll) in feld.items():
+                    soll = soll.copy(); b2 = np.pad(b, ((0, 16), (0, 16)))
+                    while soll.any():
+                        y1 = int(np.where(soll.any(1))[0][0]); band = soll[y1:y1 + 16]; x1 = int(np.where(band.any(0))[0][0]); t = b2[y1:y1 + 16, x1:x1 + 16]; soll[y1:y1 + 16, x1:x1 + 16] = False; tn = v.dazu(t.astype(np.uint8)); immer = any(a < x + x1 + 16 and x + x1 < a + f[1] and c < y + y1 + 16 and y + y1 < c + f[0] and kk < key for a, c, f, kk in kasten)
+                        if tn not in mplatz: mplatz[tn] = platz * 2; platz += 1
+                        masken.append((x + x1, y + y1, min(0x7f00, round(key * E)), mplatz[tn], tn | immer << 15))
+                rauchton = rf[z['licht'], :4]
+                if fahnen: # halb durchsichtig geht nicht, also die Töne mit dem mischen, was im Mittel dahinter liegt
+                    g = np.asarray(Image.open(Z + f'raeume/{name}_{s}.png').convert('RGB'), np.float32); hinten = np.mean([g[max(0, int(y) - 40):max(1, int(y) - 4), max(0, int(x) - 4):int(x) + 24].reshape(-1, 3).mean(0) for q in z['rauch'] for x, y, _ in q['pts']], 0); rauchton = rauchton * .5 + hinten * .5
+                probe[name, s] = [b15(c) for c in rauchton]; fk = D['flacker'][s]; liste = lambda q: B.leg(b''.join(q)) if q else 0
+                kino = [w16(g['takt'], len(g['schritte']), B.leg(b''.join(w16(B.leg(w16(len(c)) + b''.join(bytes((x, y)) + w16(t) for x, y, t in c))) for c in g['schritte'])), 1 if 'sawpit' in g['wer'] else 2 if 'kessel' in g['wer'] else 0) for g in D['kino'][s]]
+                fahnen.sort(key=lambda q: -q[2]); masken.sort(key=lambda q: -q[2]); hoch = 68 if laterne else 108
+                if platz > hoch and start: del B.d[merk[0]:]; B.schon = merk[1]; continue
+                assert platz <= hoch and (start or not z.get('geschichte')), (name, s, platz, 'Plätze'); zahl[name, s] = dict(platz=platz - start, leute=len(leute), masken=len(masken), rauch=len(fahnen), boegen=len(boegen), kino=len(kino))
+                koepfe.append(w16(len(kino), liste(kino), len(leute), liste(leute), len(masken), liste([w16(*m) for m in masken]), len(boegen), liste([w16(z, ph, p) for (z, ph), (_, p) in boegen.items()]), len(fahnen), liste([w16(*q) for q in fahnen]), B.leg(b''.join(fk)) if fk else 0, B.leg(w16(*[b15(c) for c in rauchton]))))
+                break
+        ofs = [len(B.d) + i * 24 for i in range(len(koepfe))]; B.d[:len(ofs) * 2] = w16(*ofs); B.d += b''.join(koepfe); assert len(B.d) < 65536; bloecke[name] = bytes(B.d)
     probe['tafel'] = bytes(tafel.d); pickle.dump(probe, open(Z + 'leute_probe.bin', 'wb'))  # für pruefen_raeume.py: die Bilder, bevor sie zerlegt wurden
     teile = np.stack(v.t); T = teile.reshape(-1, 2, 8, 2, 8).swapaxes(2, 3).reshape(-1, 8, 8); e = [np.packbits((T >> b) & 1, axis=2)[:, :, 0] for b in range(4)]; roh = np.concatenate([np.stack(e[:2], 2).reshape(-1, 16), np.stack(e[2:], 2).reshape(-1, 16)], 1).tobytes()
     return dict(teile=roh, tafel=bytes(tafel.d), farben=bytes(farben), bloecke=bloecke, zahl=zahl, figur={k: q[1] for k, q in figur.items()}, rauch={k: q[1] for k, q in rauch.items()})

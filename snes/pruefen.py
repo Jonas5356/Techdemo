@@ -60,7 +60,7 @@ def weiterlesen(e, log):
     """Bis zum nächsten Halt; schreibt auf, was gezeigt wird."""
     while True:
         bis(e, lambda: e.w('wartet') or frei_(e) or e.w('schluss'), 900, *(['b'] if e.n % 8 < 4 else [])); w = e.w('wartet')
-        if frei_(e) or w == 2 or e.w('schluss'): return
+        if frei_(e) or w in (2, 4) or e.w('schluss'): return  # 4: die Tafel vor der Bahnfahrt
         if w == 1:
             t = glatt(P['texte'][e.w('zuletzt')])
             if not log or log[-1] != ('text', t) or e.neu: log.append(('text', t))
@@ -88,11 +88,11 @@ def nachspielen(kern, von, schritt):
                 plaetze = [(5.6, 5.4, 0)] if art == 'tuer' else [z[2:]] + [(o[0], o[1], d) for o in V['orte']['punkte'] for d in range(4) if o[3] and o[3][d] == z[1]][3::7]
                 for x, y, d in plaetze:
                     e.setz('sitzt', 0); e.setz('px', round(x * 256)); e.setz('pz', round(y * 256)); e.setz('dir', d); e.lauf(3)
-                    if art == 'tuer' or e.w('fund') == z[1] * 24: break
+                    if art == 'tuer' or e.w('fund') == z[1] * P['ding']: break
             if art == 'tuer':
                 bis(e, lambda: not frei_(e), 60, 'unten')
             else:
-                if art == 'hin': f = e.w('fund'); assert f == z[1] * 24, (L['n'], z, f)
+                if art == 'hin': f = e.w('fund'); assert f == z[1] * P['ding'], (L['n'], z, f)
                 e.drueck('a')
             e.neu = True; weiterlesen(e, ist)
         if L['ende'] != 'card': ist = ist[:len(soll)]  # nach 90 Schritten hört die Mitschrift auf, auch mitten im Gespräch
@@ -104,16 +104,84 @@ def nachspielen(kern, von, schritt):
         print(f"Lauf {L['n']}: {len(ist)} Texte gleich" if soll == ist else f"Lauf {L['n']}: {len(ist)} Texte")
         os._exit(fehler) if schritt >= 16 else None
     return fehler
+def prolog(kern, von, schritt):
+    """Von der Kanzlei bis zur Abfahrt in Turzany, in der Reihenfolge der Vorlage: Sprecher, Texte, Übersetzungen, Antworten, Räume, am Ende alle Merker und Wörter"""
+    fehler = 0; NAMEN = {'player': 'me'}; ohne = lambda t: glatt(t).replace('»', '').replace('«', '')
+    for L in json.load(open(H + '/zwischen/vorlage_prolog.json'))['laeufe'][von::schritt]:
+        e = Emu(H + '/bau/tycha.sfc', kern); e.lauf(70); e.drueck('a'); ist, soll = [], []; R = [q['name'] for q in P['raeume']]; st = {'raum': None}
+        def lies(ruhe=66):
+            """Bis er so lange frei steht; schreibt auf, was gezeigt wird"""
+            frei = 0; n = 0; gesetzt = lambda i: 0 if i == 0xffff else e.ram[e.marken['merker'] + i // 8] >> (i % 8) & 1
+            while frei < ruhe and not e.w('schluss'):
+                w = e.w('wartet'); n += 1
+                if n > 6000: raise SystemExit(f'Lauf {L["n"]} hängt: pc {e.w("pc"):x} wartet {w} spielt {e.w("spielt")} {ist[-2:]}')
+                if w == 2: return
+                if w: ruhe = 66  # lange gewartet wird nur, bis etwas geschieht
+                if w == 1:
+                    if st['raum'] != e.w('raum') // 2: st['raum'] = e.w('raum') // 2; ist.append(('raum', R[st['raum']]))
+                    t = ['text', P['wer'][e.w('fr_wer')], ohne(P['texte'][e.w('zuletzt')]), '']; u = e.w('zuletzt_u')
+                    if u != 0xffff: by = e.w('fr_by'); t[3] = (ohne(P['texte'][P['namen'][by]['text'][gesetzt(P['namen'][by]['merker'])]]) + ' übersetzt: ' if by else '') + ohne(P['texte'][u])
+                    t = tuple(t); gleich = ist and ist[-1][:3] == t[:3] and st.get('mehr'); ist[-1:] = [t] if gleich else [ist[-1], t] if ist else [t]
+                    e.drueck('a'); st['mehr'] = e.w('spielt') == 0 and e.w('wartet') == 0 and e.w('spricht'); bis(e, lambda: e.w('wartet') != 1 or not e.w('mehr'), 60) if 0 else None; frei = 0; continue
+                if w == 3: ist.append(('ansicht',)); e.drueck('a'); bis(e, lambda: e.w('wartet') == 0); frei = 0; continue
+                if w == 4: ist.append(('tafel',)); e.drueck('a'); bis(e, lambda: e.w('wartet') == 0); frei = 0; continue
+                if frei_(e):
+                    if st['raum'] != e.w('raum') // 2: st['raum'] = e.w('raum') // 2; ist.append(('raum', R[st['raum']]))
+                    frei += 1; e.lauf(1)
+                else: frei = 0; e.lauf(1, *(['b'] if e.n % 8 < 4 else []))
+        lies(); ab = False
+        if ist[0] == ('tafel',): ist[:2] = ist[1::-1]  # die erste Tafel steht im Original schon über der Kanzlei
+        for z in L['log']:
+            if z[0] == 'text': soll.append(('text', z[1], ohne(z[2]), ohne(z[3]))); continue
+            if z[0] in ('raum', 'ansicht', 'tafel'): soll.append((z[0], z[1]) if z[0] == 'raum' else (z[0],)); continue
+            if ist != soll: ab = True; break
+            if z[0] == 'frage':
+                o = [glatt(P['texte'][e.w('opt_text', i)]) for i in range(e.w('opt_n'))] if e.w('wartet') == 2 else None
+                if o != [glatt(t) for t in z[1]]: print('Antworten anders', L['n'], z[1], o); fehler += 1; ab = True; break
+                for _ in range(z[2]): e.drueck('unten')
+                e.drueck('a'); lies(); continue
+            if not frei_(e): print('nicht frei', L['n'], z); fehler += 1; ab = True; break
+            n = R[e.w('raum') // 2]; g = P['geschichte'][n]; d0 = g['dinge'][0]
+            if z[0] == 'warten': lies(2300); continue
+            if z[0] == 'platz': e.setz('sitzt', 0); e.setz('px', round(z[1] * 256)); e.setz('pz', round(z[2] * 256)); e.setz('dir', z[3]); lies(); continue
+            if z[0] == 'tuer':
+                a, b, w, h = g['tueren'][0]; hoch = n == 'bahnhof'; e.setz('sitzt', 0); e.setz('px', round((a + w / 2) * 256)); e.setz('pz', round((b + h + .1 if hoch else b - .1) * 256)); e.setz('dir', int(hoch))
+                for _ in range(40):
+                    if not frei_(e): break
+                    e.lauf(1, 'oben' if hoch else 'unten')
+                lies(); continue
+            i = z[1]; f = lambda: -1 if e.w('fund') == 0xffff else e.w('fund') // P['ding'] - d0
+            if z[0] == 'hin':  # erst derselbe Platz, sonst in der Nähe einer, von dem aus es geht
+                q = P['dinge'][d0 + i]; k = q[13]; r_ = [e.w('m_x', k // 2)] * 2 + [e.w('m_z', k // 2)] * 2 if k < 0x8000 else [q[3], q[5], q[4], q[6]]; rng = np.random.default_rng(i)
+                for v in range(400):
+                    x, y, d = z[2:] if v == 0 else (rng.uniform(r_[0] / 256 - .9, r_[1] / 256 + .9), rng.uniform(r_[2] / 256 - .9, r_[3] / 256 + .9), int(rng.integers(4)))
+                    e.setz('sitzt', 0); e.setz('px', round(x * 256)); e.setz('pz', round(y * 256)); e.setz('dir', d); e.lauf(2)
+                    if f() == i or not frei_(e): break
+            if f() != i: print('nicht in Reichweite', L['n'], n, z, f()); fehler += 1; ab = True; break
+            e.drueck('a'); lies()
+        if L['ende'] == 'talpforte' and soll[-1] == ('tafel',): soll.pop()  # die Tafel der Fahrt: hier steht noch die Schlusstafel
+        if L['ende'] == 'talpforte' and not ab and not e.w('schluss'): print('Lauf', L['n'], 'ohne Schluss'); fehler += 1
+        if L['ende'] != 'talpforte' and not ab: ist = ist[:len(soll)]  # die Mitschrift hört auch mitten im Gespräch auf
+        if ist != soll:
+            k = next((i for i, (a, b) in enumerate(zip(soll, ist)) if a != b), min(len(soll), len(ist)))
+            print('Lauf', L['n'], 'weicht ab bei', k, '\n  soll', str(soll[max(0, k - 1):k + 2])[:330], '\n  ist ', str(ist[max(0, k - 1):k + 2])[:330]); fehler += 1
+        elif not ab:
+            m = {q for i, q in enumerate(P['merker']) if e.ram[e.marken['merker'] + i // 8] >> (i % 8) & 1}; o = set(L['merker']) | {'wort:' + w for w in L['woerter']} | {'notiz:' + q for q in L['notizen']} | set(L['saetze'])
+            u = {q for q in m ^ (o & set(P['merker'])) if not q.startswith('hilf:')}
+            if u: print('Lauf', L['n'], 'Merker anders', sorted(u)); fehler += 1
+        print(f"Lauf {L['n']}: {len(ist)} von {len(soll)} gleich, spät {e.w('le_spaet')}" if ist == soll and not ab else f"Lauf {L['n']}: Fehler"); sys.stdout.flush()
+        if schritt >= 24: os._exit(min(fehler, 1))
+    return fehler
 def reichweite(kern, von, schritt):
     """An jedem Punkt des Raums und in jede Richtung: Bietet die ROM dasselbe an wie das Original? Und sind dieselben Stellen versperrt?"""
     V = json.load(open(H + '/zwischen/vorlage.json'))['orte']; e = Emu(H + '/bau/tycha.sfc', kern); neues_spiel(e); e.neu = True; weiterlesen(e, []); n = ab = 0; bei = []
     for x, z, zu, k in V['punkte'][von::schritt]:
         if zu: continue
         for d in range(4):
-            e.setz('px', round(x * 256)); e.setz('pz', round(z * 256)); e.setz('dir', d); e.lauf(2); f = e.w('fund'); f = -1 if f == 0xffff else f // 24; n += 1
+            e.setz('px', round(x * 256)); e.setz('pz', round(z * 256)); e.setz('dir', d); e.lauf(2); f = e.w('fund'); f = -1 if f == 0xffff else f // P['ding']; n += 1
             if f != k[d]: ab += 1; bei.append((x, z, d, k[d], f))
     # Die ROM nähert Entfernungen nur an. An der äußersten Grenze der Reichweite darf sie deshalb in bis zu 2 von 100 Fällen anders entscheiden
-    s = json.load(open(H + '/zwischen/raum.json'))['sitze'][0]; e.setz('px', round(s['x'] * 256)); e.setz('pz', round(s['z'] * 256)); e.setz('dir', s['dir']); e.setz('sitzt', 1); e.lauf(2); f = e.w('fund'); sitz = V['sitz'] == (-1 if f == 0xffff else f // 24)
+    s = json.load(open(H + '/zwischen/raum.json'))['sitze'][0]; e.setz('px', round(s['x'] * 256)); e.setz('pz', round(s['z'] * 256)); e.setz('dir', s['dir']); e.setz('sitzt', 1); e.lauf(2); f = e.w('fund'); sitz = V['sitz'] == (-1 if f == 0xffff else f // P['ding'])
     print(f'Reichweite: {n} Blicke, {ab} anders, vom Stuhl aus', 'gleich' if sitz else f'anders: {V["sitz"]} {f}', bei[:3]); return ab > n * .02 or not sitz
 def laufen(kern, saat):
     """Irrt umher und prüft jeden Schritt: nie in einem Hindernis (das Raster der ROM ist auf eine sechzehntel Raumkachel genau), nie ohne Grund stehen geblieben, Tempo wie im Original."""
@@ -137,4 +205,4 @@ def laufen(kern, saat):
     print(f'Laufen: {len(orte)} Stellen besucht, {fehl} Fehler, {lahm} von {gesamt} Bildern zu spät'); return fehl
 if __name__ == '__main__':
     was, kern, a = sys.argv[1], sys.argv[2], [int(v) for v in sys.argv[3:]]
-    f = {'nachspielen': nachspielen, 'reichweite': reichweite, 'laufen': laufen}[was](kern, *a); sys.stdout.flush(); os._exit(1 if f else 0)
+    f = {'nachspielen': nachspielen, 'reichweite': reichweite, 'prolog': prolog, 'laufen': laufen}[was](kern, *a); sys.stdout.flush(); os._exit(1 if f else 0)

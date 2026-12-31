@@ -49,33 +49,35 @@ GANZ = $FFFF
 ; ---------- Zeiger für Tageszeit oder Lampe ----------
 zustand:
   ldx raum
-  lda raumliste,x
+  lda f:T(raumliste),x
   clc
   adc #RD_FELDER
-  sta t1
-  lda zeit
+  sta zq
+  lda #$C0
+  sta zq + 2
+  lda zst
   cpx #0
   bne :+
   lda lampe
 : ldx #Z_LANG
   jsr mal
   clc
-  adc t1
-  sta t1
+  adc zq
+  sta zq
   ldy #0
-: lda (t1),y
+: lda [zq],y
   sta g_karte,y
   iny
   iny
   cpy #24
   bne :-
-  lda (t1),y                 ; Farben der Figur
+  lda [zq],y                 ; Farben der Figur
   clc
   adc #.loword(HOLLERERFARBEN)
   sta t2
   iny
   iny
-  lda (t1),y                 ; Farben des Laternenscheins, $FFFF: keine Laterne
+  lda [zq],y                 ; Farben des Laternenscheins, $FFFF: keine Laterne
   sta licht
   inc v_neu
   jmp ebnen
@@ -83,15 +85,18 @@ zustand:
 ; Alles neu, nur bei dunklem Bild. raum, px, pz stehen schon fest
 raum_laden:
   ldx raum
-  lda raumliste,x
-  sta t0
+  lda f:T(raumliste),x
+  tax
   ldy #0
-: lda (t0),y
+: lda f:T(0),x
   sta rd,y
+  inx
+  inx
   iny
   iny
   cpy #RD_FELDER
   bne :-
+  jsr gesch_laden
   ldx #0                     ; Umrisse und Merkmale
 : lda rd + 18,x
   sta g_vblk,x
@@ -119,6 +124,10 @@ raum_laden:
   jsr dma_farben
   jsr farben_dma
   jsr leben_laden
+  lda g_rec
+  beq :+
+  jsr wer_da_leise
+:
   lda #K_LEER * 16           ; leere Kachel, leere zweite Ebene
   sta $2116
   ldx #16

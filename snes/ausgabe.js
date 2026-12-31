@@ -32,11 +32,15 @@ const RAUM = 'kanzlei', LEUTE = ['player', 'graf'];
   const it = await p.evaluate(raum => G.dbg.rooms[raum].items.map(q => { if (!q.c) return null; const [c, x] = G.cv(q.c.width, q.c.height); x.drawImage(q.c, 0, 0); return c.toDataURL(); }), RAUM); it.forEach((u, i) => u && png('ding_' + i, u));
   for (const id of LEUTE) {
     for (const sit of [false, true]) png(`figur_${id}_${sit ? 'sitzt' : 'geht'}`, await p.evaluate(([id, sit]) => { return stimmung(G.charSheet(G.CAST[id], { sit }), true).toDataURL(); }, [id, sit]));
+  }
+  // Porträts und Nahansichten: alles, was in den umgesetzten Räumen vorkommt (gespraeche.js)
+  const GE = JSON.parse(fs.readFileSync(path.join(Z, 'gespraeche.json'))), art = {}, geh = v => { if (Array.isArray(v)) { if (typeof v[0] === 'string') (art[v[0]] ||= new Set()).add(v[1]); v.forEach(geh); } else if (v && typeof v === 'object') Object.values(v).forEach(geh); }; geh(GE); const koepfe = [...new Set(['player', 'graf', ...art.sag])].filter(q => q && q !== 'me'), ansichten = [...new Set(['onufry', 'kataster', ...(art.ansicht || [])])];
+  for (const id of koepfe) {
     png('portraet_' + id, await p.evaluate(id => { const s = G.portrait(id), [c, x] = G.cv(s.width, s.height); x.drawImage(s, 0, 0); return c.toDataURL(); }, id));
   }
-  for (const v of ['onufry', 'kataster']) png('ansicht_' + v, await p.evaluate(v => { const s = G.VIEWS[v].paint(), [c, x] = G.cv(s.width, s.height); x.drawImage(s, 0, 0); return c.toDataURL(); }, v));
+  for (const v of ansichten) png('ansicht_' + v, await p.evaluate(v => { const s = G.VIEWS[v].paint(), [c, x] = G.cv(s.width, s.height); x.drawImage(s, 0, 0); return c.toDataURL(); }, v));
   const cor = fs.readFileSync(path.join(__dirname, '..', 'windows', 'schrift', 'cormorant-sc-latin-700-normal.woff2')).toString('base64');
   png('titel', await p.evaluate(async b => { const f = new FontFace('Titel', `url(data:font/woff2;base64,${b})`); await f.load(); document.fonts.add(f); const [c, x] = G.cv(240, 40); x.font = '700 27px Titel'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText('Das Tal der Tycha', 120, 28); return c.toDataURL(); }, cor));
-  daten.ansichten = await p.evaluate(() => Object.fromEntries(['onufry', 'kataster'].map(v => [v, G.VIEWS[v].cap || '']))); daten.figur = await p.evaluate(() => [G.FW, G.FH, G.FOOT, G.PW, G.PH]);
+  daten.ansichten = await p.evaluate(L => Object.fromEntries(L.map(v => [v, G.VIEWS[v].cap || ''])), ansichten); daten.koepfe = koepfe; daten.figur = await p.evaluate(() => [G.FW, G.FH, G.FOOT, G.PW, G.PH]);
   fs.writeFileSync(path.join(Z, 'raum.json'), JSON.stringify(daten, null, 1)); await b.close();
 })();

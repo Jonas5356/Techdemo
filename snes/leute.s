@@ -92,6 +92,7 @@ m_sx: .res LEUTE_MAX * 2
 m_sy: .res LEUTE_MAX * 2
 m_da: .res LEUTE_MAX * 2      ; im Bild
 m_nah: .res LEUTE_MAX * 2     ; Abstand zu Hollerer
+m_fort: .res LEUTE_MAX * 2   ; nicht hier, siehe wer_da in handlung.s
 m_ende:
 ; Rauch: je Bogen gewünschtes und gezeigtes Bild
 b_zeigt: .res 16
@@ -109,6 +110,7 @@ k_p: .res KINO_MAX * 2
 k_r: .res KINO_MAX * 2
 k_von: .res 2
 ; Farbtabellen der Figuren
+p_zahl: .res 2                ; so viele dürfen die Leute nehmen
 p_wer: .res 16
 p_zeit: .res 16
 z_inhalt: .res PLAETZE * 2    ; Nummer des Teils auf jedem Platz
@@ -133,65 +135,6 @@ le_warm: .res 2              ; so viele dunkle Bilder nach dem Laden
 le_spaet: .res 2             ; zum Prüfen: so oft musste ein Bild warten
 
 .code
-; ---------- Raum: Kacheln ausbreiten ----------
-ebnen:                       ; Raster und Blöcke → je Kachel ihre Nummer, am Stück in Bank $7F
-  stz g_flach
-  lda #$7F
-  sta g_flach + 2
-  ldx #0
-  stz zr                     ; Rasterzeile mal Byte je Zeile
-  stz va                     ; Kachelzeile
-@zeile:
-  lda va
-  and #3
-  asl
-  asl
-  asl
-  sta zo
-  lda RD_CW
-  lsr
-  lsr
-  sta zc
-  ldy zr
-@block:
-  lda [g_karte],y
-  iny
-  iny
-  phy
-  clc
-  adc zo
-  tay
-  lda [g_blk],y
-  sta f:$7F0000,x
-  iny
-  iny
-  lda [g_blk],y
-  sta f:$7F0002,x
-  iny
-  iny
-  lda [g_blk],y
-  sta f:$7F0004,x
-  iny
-  iny
-  lda [g_blk],y
-  sta f:$7F0006,x
-  txa
-  clc
-  adc #8
-  tax
-  ply
-  dec zc
-  bne @block
-  inc va
-  lda va
-  and #3
-  bne :+
-  sty zr
-: lda va
-  cmp RD_CH
-  bne @zeile
-  rts
-
 flach:                       ; A = Zeile → Anfang der Zeile in Bank $7F
   ldx RD_CW
   jsr mal
@@ -219,6 +162,13 @@ leben_laden:
   dex
   bpl :-
   sta gl_alt
+  lda #6
+  ldx g_rec
+  beq :+
+  lda #3
+: sta p_zahl
+  lda #$FFFF
+  sta gl_alt
   lda raum
   bne :+
   jmp figuren_fest           ; Kanzlei: Graf und Kleinteile liegen immer da
@@ -239,7 +189,7 @@ leben_laden:
   sta g_tafel
   lda #^LEUTETAFEL
   sta g_tafel + 2
-  lda zeit
+  lda zst
   asl
   tay
   lda [g_leb],y
@@ -594,6 +544,8 @@ leute_gehen:
   sta m_schau,x
 : lda m_schau,x
   beq @tut
+  cmp #$4000                 ; er redet: stehen bleiben, die Richtung steht schon fest
+  bcs @steht
   dec m_schau,x
   bne @schaut
   lda m_dir0,x               ; wieder wie vorher
@@ -878,7 +830,9 @@ leute_bilder:
   bne :+
   rts
 : ldx #0                     ; Lage im Bild
-@o: lda m_x,x
+@o: lda m_fort,x
+  bne @fern
+  lda m_x,x
   lsr
   lsr
   lsr
@@ -993,7 +947,7 @@ farbtabelle:                 ; Übertrag gesetzt: Die Farben sind noch nicht da
   beq @hat2
   ply
   iny
-  cpy #6
+  cpy p_zahl
   bne @s
   ldy #0                     ; eine, die gerade niemand braucht
 @f: lda p_reihe,y
@@ -1007,7 +961,7 @@ farbtabelle:                 ; Übertrag gesetzt: Die Farben sind noch nicht da
   bcs @nimm
   ply
   iny
-  cpy #6
+  cpy p_zahl
   bne @f
   sec
   rts
@@ -1057,7 +1011,7 @@ farbtabelle:                 ; Übertrag gesetzt: Die Farben sind noch nicht da
   rts
 : clc
   rts
-p_reihe: .byte 10, 14, 0, 2, 4, 6 ; in den Tabellen 4 bis 7 wirkt die Laterne
+p_reihe: .byte 10, 14, 6, 0, 2, 4 ; in den Tabellen 4 bis 7 wirkt die Laterne. Die letzten drei gehören in der Handlung dem Porträt
 
 ; Teileliste Y in der Tafel, Plätze ab vm. Übertrag gesetzt: passt nicht mehr in diesen Bildwechsel
 holen:
@@ -1809,6 +1763,8 @@ jemand:                      ; Ort t1, t2: Übertrag gesetzt, wenn dort jemand i
 @m: dex
   dex
   bmi @frei
+  lda m_fort,x
+  bne @m
   lda t1
   sec
   sbc m_x,x
